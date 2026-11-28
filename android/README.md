@@ -1,10 +1,11 @@
 # PROJECTX Android app
 
 The phone app, built step by step from [`docs/09-SCREEN-PLAN.md`](../docs/09-SCREEN-PLAN.md). So far
-(steps 1 and 2): simple **Home**, **Chat**, **History** and **Settings** screens, an **ONLINE** or
+(steps 1 to 3): simple **Home**, **Chat**, **History** and **Settings** screens, an **ONLINE** or
 **OFFLINE** label that shows whether the phone can reach the Python backend on the computer
-(`GET /v1/health`), and the cat. The cat says whether it is ready, offline, or sleeping (after two
-untouched minutes). Chatting and saving come in later steps.
+(`GET /v1/health`), the cat, and the one-time **Setup** that connects the phone to the backend with a
+code. **Settings** can disconnect the phone and change the server address. Chatting and saving come
+in later steps.
 
 ## Try it on your phone
 
@@ -46,14 +47,28 @@ Every command goes in **PowerShell**. Paste one box at a time and press Enter.
    .\gradlew.bat installDebug
    ```
 
-4. Open **P.A.** on the phone. The corner label should say **ONLINE**. Unplug the cable, then open
-   **Settings** and press **Check connection**: it should say **OFFLINE**.
+4. Open **P.A.** on the phone. The first time, **Setup** opens. In the second PowerShell window make
+   a one-time code, then type it on the phone and tap **Connect**:
+
+   ```powershell
+   cd $HOME\PROJECTX\backend
+   ```
+
+   ```powershell
+   .\.venv\Scripts\python.exe -m app.cli pair
+   ```
+
+   The corner label should then say **ONLINE**. Unplug the cable, open **Settings** and press **Check
+   connection**: it should say **OFFLINE**.
 5. Move around: open **History** and **Settings** and come back with the arrow or your phone's back
    gesture. Type something on Home and tap the send arrow: **Chat** opens with your text still in the
    box. Sending is switched off until chatting is built.
 6. Watch the cat: it moves, says **I'm offline** when the label is OFFLINE, and sleeps if you leave
    the app untouched for two minutes (a touch wakes it). With your phone's **Remove animations**
    setting on, it stays still.
+7. In **Settings** try **Disconnect** (the phone then needs a new code). **Advanced** holds the server
+   address: only `https://` addresses are accepted, apart from the testing address
+   `http://127.0.0.1:8000`.
 
 ### No data cable? Use Wi-Fi
 
@@ -91,13 +106,14 @@ With `JAVA_HOME` set as above, this runs on the laptop and needs no phone:
 |------|-----------|
 | `app/src/main/java/com/projectx/pa/MainActivity.kt` | Starts the app |
 | `.../pa/ui/PaApp.kt` | Which screen is showing, and how they connect |
-| `.../pa/ui/home/`, `chat/`, `history/`, `settings/` | One folder per screen |
+| `.../pa/ui/home/`, `chat/`, `history/`, `settings/`, `setup/` | One folder per screen |
 | `.../pa/ui/common/` | Pieces of the Signal look that the screens share |
 | `.../pa/ui/cat/` | Draws the cat and decides its mood |
 | `.../pa/ui/navigation/` | Remembers which screens you opened, for going back |
-| `.../pa/health/` | Asks the backend and remembers the answer |
+| `.../pa/health/` | Asks the backend if it is there |
+| `.../pa/connection/` | Setup, the locked key, the server address and Disconnect |
 | `app/src/debug/` | Test builds only: allows plain `http` to `127.0.0.1` and nowhere else |
-| `app/src/test/` | Tests for the backend check, going between screens, and the cat |
+| `app/src/test/` | Tests for the connection, going between screens, and the cat |
 | `gradle/libs.versions.toml` | Exact versions of the build tools and libraries |
 
 ## Brand assets

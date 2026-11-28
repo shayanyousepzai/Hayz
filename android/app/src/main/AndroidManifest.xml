@@ -6,6 +6,7 @@
     <!-- Backup is off: later parts keep a private token and your data on the phone (threat T-05, T-17). -->
     <application
         android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"

@@ -16,15 +16,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
+import com.projectx.pa.connection.ConnectionViewModel
 import com.projectx.pa.health.HealthState
 import com.projectx.pa.ui.cat.REST_AFTER_MS
 import com.projectx.pa.ui.cat.catMood
 import com.projectx.pa.ui.chat.ChatScreen
+import com.projectx.pa.ui.common.SignalScreen
 import com.projectx.pa.ui.history.HistoryScreen
 import com.projectx.pa.ui.home.HomeScreen
 import com.projectx.pa.ui.navigation.BackStack
 import com.projectx.pa.ui.navigation.Screen
+import com.projectx.pa.ui.settings.ConnectionActions
 import com.projectx.pa.ui.settings.SettingsScreen
+import com.projectx.pa.ui.setup.SetupScreen
 import kotlinx.coroutines.delay
 
 private val BackStackSaver = listSaver<BackStack, String>(
@@ -41,8 +45,7 @@ private val BackStackSaver = listSaver<BackStack, String>(
  */
 @Composable
 fun PaApp(
-    connection: HealthState,
-    onCheckConnection: () -> Unit,
+    link: ConnectionViewModel,
     inView: Boolean,
     animationsOn: Boolean,
     timesOpened: Int,
@@ -59,28 +62,76 @@ fun PaApp(
         delay(REST_AFTER_MS)
         resting = true
     }
-    val mood = catMood(connection, resting)
+    val mood = catMood(link.health, resting)
     val catMoves = inView && animationsOn
+
+    val openSetup = {
+        link.startSetup()
+        backStack = backStack.open(Screen.SETUP)
+    }
+    // Setup opens by itself the first time, and after the server address changes.
+    LaunchedEffect(link.setupWanted) {
+        if (link.setupWanted) {
+            openSetup()
+            link.setupOpened()
+        }
+    }
+    // A message about disconnecting has been read once the user is back on Home.
+    LaunchedEffect(backStack) {
+        if (backStack.current == Screen.HOME) link.clearNotice()
+    }
 
     val back = { backStack = backStack.back() }
     // On Home the phone's back gesture leaves the app, as usual.
     BackHandler(enabled = backStack.canGoBack, onBack = back)
 
+    // Reading the phone's settings takes a moment. Show the empty background until then.
+    val info = link.info
+    if (info == null) {
+        SignalScreen {}
+        return
+    }
+
     Box(Modifier.fillMaxSize().onAnyTouch { touches++ }) {
         when (backStack.current) {
             Screen.HOME -> HomeScreen(
-                connection = connection,
+                status = link.status,
                 mood = mood,
                 catMoves = catMoves,
                 draft = draft,
                 onDraftChange = { draft = it },
                 onSend = { backStack = backStack.open(Screen.CHAT) },
+                onSetUp = openSetup,
                 onHistory = { backStack = backStack.open(Screen.HISTORY) },
                 onSettings = { backStack = backStack.open(Screen.SETTINGS) },
             )
             Screen.CHAT -> ChatScreen(mood, catMoves, draft = draft, onDraftChange = { draft = it }, onBack = back)
             Screen.HISTORY -> HistoryScreen(mood, catMoves, onBack = back)
-            Screen.SETTINGS -> SettingsScreen(connection, onCheckConnection, onBack = back)
+            Screen.SETTINGS -> SettingsScreen(
+                status = link.status,
+                setUp = info.setUp,
+                address = info.address,
+                checking = link.health == HealthState.CHECKING,
+                working = link.working,
+                notice = link.notice,
+                addressRejected = link.addressRejected,
+                actions = ConnectionActions(
+                    check = link::check,
+                    setUp = openSetup,
+                    disconnect = link::disconnect,
+                    saveAddress = link::changeAddress,
+                    addressEdited = link::addressEdited,
+                ),
+                onBack = back,
+            )
+            Screen.SETUP -> SetupScreen(
+                progress = link.setupProgress,
+                setUp = info.setUp,
+                notice = link.notice,
+                catMoves = catMoves,
+                onConnect = link::setUp,
+                onClose = back,
+            )
         }
     }
 }

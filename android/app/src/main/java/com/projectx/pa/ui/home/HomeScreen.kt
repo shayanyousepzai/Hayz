@@ -17,25 +17,30 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.projectx.pa.R
-import com.projectx.pa.health.HealthState
+import com.projectx.pa.connection.LinkStatus
 import com.projectx.pa.ui.cat.CatHero
 import com.projectx.pa.ui.cat.CatMood
 import com.projectx.pa.ui.cat.homeCatDp
 import com.projectx.pa.ui.common.GlassButton
+import com.projectx.pa.ui.common.GradientButton
 import com.projectx.pa.ui.common.MessageBox
 import com.projectx.pa.ui.common.ScrollingBody
 import com.projectx.pa.ui.common.SignalScreen
 import com.projectx.pa.ui.common.StatusChip
 
-/** Where the app opens: connection label, the cat, greeting, the other screens and the message box. */
+/**
+ * Where the app opens: connection label, the cat, greeting, the other screens and the message box.
+ * Until Setup is done, a "Finish setup" button stands where the message box will be.
+ */
 @Composable
 fun HomeScreen(
-    connection: HealthState,
+    status: LinkStatus,
     mood: CatMood,
     catMoves: Boolean,
     draft: String,
     onDraftChange: (String) -> Unit,
     onSend: () -> Unit,
+    onSetUp: () -> Unit,
     onHistory: () -> Unit,
     onSettings: () -> Unit,
 ) {
@@ -50,7 +55,7 @@ fun HomeScreen(
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.semantics { heading() },
             )
-            StatusChip(connection)
+            StatusChip(status)
         }
 
         BoxWithConstraints(Modifier.weight(1f)) {
@@ -74,6 +79,10 @@ fun HomeScreen(
             }
         }
 
-        MessageBox(draft, onDraftChange, onSend, canSend = draft.isNotBlank())
+        if (status == LinkStatus.SETUP_NEEDED) {
+            GradientButton(stringResource(R.string.home_finish_setup), onClick = onSetUp)
+        } else {
+            MessageBox(draft, onDraftChange, onSend, canSend = draft.isNotBlank())
+        }
     }
 }

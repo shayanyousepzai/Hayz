@@ -1,6 +1,7 @@
 package com.projectx.pa.ui.common
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,7 +43,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.projectx.pa.R
-import com.projectx.pa.health.HealthState
+import com.projectx.pa.connection.DisconnectResult
+import com.projectx.pa.connection.LinkStatus
 import com.projectx.pa.ui.theme.BrandTextStyles
 import com.projectx.pa.ui.theme.BrandTheme
 
@@ -77,12 +79,15 @@ fun SignalScreen(modifier: Modifier = Modifier, content: @Composable ColumnScope
 
 /** The middle of a screen: takes the spare height, centres what is in it and scrolls if it is too tall. */
 @Composable
-fun ColumnScope.ScrollingBody(content: @Composable ColumnScope.() -> Unit) {
+fun ColumnScope.ScrollingBody(
+    scroll: ScrollState = rememberScrollState(),
+    content: @Composable ColumnScope.() -> Unit,
+) {
     Column(
         modifier = Modifier
             .weight(1f)
             .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scroll)
             .padding(vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
@@ -122,13 +127,14 @@ fun EmptyNote(title: String, hint: String) {
  * to false where other text on the screen already tells a screen reader about the change.
  */
 @Composable
-fun StatusChip(state: HealthState, announce: Boolean = true) {
+fun StatusChip(status: LinkStatus, announce: Boolean = true) {
     val colors = BrandTheme.colors
-    val (label, dot) = when (state) {
-        HealthState.NOT_CHECKED -> R.string.chip_not_checked to colors.textMuted
-        HealthState.CHECKING -> R.string.chip_checking to colors.warning
-        HealthState.ONLINE -> R.string.chip_online to colors.accentGlow
-        HealthState.OFFLINE -> R.string.chip_offline to colors.error
+    val (label, dot) = when (status) {
+        LinkStatus.NOT_CHECKED -> R.string.chip_not_checked to colors.textMuted
+        LinkStatus.CHECKING -> R.string.chip_checking to colors.warning
+        LinkStatus.ONLINE -> R.string.chip_online to colors.accentGlow
+        LinkStatus.OFFLINE -> R.string.chip_offline to colors.error
+        LinkStatus.SETUP_NEEDED -> R.string.chip_setup_needed to colors.warning
     }
     Surface(
         // Screen readers announce a change.
@@ -170,11 +176,24 @@ fun GlassCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.()
     }
 }
 
-/** A quiet button, for moving between screens. */
+/** What the last disconnect managed to do. */
 @Composable
-fun GlassButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun DisconnectNotice(result: DisconnectResult) {
+    val onlyForgotten = result == DisconnectResult.ONLY_FORGOTTEN
+    Text(
+        stringResource(if (onlyForgotten) R.string.notice_only_forgotten else R.string.notice_disconnected),
+        style = MaterialTheme.typography.bodyLarge,
+        color = if (onlyForgotten) BrandTheme.colors.warning else BrandTheme.colors.text,
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    )
+}
+
+/** A quiet button, for moving between screens and for second choices. */
+@Composable
+fun GlassButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     Button(
         onClick = onClick,
+        enabled = enabled,
         modifier = modifier.heightIn(min = 56.dp),
         shape = RoundedCornerShape(16.dp),
         colors = ButtonDefaults.buttonColors(containerColor = GlassFill, contentColor = BrandTheme.colors.text),

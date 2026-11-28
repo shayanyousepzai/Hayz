@@ -12,12 +12,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.projectx.pa.health.HealthViewModel
+import com.projectx.pa.connection.ConnectionViewModel
 import com.projectx.pa.ui.PaApp
 import com.projectx.pa.ui.theme.PaTheme
 
 class MainActivity : ComponentActivity() {
-    private val health: HealthViewModel by viewModels()
+    private val link: ConnectionViewModel by viewModels()
 
     private var inView by mutableStateOf(false)
     private var animationsOn by mutableStateOf(true)
@@ -33,8 +33,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             PaTheme {
                 PaApp(
-                    connection = health.state,
-                    onCheckConnection = health::check,
+                    link = link,
                     inView = inView,
                     animationsOn = animationsOn,
                     timesOpened = timesOpened,
@@ -57,7 +56,7 @@ class MainActivity : ComponentActivity() {
     // The connection is checked when the app is opened or returned to, not constantly.
     override fun onResume() {
         super.onResume()
-        health.check()
+        link.check()
         // The phone's "remove animations" setting may have changed while we were away.
         animationsOn = ValueAnimator.areAnimatorsEnabled()
         timesOpened++
