@@ -1,0 +1,78 @@
+# Decision log
+
+**Rules**
+1. Status is `Finalized`, `Direction` (agreed, to be validated), `Proposed` (not yet approved),
+   `Rejected` or `Superseded`.
+2. A Finalized entry is never rewritten. A change needs the owner's approval, a **new** entry, and
+   `Superseded by D-xxx` in the old entry's status.
+3. A Proposed entry becomes Finalized only when the owner approves it. Record the date.
+
+## Finalized
+
+| ID | Date | Decision | Source |
+|----|------|----------|--------|
+| D-001 | 2026-11-28 | Version 1 is for the owner first; portfolio demo later; public release is outside v1 | Owner's answer |
+| D-002 | 2026-11-28 | Build the backend first (chosen over the recommended phone-first order) | Owner's answer |
+| D-003 | 2026-11-28 | Mascot is the flat black silhouette pixel cat with its ten poses (`branding/source/poses.py`) | Owner's answer; brand README |
+| D-004 | 2026-11-28 | The target phone runs Android 14 or newer | Owner's answer |
+| D-005 | 2026-11-28 | Initial development budget is ₹0 | Brief §1, §9 |
+| D-006 | 2026-11-28 | Never replace or redesign the mascot | Brief §3 |
+| D-007 | 2026-11-28 | The security principles in brief §5 apply from the start | Brief §5 |
+| D-008 | 2026-11-28 | Task workflow with testing and approval gates; no implementation before planning is approved | Brief §8, §10 |
+| D-013 | 2026-11-28 | In version 1, saved memory stays only on the phone and is never sent to a cloud AI | Owner's answer to Q-03 |
+| D-014 | 2026-11-28 | Version 1 languages: English, Urdu, Hindi, Hinglish and Arabic. How deep support goes per language is in D-015 | Owner's answer to Q-02 (English kept from the earlier drafts) |
+| D-015 | 2026-11-28 | Version 1 language depth: chat in all five; voice in each where the phone supports it; offline commands and screen text in English first, except the "remember" phrases, which work in all five | Owner approved P-17 |
+| D-016 | 2026-11-28 | Version 1 makes phone calls and sends SMS itself after asking aloud and hearing the owner say yes; no button press needed | Owner's request |
+| D-017 | 2026-11-28 | The assistant understands Gen Z slang | Owner's request |
+| D-018 | 2026-11-28 | WhatsApp in version 1: the assistant opens the chat with the message ready and the owner taps Send | Owner's answer to Q-13 |
+| D-019 | 2026-11-28 | The phone owns conversations and memory; the backend database holds only pairing and usage limits. Changes brief §4 | Owner approved P-01 |
+| D-020 | 2026-11-28 | Block 1 uses a fake provider; Gemini is the first real one; a Claude adapter is later and optional. Narrows brief Block 3 | Owner approved P-03 |
+| D-021 | 2026-11-28 | The CLAWD PDF is superseded; the name stays "P.A." (prototype "ProjectX") | Owner approved P-08 |
+| D-022 | 2026-11-28 | Version 1 scope. **Must:** chat, voice, offline commands, open apps, alarms and timers, notes and reminders, memory, history and settings, calls and SMS, WhatsApp, Gen Z slang, confirmations, mascot states. **Should:** calendar event, navigation, up to 3 actions per request. Everything else waits | Owner approved P-10 |
+| D-023 | 2026-11-28 | Ollama (local AI model) is out of version 1 | Owner approved P-04 |
+| D-024 | 2026-11-28 | Stored memory, notes and other private tool data are never sent to Gemini's free tier | Owner approved P-05 |
+| D-025 | 2026-11-28 | No wake word, screen reading or AccessibilityService in version 1; no call or message without the owner's yes | Owner approved P-07 |
+| D-026 | 2026-11-28 | Tool results are never sent back to the AI; at most 3 actions per request; no agent loop | Owner approved P-12 |
+| D-027 | 2026-11-28 | One paired device with a secret token; no accounts or passwords | Owner approved P-02 |
+| D-028 | 2026-11-28 | Minimum Android version 14 for version 1 | Owner approved P-06 |
+| D-029 | 2026-11-28 | Any change proposed by the AI needs the owner's yes; deleting always needs confirmation | Owner approved P-11 |
+| D-030 | 2026-11-28 | Personality "Quiet Cat": calm, brief, dry wit; no cat puns | Owner approved P-13 |
+| D-031 | 2026-11-28 | History and memory stay on the phone until the owner deletes them | Owner approved P-14 |
+| D-032 | 2026-11-28 | The backend uses Python's built-in `sqlite3`, no ORM | Owner approved P-15 |
+| D-033 | 2026-11-28 | Push-to-talk using Android's built-in speech recognition and text-to-speech | Owner approved P-16 |
+| D-034 | 2026-11-28 | Spoken-yes safeguards: read back the name and number ending (and the whole message); only a clear yes counts; silence or doubt cancels; listen only after the question ends, with the app open and phone unlocked; one yes, one action; buttons remain as an option; "delete all data" still needs a tap | Owner approved P-18 |
+| D-035 | 2026-11-28 | Planning documents 01 to 08 are approved as the blueprint. Implementation may begin, one task at a time (D-008) | Owner: "Approve all" |
+| D-036 | 2026-11-28 | The technical direction D-009 to D-012 is final, as validated in 05-ARCHITECTURE | Owner: "Approve all" |
+| D-037 | 2026-11-28 | Roadmap depth: Block 1 detailed now; Blocks 2–5 outlined and detailed before each starts | Owner: "Approve all" (Q-10) |
+
+## Direction (finalized by D-036 on 2026-11-28; see [05-ARCHITECTURE.md](05-ARCHITECTURE.md))
+
+| ID | Direction | Source |
+|----|-----------|--------|
+| D-009 | Android app ↔ FastAPI backend ↔ provider layer ↔ AI providers; no permanent provider dependence | Brief §3 |
+| D-010 | Kotlin, Jetpack Compose, Material 3; Python and FastAPI | Brief §3 |
+| D-011 | SQLite on the backend, Room on Android | Brief §3 |
+| D-012 | Git and GitHub; Android Studio and Claude Code | Brief §3 |
+
+## Proposals (history; all decided on 2026-11-28)
+
+| ID | Proposal | Why | Cost of saying yes |
+|----|----------|-----|--------------------|
+| P-01 | **Approved 2026-11-28, now D-019:** Phone owns conversations and memory; backend DB holds only pairing and usage limits. **Changes brief §4**, which the brief itself labels "proposed" | One copy of your data; less to leak | Losing the phone loses the data unless exported |
+| P-02 | **Approved 2026-11-28, now D-027:** One paired device with a secret token; no accounts or passwords | You are the only user | Accounts must be built later for a public product |
+| P-03 | **Approved 2026-11-28, now D-020:** Block 1 uses a fake provider; Gemini first; Claude adapter later and optional. **Narrows brief Block 3** | Free, repeatable tests; Claude API is paid | Claude not in v1 |
+| P-04 | **Approved 2026-11-28, now D-023:** Ollama is out of v1 | 7.8 GB RAM | No offline AI chat |
+| P-05 | **Approved 2026-11-28, now D-024:** Stored memory, notes and other private tool data never go to Gemini's free tier | Free content trains Google products and may be human-reviewed | AI chat cannot use what you asked it to remember |
+| P-06 | **Approved 2026-11-28, now D-028:** Minimum Android version 14 | Only your phone can be tested | Older phones unsupported |
+| P-07 | **Approved 2026-11-28, now D-025:** No wake word, screen reading or AccessibilityService in v1; no call or message without your yes (reworded 2026-11-28 to fit D-016) | Hard, sensitive or against §5 | You tap to start talking |
+| P-08 | **Approved 2026-11-28, now D-021:** The CLAWD PDF is superseded; name stays "P.A." (prototype ProjectX) | Final name still open; "Clawd" risks confusion with Claude branding | Naming decided later |
+| P-09 | **Rejected 2026-11-28** (replaced by D-014): English only in v1 | One language to test for commands and voice | No Hindi/Hinglish yet |
+| P-10 | **Approved 2026-11-28, now D-022:** v1 scope as listed in [01-PRD.md](01-PRD.md) §5 | Useful and buildable | Later items wait |
+| P-11 | **Approved 2026-11-28, now D-029:** Any change proposed by the AI needs your yes; deleting always needs confirmation | AI output cannot be fully trusted | One extra step |
+| P-12 | **Approved 2026-11-28, now D-026:** Tool results are never sent back to the AI; at most 3 actions per request, no agent loop | Blocks most injection and privacy leaks | AI cannot summarise your calendar or notes in v1 |
+| P-13 | **Approved 2026-11-28, now D-030:** Personality "Quiet Cat": calm, brief, dry wit; no cat puns | Matches the brand proposal | — |
+| P-14 | **Approved 2026-11-28, now D-031:** History and memory stay on the phone until you delete them | Simple and predictable | You manage clean-up |
+| P-15 | **Approved 2026-11-28, now D-032:** Backend uses Python's built-in `sqlite3`, no ORM | Three small tables; fewer packages | More hand-written SQL |
+| P-16 | **Approved 2026-11-28, now D-033:** Push-to-talk using Android's built-in speech recognition and text-to-speech | Free, no extra model | Quality depends on your phone; audio may go to the speech service's servers |
+| P-17 | **Approved 2026-11-28, now D-015:** Chat in all five languages; voice in each where your phone supports it; offline commands and screen text in English first, except the "remember" phrases, which work in all five | Offline phrases and translations are the most work per language | Other-language commands need the AI (online) until added |
+| P-18 | **Approved 2026-11-28, now D-034:** Safeguards for spoken yes: read back the name and number ending (and the whole message); only a clear yes counts; silence or doubt cancels; listen only after the question ends, with the app open and phone unlocked; one yes, one action; buttons remain as an option; "delete all data" still needs a tap | A misheard word could call or text the wrong person | Slightly longer exchange |
