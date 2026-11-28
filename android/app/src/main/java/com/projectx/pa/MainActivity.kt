@@ -12,12 +12,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.projectx.pa.chat.ChatViewModel
 import com.projectx.pa.connection.ConnectionViewModel
 import com.projectx.pa.ui.PaApp
 import com.projectx.pa.ui.theme.PaTheme
 
 class MainActivity : ComponentActivity() {
     private val link: ConnectionViewModel by viewModels()
+    private val chat: ChatViewModel by viewModels()
 
     private var inView by mutableStateOf(false)
     private var animationsOn by mutableStateOf(true)
@@ -34,6 +36,7 @@ class MainActivity : ComponentActivity() {
             PaTheme {
                 PaApp(
                     link = link,
+                    chat = chat,
                     inView = inView,
                     animationsOn = animationsOn,
                     timesOpened = timesOpened,

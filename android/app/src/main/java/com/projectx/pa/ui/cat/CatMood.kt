@@ -2,6 +2,7 @@ package com.projectx.pa.ui.cat
 
 import androidx.annotation.StringRes
 import com.projectx.pa.R
+import com.projectx.pa.chat.ChatFailure
 import com.projectx.pa.connection.SetupProgress
 import com.projectx.pa.health.HealthState
 import com.projectx.pa.ui.theme.MascotState
@@ -24,11 +25,31 @@ fun setupMood(progress: SetupProgress): CatMood = when (progress) {
 }
 
 /**
- * Which cat to show elsewhere. Offline wins over sleeping (docs/09-SCREEN-PLAN.md §5). Thinking and
- * "AI off" join this order in the steps that build them.
+ * Which cat to show elsewhere. When more than one thing is true, the first of these wins: thinking,
+ * error, offline, sleeping, ready (docs/09-SCREEN-PLAN.md §5). "AI off" joins in a later step.
+ *
+ * @param failure why the newest message got no reply, if it got none.
  */
-fun catMood(connection: HealthState, resting: Boolean): CatMood = when {
+fun catMood(
+    connection: HealthState,
+    resting: Boolean,
+    thinking: Boolean = false,
+    failure: ChatFailure? = null,
+): CatMood = when {
+    thinking -> CatMood(MascotState.THINKING, R.string.cat_thinking)
+    failure != null -> CatMood(MascotState.ERROR, wordsFor(failure))
     connection == HealthState.OFFLINE -> CatMood(MascotState.OFFLINE, R.string.cat_offline)
     resting -> CatMood(MascotState.SLEEPING, R.string.cat_sleeping)
     else -> CatMood(MascotState.IDLE, R.string.cat_ready)
+}
+
+@StringRes
+private fun wordsFor(failure: ChatFailure): Int = when (failure) {
+    ChatFailure.Unreachable -> R.string.cat_unreachable
+    ChatFailure.AiNotAnswering -> R.string.cat_ai_not_answering
+    ChatFailure.Quota -> R.string.cat_quota
+    ChatFailure.Blocked -> R.string.cat_blocked
+    is ChatFailure.TooMany -> R.string.cat_too_many
+    ChatFailure.NotSetUp -> R.string.cat_not_set_up
+    ChatFailure.Other -> R.string.cat_failed
 }

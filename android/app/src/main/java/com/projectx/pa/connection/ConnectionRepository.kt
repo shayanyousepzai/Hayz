@@ -27,6 +27,11 @@ interface SecretBox {
 
 data class ConnectionInfo(val address: String, val setUp: Boolean, val welcomed: Boolean)
 
+/** What a request to the server needs. [token] is the secret: never log or show it. */
+data class Credentials(val address: String, val token: String) {
+    override fun toString() = "Credentials(address=$address, token=hidden)"
+}
+
 sealed interface SetUpResult {
     data class Connected(val firstTime: Boolean) : SetUpResult
     data object BadCode : SetUpResult
@@ -61,6 +66,19 @@ class ConnectionRepository(
     }
 
     suspend fun markWelcomed() = store.update { it.copy(welcomed = true) }
+
+    /** Null while the phone is not set up. */
+    suspend fun credentials(): Credentials? {
+        val saved = store.read()
+        return openToken(saved)?.let { Credentials(saved.address, it) }
+    }
+
+    /** The server no longer accepts [token]. A newer key, saved in the meantime, is kept. */
+    suspend fun keyRejected(token: String) {
+        val saved = store.read()
+        if (openToken(saved) != token) return
+        store.update { if (it.sealedToken == saved.sealedToken) it.copy(sealedToken = null) else it }
+    }
 
     suspend fun setUp(code: String): SetUpResult {
         // An incomplete code would only use up one of the server's few tries, and nothing but capital

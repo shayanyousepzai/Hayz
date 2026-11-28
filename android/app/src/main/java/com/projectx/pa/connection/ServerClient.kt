@@ -67,7 +67,11 @@ class ServerClient(private val timeoutMs: Int = 10_000) : ServerApi {
             connection.setRequestProperty("Content-Type", "application/json")
             if (token != null) connection.setRequestProperty("Authorization", "Bearer $token")
             connection.doOutput = true
-            connection.outputStream.use { it.write(body.toByteArray()) }
+            // Streaming a known length stops Java from quietly sending the request a second time,
+            // which would use up one of the code's few tries.
+            val bytes = body.toByteArray()
+            connection.setFixedLengthStreamingMode(bytes.size)
+            connection.outputStream.use { it.write(bytes) }
             val status = connection.responseCode
             val reply = if (status == HttpURLConnection.HTTP_OK) {
                 connection.inputStream.reader().use { reader ->

@@ -43,6 +43,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.projectx.pa.R
+import com.projectx.pa.chat.counterFor
+import com.projectx.pa.chat.fitsInOneMessage
 import com.projectx.pa.connection.DisconnectResult
 import com.projectx.pa.connection.LinkStatus
 import com.projectx.pa.ui.theme.BrandTextStyles
@@ -95,9 +97,9 @@ fun ColumnScope.ScrollingBody(
     )
 }
 
-/** Back arrow and screen name. */
+/** Back arrow and screen name, with room for a small label at the other end. */
 @Composable
-fun BackBar(title: String, onBack: () -> Unit) {
+fun BackBar(title: String, onBack: () -> Unit, trailing: @Composable () -> Unit = {}) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -106,7 +108,25 @@ fun BackBar(title: String, onBack: () -> Unit) {
         IconButton(onClick = onBack) {
             Icon(painterResource(R.drawable.ic_back), contentDescription = stringResource(R.string.back))
         }
-        Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+        Text(
+            title,
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.weight(1f).semantics { heading() },
+        )
+        trailing()
+    }
+}
+
+/** A small capital label in a glass pill, for example PRACTICE AI. */
+@Composable
+fun Tag(text: String) {
+    Surface(
+        shape = CircleShape,
+        color = GlassFill,
+        contentColor = BrandTheme.colors.accentGlow,
+        border = BorderStroke(1.dp, GlassEdge),
+    ) {
+        Text(text, style = BrandTextStyles.mono, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
     }
 }
 
@@ -230,16 +250,28 @@ fun GradientButton(text: String, onClick: () -> Unit, enabled: Boolean = true) {
     }
 }
 
-/** Where a message is typed, with its send button. */
+// Far above what can be sent, so a huge paste cannot overload the app when it saves its state.
+private const val MAX_TYPED = 20_000
+
+/**
+ * Where a message is typed, with its send button. A counter appears as the message nears the
+ * server's limit; sending stops past it.
+ *
+ * @param canSend false while something else prevents sending; blank and over-long text is handled here.
+ */
 @Composable
 fun MessageBox(text: String, onTextChange: (String) -> Unit, onSend: () -> Unit, canSend: Boolean) {
     val colors = BrandTheme.colors
+    val counter = counterFor(text)
+    val fits = fitsInOneMessage(text)
     OutlinedTextField(
         value = text,
-        onValueChange = onTextChange,
+        onValueChange = { onTextChange(it.take(MAX_TYPED)) },
         modifier = Modifier.fillMaxWidth(),
         placeholder = { Text(stringResource(R.string.message_hint)) },
         maxLines = 4,
+        isError = !fits,
+        supportingText = counter?.let { { Text(it) } },
         shape = RoundedCornerShape(28.dp),
         colors = OutlinedTextFieldDefaults.colors(
             focusedContainerColor = GlassFill,
@@ -251,7 +283,7 @@ fun MessageBox(text: String, onTextChange: (String) -> Unit, onSend: () -> Unit,
         trailingIcon = {
             IconButton(
                 onClick = onSend,
-                enabled = canSend,
+                enabled = canSend && fits && text.isNotBlank(),
                 colors = IconButtonDefaults.iconButtonColors(
                     contentColor = colors.accentGlow,
                     disabledContentColor = colors.textMuted.copy(alpha = 0.5f),

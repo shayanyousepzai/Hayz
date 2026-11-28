@@ -82,7 +82,7 @@ fun HomeScreen(
         if (status == LinkStatus.SETUP_NEEDED) {
             GradientButton(stringResource(R.string.home_finish_setup), onClick = onSetUp)
         } else {
-            MessageBox(draft, onDraftChange, onSend, canSend = draft.isNotBlank())
+            MessageBox(draft, onDraftChange, onSend, canSend = true)
         }
     }
 }

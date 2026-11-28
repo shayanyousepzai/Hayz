@@ -1,6 +1,7 @@
 package com.projectx.pa.ui.cat
 
 import com.projectx.pa.R
+import com.projectx.pa.chat.ChatFailure
 import com.projectx.pa.connection.SetupProgress
 import com.projectx.pa.health.HealthState
 import com.projectx.pa.ui.theme.MascotState
@@ -34,6 +35,32 @@ class CatMoodTest {
     @Test
     fun offlineWinsOverSleeping() {
         assertEquals(MascotState.OFFLINE, catMood(HealthState.OFFLINE, resting = true).pose)
+    }
+
+    @Test
+    fun theCatThinksWhileWaitingForAReplyWhateverElseIsTrue() {
+        assertEquals(
+            CatMood(MascotState.THINKING, R.string.cat_thinking),
+            catMood(HealthState.OFFLINE, resting = true, thinking = true, failure = ChatFailure.Other),
+        )
+    }
+
+    @Test
+    fun aFailedMessageShowsTheErrorCatWithWhatFailed() {
+        for ((failure, words) in listOf(
+            ChatFailure.Unreachable to R.string.cat_unreachable,
+            ChatFailure.AiNotAnswering to R.string.cat_ai_not_answering,
+            ChatFailure.Quota to R.string.cat_quota,
+            ChatFailure.Blocked to R.string.cat_blocked,
+            ChatFailure.TooMany(5) to R.string.cat_too_many,
+            ChatFailure.NotSetUp to R.string.cat_not_set_up,
+            ChatFailure.Other to R.string.cat_failed,
+        )) {
+            assertEquals(
+                CatMood(MascotState.ERROR, words),
+                catMood(HealthState.OFFLINE, resting = true, failure = failure),
+            )
+        }
     }
 
     @Test
