@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Same as the Signal dark background in values-night/colors.xml. -->
+    <color name="brand_window">#07080C</color>
+</resources>

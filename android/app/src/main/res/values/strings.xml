@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">P.A.</string>
+
+    <string name="chip_not_checked">NOT CHECKED</string>
+    <string name="chip_checking">CHECKING</string>
+    <string name="chip_online">ONLINE</string>
+    <string name="chip_offline">OFFLINE</string>
+
+    <string name="title_not_checked">Say hello to your laptop</string>
+    <string name="title_checking">Saying hello…</string>
+    <string name="title_online">Hello! The backend says “ok”</string>
+    <string name="title_offline">Can’t reach the backend</string>
+
+    <string name="hint_not_checked">Start the backend on the laptop, connect the USB cable, then press the button.</string>
+    <string name="hint_checking">Waiting for an answer.</string>
+    <string name="hint_online">Your phone and the Python backend are connected.</string>
+    <string name="hint_offline">Check that the backend is running and the USB cable is connected, then try again.</string>
+
+    <string name="button_hello">Say hello</string>
+</resources>

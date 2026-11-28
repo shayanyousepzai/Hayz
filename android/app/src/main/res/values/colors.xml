@@ -17,4 +17,6 @@
     <color name="brand_mascot_detail">#FFFFFF</color>
     <color name="brand_mascot_mark">#0A0A0B</color>
     <color name="brand_mascot_muted">#85858F</color>
+    <!-- No rim around the cat on light backgrounds, so the default is fully transparent. -->
+    <color name="brand_mascot_rim">#00000000</color>
 </resources>

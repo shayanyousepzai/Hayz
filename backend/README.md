@@ -14,6 +14,9 @@ Every command goes in **PowerShell**. Paste one box at a time and press Enter.
 
 ### 1. Get the latest code
 
+If your copy of the project is somewhere else (for example `$HOME\PROJECTX`), use that folder in
+place of `$HOME\Desktop\projects\PROJECTX` everywhere below.
+
 ```powershell
 cd $HOME\Desktop\projects\PROJECTX
 ```
@@ -34,6 +37,8 @@ packages:
 ```powershell
 py -3.14 -m venv .venv
 ```
+
+Python 3.15 works too: type `py -3.15` instead if that is the one installed.
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
