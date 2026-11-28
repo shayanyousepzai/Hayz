@@ -49,7 +49,7 @@ Both need the same test. Sources:
 
 ### This changes rules you approved earlier
 Version 1 currently says **no wake word**, **tap to talk only**, microphone **only while you are
-talking**, and **no background microphone** (decisions D-025 and D-033, and the
+talking**, and **no background microphone** (see the [decision log](DECISIONS.md) and the
 [requirements](01-PRD.md) and [permission](04-ANDROID-PERMISSIONS.md) documents). Nothing changes
 until you say yes. Then I add a new decision and update those documents.
 
