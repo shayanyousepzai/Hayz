@@ -102,13 +102,14 @@ def test_new_code_cancels_the_old_one(client, db, settings):
 
 def test_extra_fields_are_rejected(client, db, settings):
     response = pair(client, new_code(db, settings), is_admin=True)
-    assert response.status_code == 422
+    assert response.status_code == 400
+    assert response.json() == {"error": {"code": "invalid_request", "message": "Unknown field: is_admin"}}
 
 
 @pytest.mark.parametrize("hostile", ["' OR '1'='1", "x'); DROP TABLE devices;--", "😺" * 10])
 def test_hostile_strings_do_nothing(client, db, settings, hostile):
     code = new_code(db, settings)
-    assert pair(client, hostile).status_code in (401, 422)  # too long is 422, wrong is 401
+    assert pair(client, hostile).status_code in (400, 401)  # too long is 400, wrong is 401
     response = pair(client, code, device_name=hostile[:50])
     assert response.status_code == 200
     assert list_devices(db)[0].name == hostile[:50]

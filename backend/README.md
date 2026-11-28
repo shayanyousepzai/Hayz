@@ -89,6 +89,25 @@ py -m app.cli revoke 1
 Use `revoke` with the number from `devices` if the phone is lost. The database file
 `projectx.db` lives in this folder, holds only hashes, and is ignored by Git.
 
+## Errors and limits
+
+Every refusal looks the same, so the phone app can handle it in one place:
+
+```json
+{"error": {"code": "rate_limited", "message": "Too many requests", "retry_after": 30}}
+```
+
+| What | Reply |
+|------|-------|
+| Bad JSON, missing or unknown field, value too long | 400 `invalid_request` (names the field, never repeats what you sent) |
+| Body over 64 KB | 413 `invalid_request` |
+| Missing, wrong or revoked token | 401 `unauthorized` |
+| More than 20 requests a minute or 200 a day | 429 `rate_limited` with `retry_after` seconds |
+| Unknown route | 404 `invalid_request` |
+| Anything unexpected | 500 `internal` (the log records only the error type and path) |
+
+The day resets at midnight UTC (5:30 AM in India). Limits can be changed in `.env`.
+
 ## Layout
 
 ```
@@ -96,13 +115,14 @@ backend/
   app/
     main.py         checks settings, creates the app, mounts routes under /v1
     config.py       typed settings from .env (all names start with PA_)
-    errors.py       the {"error": {...}} reply format
+    errors.py       the {"error": {...}} reply format and crash guard
     cli.py          laptop commands: pair, devices, revoke
     api/health.py   GET /v1/health
     api/pairing.py  POST /v1/pair and /v1/unpair
     auth/           pairing codes, tokens, the token check
     db/             SQLite connection and schema.sql
+    limits/         body size limit and per-device rate limits
   tests/            pytest tests (no internet needed)
   requirements.txt  exact package versions
 ```
-More folders (limits, providers, tools) arrive in later roadmap tasks.
+More folders (providers, tools) arrive in later roadmap tasks.
