@@ -64,6 +64,31 @@ py -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-server-header
 Then open <http://127.0.0.1:8000/docs> and try `GET /v1/health`. It should reply `{"status":"ok"}`.
 The server listens on `127.0.0.1` only, so nothing else on your network can reach it.
 
+## Pair your phone
+
+Only a paired device can use the backend. Make a one-time code on the laptop:
+
+```powershell
+py -m app.cli pair
+```
+
+It prints a code like `ABCD-EFGH` that works once, for 10 minutes, with 5 tries. Until the phone app
+exists, you can try it in <http://127.0.0.1:8000/docs>: open `POST /v1/pair`, send the code, and you
+get a token back once. Click **Authorize**, paste the token, and `POST /v1/unpair` signs it out again.
+
+Pairing a new phone signs out the one paired before (one device, D-027). Other commands:
+
+```powershell
+py -m app.cli devices
+```
+
+```powershell
+py -m app.cli revoke 1
+```
+
+Use `revoke` with the number from `devices` if the phone is lost. The database file
+`projectx.db` lives in this folder, holds only hashes, and is ignored by Git.
+
 ## Layout
 
 ```
@@ -71,8 +96,13 @@ backend/
   app/
     main.py         checks settings, creates the app, mounts routes under /v1
     config.py       typed settings from .env (all names start with PA_)
+    errors.py       the {"error": {...}} reply format
+    cli.py          laptop commands: pair, devices, revoke
     api/health.py   GET /v1/health
+    api/pairing.py  POST /v1/pair and /v1/unpair
+    auth/           pairing codes, tokens, the token check
+    db/             SQLite connection and schema.sql
   tests/            pytest tests (no internet needed)
   requirements.txt  exact package versions
 ```
-More folders (auth, providers, tools) arrive in later roadmap tasks.
+More folders (limits, providers, tools) arrive in later roadmap tasks.
