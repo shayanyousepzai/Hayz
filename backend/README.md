@@ -49,6 +49,24 @@ cannot see `.env`:
 git status
 ```
 
+## The pretend AI
+
+Until the real AI is connected (Part 3), the backend uses a pretend one that costs nothing and needs no
+internet. Change how it behaves with `PA_FAKE_BEHAVIOUR` in `.env`:
+
+| Value | What happens |
+|-------|--------------|
+| `reply` | Answers "Fake reply: ..." (default) |
+| `action` | Also suggests a 5-minute timer |
+| `timeout` | Never answers, so the 30-second limit kicks in |
+| `down` | Acts as if the AI service is unreachable |
+| `quota` | Acts as if the free limit is used up |
+| `blocked` | Acts as if a safety filter refused the message |
+| `flaky` | Fails once, then works on the automatic retry |
+
+If the AI fails, the backend tries once more for timeouts and outages, then gives up. It never
+switches to another AI service by itself.
+
 ## Run the tests
 
 ```powershell
@@ -122,7 +140,8 @@ backend/
     auth/           pairing codes, tokens, the token check
     db/             SQLite connection and schema.sql
     limits/         body size limit and per-device rate limits
+    providers/      the AI connector: base.py (shape), fake.py, provider_manager.py
   tests/            pytest tests (no internet needed)
   requirements.txt  exact package versions
 ```
-More folders (providers, tools) arrive in later roadmap tasks.
+More folders (tools) arrive in later roadmap tasks.
