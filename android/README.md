@@ -1,9 +1,10 @@
 # PROJECTX Android app
 
 The phone app, built step by step from [`docs/09-SCREEN-PLAN.md`](../docs/09-SCREEN-PLAN.md). So far
-(step 1): simple **Home**, **Chat**, **History** and **Settings** screens, and an **ONLINE** or
+(steps 1 and 2): simple **Home**, **Chat**, **History** and **Settings** screens, an **ONLINE** or
 **OFFLINE** label that shows whether the phone can reach the Python backend on the computer
-(`GET /v1/health`). Chatting and saving come in later steps.
+(`GET /v1/health`), and the cat. The cat says whether it is ready, offline, or sleeping (after two
+untouched minutes). Chatting and saving come in later steps.
 
 ## Try it on your phone
 
@@ -50,6 +51,9 @@ Every command goes in **PowerShell**. Paste one box at a time and press Enter.
 5. Move around: open **History** and **Settings** and come back with the arrow or your phone's back
    gesture. Type something on Home and tap the send arrow: **Chat** opens with your text still in the
    box. Sending is switched off until chatting is built.
+6. Watch the cat: it moves, says **I'm offline** when the label is OFFLINE, and sleeps if you leave
+   the app untouched for two minutes (a touch wakes it). With your phone's **Remove animations**
+   setting on, it stays still.
 
 ### No data cable? Use Wi-Fi
 
@@ -89,10 +93,11 @@ With `JAVA_HOME` set as above, this runs on the laptop and needs no phone:
 | `.../pa/ui/PaApp.kt` | Which screen is showing, and how they connect |
 | `.../pa/ui/home/`, `chat/`, `history/`, `settings/` | One folder per screen |
 | `.../pa/ui/common/` | Pieces of the Signal look that the screens share |
+| `.../pa/ui/cat/` | Draws the cat and decides its mood |
 | `.../pa/ui/navigation/` | Remembers which screens you opened, for going back |
 | `.../pa/health/` | Asks the backend and remembers the answer |
 | `app/src/debug/` | Test builds only: allows plain `http` to `127.0.0.1` and nowhere else |
-| `app/src/test/` | Tests for the backend check and for going between screens |
+| `app/src/test/` | Tests for the backend check, going between screens, and the cat |
 | `gradle/libs.versions.toml` | Exact versions of the build tools and libraries |
 
 ## Brand assets

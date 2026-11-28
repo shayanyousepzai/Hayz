@@ -7,10 +7,10 @@ backend works end to end with the fake provider (pairing, limits, provider layer
 chat): [`backend/README.md`](../backend/README.md). The first Android app was checked on the owner's
 phone, online and offline, and merged: [`android/README.md`](../android/README.md).
 
-**Next step:** step 1 of the build order in [09-SCREEN-PLAN.md](09-SCREEN-PLAN.md) (Block 2: the
-simple screens, the connection label and Check connection) is written, and its tests pass on the
-computer. It has not been tried on a phone: the owner tests there once the app is complete (D-045).
-Step 2 (the cat) follows.
+**Next step:** steps 1 (simple screens and connection check) and 2 (the cat) of the build order in
+[09-SCREEN-PLAN.md](09-SCREEN-PLAN.md) are done. Their tests pass and they were checked on an
+Android emulator on the computer, not yet on a phone: the owner tests there once the app is complete
+(D-045). Step 3 (Setup, Disconnect and the server address) follows.
 
 **Choices made while building Block 1** (in the merged pull requests; not new decisions):
 pairing a new phone signs out the old one; wrong pairing guesses count against the one active code;
