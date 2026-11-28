@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Signal, dark (the main look). Source: branding/colour-system/tokens.json. -->
+<resources>
+    <color name="brand_background">#07080C</color>
+    <color name="brand_surface">#11131A</color>
+    <color name="brand_text">#EEF0F6</color>
+    <color name="brand_text_muted">#8D93A6</color>
+    <color name="brand_primary">#7C9CFF</color>
+    <color name="brand_on_primary">#0A1445</color>
+    <color name="brand_accent_glow">#38E1FF</color>
+    <color name="brand_outline">#5A6280</color>
+    <color name="brand_success">#6FD99A</color>
+    <color name="brand_warning">#FFC15C</color>
+    <color name="brand_error">#FF8590</color>
+    <color name="brand_mascot">#0A0A0B</color>
+    <color name="brand_mascot_detail">#FFFFFF</color>
+    <color name="brand_mascot_mark">#E8E8EC</color>
+    <color name="brand_mascot_muted">#85858F</color>
+    <color name="brand_mascot_rim">#E8E8EC</color>
+</resources>
