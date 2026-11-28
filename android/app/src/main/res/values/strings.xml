@@ -34,7 +34,10 @@
     <string name="failure_too_many">Too many messages. Try again in %1$s.</string>
     <string name="failure_not_set_up">P.A. needs to be set up again.</string>
     <string name="failure_other">Something went wrong.</string>
+    <string name="failure_interrupted">No reply arrived.</string>
     <string name="button_retry">Retry</string>
+    <string name="button_new_chat">New chat</string>
+    <string name="chat_unsaved">This chat couldn’t be saved on the phone.</string>
     <plurals name="wait_seconds">
         <item quantity="one">%d second</item>
         <item quantity="other">%d seconds</item>
@@ -83,10 +86,10 @@
     <string name="send">Send</string>
 
     <string name="chat_empty_title">Say something</string>
-    <string name="chat_empty_hint">The practice AI repeats your message back. Chats are not saved yet.</string>
+    <string name="chat_empty_hint">The practice AI repeats your message back. Chats are saved on this phone.</string>
 
-    <string name="history_empty_title">No chats yet</string>
-    <string name="history_empty_hint">Your chats will be listed here once saving them is built.</string>
+    <string name="history_empty_title">History comes next</string>
+    <string name="history_empty_hint">Your chats are saved on this phone. The list of past chats arrives in the next step.</string>
 
     <string name="chip_not_checked">NOT CHECKED</string>
     <string name="chip_checking">CHECKING</string>

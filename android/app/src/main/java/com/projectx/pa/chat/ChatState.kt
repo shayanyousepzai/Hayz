@@ -1,47 +1,53 @@
 package com.projectx.pa.chat
 
 /**
- * The current chat. It is kept only while the app runs; saving it comes in the next step.
+ * The chat on the screen.
  *
  * @param waitingFor the message a reply is awaited for, or null.
  * @param provider who sent the latest reply, for example "fake" for the practice AI.
+ * @param conversationId its number in the phone's storage, or 0 before it is first saved.
+ * @param latestFailure a failure that has just happened, for the cat. Not set on a reopened chat.
+ * @param unsaved true when the phone could not save the chat.
  */
 data class ChatState(
     val messages: List<ChatMessage> = emptyList(),
     val waitingFor: Long? = null,
     val provider: String? = null,
+    val conversationId: Long = 0,
+    val latestFailure: ChatFailure? = null,
+    val unsaved: Boolean = false,
 ) {
-    /** The failure to show now, if the newest message did not get through. */
-    val latestFailure: ChatFailure? get() = messages.lastOrNull()?.failure
-
     private val nextId: Long get() = (messages.maxOfOrNull { it.id } ?: 0) + 1
 
     /** Adds what the user wrote and starts waiting. Unchanged if it cannot be sent now. */
-    fun withNewMessage(typed: String): ChatState {
+    fun withNewMessage(typed: String, at: Long = 0): ChatState {
         val text = typed.trim()
         if (waitingFor != null || text.isEmpty() || !fitsInOneMessage(text)) return this
-        val message = ChatMessage(nextId, Role.USER, text)
-        return copy(messages = messages + message, waitingFor = message.id)
+        val message = ChatMessage(nextId, Role.USER, text, createdAt = at)
+        return copy(messages = messages + message, waitingFor = message.id, latestFailure = null)
     }
 
     /** Sends a failed message again, as the newest one. */
-    fun retrying(id: Long): ChatState {
+    fun retrying(id: Long, at: Long = 0): ChatState {
         val failed = messages.find { it.id == id && it.failure != null }
         if (waitingFor != null || failed == null) return this
-        return copy(messages = messages - failed + failed.copy(failure = null), waitingFor = id)
+        val again = failed.copy(failure = null, createdAt = at)
+        return copy(messages = messages - failed + again, waitingFor = id, latestFailure = null)
     }
 
-    fun answered(id: Long, result: ChatResult): ChatState {
+    fun answered(id: Long, result: ChatResult, at: Long = 0): ChatState {
         if (waitingFor != id) return this
         return when (result) {
             is ChatResult.Reply -> copy(
-                messages = messages + ChatMessage(nextId, Role.ASSISTANT, result.text, result.suggestions),
+                messages = messages +
+                    ChatMessage(nextId, Role.ASSISTANT, result.text, result.suggestions, createdAt = at),
                 waitingFor = null,
                 provider = result.provider,
             )
             is ChatResult.Failed -> copy(
                 messages = messages.map { if (it.id == id) it.copy(failure = result.failure) else it },
                 waitingFor = null,
+                latestFailure = result.failure,
             )
         }
     }
@@ -51,5 +57,7 @@ data class ChatState(
 fun canRetry(failure: ChatFailure, setUp: Boolean): Boolean = when (failure) {
     ChatFailure.Quota, ChatFailure.Blocked -> false
     ChatFailure.NotSetUp -> setUp
-    ChatFailure.Unreachable, ChatFailure.AiNotAnswering, ChatFailure.Other, is ChatFailure.TooMany -> true
+    ChatFailure.Unreachable, ChatFailure.AiNotAnswering, ChatFailure.Other, ChatFailure.Interrupted,
+    is ChatFailure.TooMany,
+    -> true
 }

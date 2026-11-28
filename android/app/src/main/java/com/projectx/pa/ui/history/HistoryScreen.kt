@@ -11,7 +11,7 @@ import com.projectx.pa.ui.common.EmptyNote
 import com.projectx.pa.ui.common.ScrollingBody
 import com.projectx.pa.ui.common.SignalScreen
 
-/** Past chats. Empty until chats are saved, in a later step. */
+/** Past chats. Chats are saved already; listing them comes in a later step. */
 @Composable
 fun HistoryScreen(mood: CatMood, catMoves: Boolean, onBack: () -> Unit) {
     SignalScreen {

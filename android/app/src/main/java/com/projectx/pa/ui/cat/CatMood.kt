@@ -51,5 +51,5 @@ private fun wordsFor(failure: ChatFailure): Int = when (failure) {
     ChatFailure.Blocked -> R.string.cat_blocked
     is ChatFailure.TooMany -> R.string.cat_too_many
     ChatFailure.NotSetUp -> R.string.cat_not_set_up
-    ChatFailure.Other -> R.string.cat_failed
+    ChatFailure.Other, ChatFailure.Interrupted -> R.string.cat_failed
 }

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -97,7 +98,10 @@ fun ColumnScope.ScrollingBody(
     )
 }
 
-/** Back arrow and screen name, with room for a small label at the other end. */
+/**
+ * Back arrow and screen name, with room for labels and buttons at the other end. With very large
+ * text they move to a line of their own instead of squeezing the name.
+ */
 @Composable
 fun BackBar(title: String, onBack: () -> Unit, trailing: @Composable () -> Unit = {}) {
     Row(
@@ -108,12 +112,23 @@ fun BackBar(title: String, onBack: () -> Unit, trailing: @Composable () -> Unit 
         IconButton(onClick = onBack) {
             Icon(painterResource(R.drawable.ic_back), contentDescription = stringResource(R.string.back))
         }
-        Text(
-            title,
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.weight(1f).semantics { heading() },
-        )
-        trailing()
+        FlowRow(
+            modifier = Modifier.weight(1f),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.padding(end = 8.dp).semantics { heading() },
+            )
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                trailing()
+            }
+        }
     }
 }
 

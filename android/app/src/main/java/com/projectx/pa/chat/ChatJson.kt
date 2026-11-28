@@ -8,9 +8,11 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.addJsonObject
+import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
+import kotlinx.serialization.json.putJsonObject
 
 // The shapes of POST /v1/chat (docs/05-ARCHITECTURE.md §5).
 
@@ -34,8 +36,10 @@ fun chatRequestBody(turns: List<Turn>, clientTime: String, requestId: String): S
     put("request_id", requestId)
 }.toString()
 
-private fun parse(body: String): JsonObject? = try {
-    Json.parseToJsonElement(body) as? JsonObject
+private fun parse(body: String): JsonObject? = parseElement(body) as? JsonObject
+
+private fun parseElement(text: String): JsonElement? = try {
+    Json.parseToJsonElement(text)
 } catch (_: SerializationException) {
     null
 } catch (_: IllegalArgumentException) {
@@ -50,14 +54,31 @@ fun parseReply(body: String): ChatResult.Reply? {
     val text = root["reply"].string() ?: return null
     val provider = root["provider"].string() ?: return null
     val actions = root["actions"] as? JsonArray ?: return null
-    val suggestions = actions.mapNotNull { action ->
-        val fields = action as? JsonObject ?: return@mapNotNull null
-        val tool = fields["tool"].string()?.takeIf { it in KNOWN_TOOLS } ?: return@mapNotNull null
-        val args = fields["args"] as? JsonObject ?: return@mapNotNull null
-        Suggestion(tool, args.mapValues { (_, value) -> (value as? JsonPrimitive)?.content ?: value.toString() })
-    }
-    return ChatResult.Reply(text, suggestions.take(MAX_SUGGESTIONS), provider)
+    return ChatResult.Reply(text, suggestionsIn(actions), provider)
 }
+
+/** The suggestions in a list of actions: known tools only, three at most. */
+private fun suggestionsIn(actions: JsonArray): List<Suggestion> = actions.mapNotNull { action ->
+    val fields = action as? JsonObject ?: return@mapNotNull null
+    val tool = fields["tool"].string()?.takeIf { it in KNOWN_TOOLS } ?: return@mapNotNull null
+    val args = fields["args"] as? JsonObject ?: return@mapNotNull null
+    Suggestion(tool, args.mapValues { (_, value) -> (value as? JsonPrimitive)?.content ?: value.toString() })
+}.take(MAX_SUGGESTIONS)
+
+/** Suggestions as the text kept with a saved message. */
+fun suggestionsToText(suggestions: List<Suggestion>): String = buildJsonArray {
+    for (suggestion in suggestions) {
+        addJsonObject {
+            put("tool", suggestion.tool)
+            putJsonObject("args") { for ((name, value) in suggestion.args) put(name, value) }
+        }
+    }
+}.toString()
+
+/** Reads them back. Anything damaged is left out rather than stopping the chat from opening. */
+fun suggestionsFromText(saved: String): List<Suggestion> = (parseElement(saved) as? JsonArray)
+    ?.let(::suggestionsIn)
+    .orEmpty()
 
 /** Why the server refused, from its status and error code. */
 fun parseRefusal(status: Int, body: String): ChatFailure {

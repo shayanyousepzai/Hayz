@@ -1,10 +1,12 @@
 # PROJECTX Android app
 
 The phone app, built step by step from [`docs/09-SCREEN-PLAN.md`](../docs/09-SCREEN-PLAN.md). So far
-(steps 1 to 4): simple **Home**, **Chat**, **History** and **Settings** screens, an **ONLINE** or
+(steps 1 to 5): simple **Home**, **Chat**, **History** and **Settings** screens, an **ONLINE** or
 **OFFLINE** label that shows whether the phone can reach the Python backend on the computer
 (`GET /v1/health`), the cat, and the one-time **Setup** that connects the phone to the backend with a
-code. **Settings** can disconnect the phone and change the server address. **Chat** talks to the practice AI; chats are not saved yet.
+code. **Settings** can disconnect the phone and change the server address. **Chat** talks to the practice
+AI. Chats are saved on the phone (never in phone backups) and **New chat** starts a fresh one; the
+list of past chats in **History** comes in step 6.
 
 ## Try it on your phone
 
@@ -61,7 +63,8 @@ Every command goes in **PowerShell**. Paste one box at a time and press Enter.
    connection**: it should say **OFFLINE**.
 5. Move around: open **History** and **Settings** and come back with the arrow or your phone's back
    gesture. Type something on Home and tap the send arrow: **Chat** opens and the practice AI repeats it back.
-   Stop the server and send again: it offers **Retry**.
+   Stop the server and send again: it offers **Retry**. Close the app completely, open it and send
+   from Home: the earlier messages are still there. **New chat** starts an empty one.
 6. Watch the cat: it moves, says **I'm offline** when the label is OFFLINE, and sleeps if you leave
    the app untouched for two minutes (a touch wakes it). With your phone's **Remove animations**
    setting on, it stays still.
@@ -109,11 +112,12 @@ With `JAVA_HOME` set as above, this runs on the laptop and needs no phone:
 | `.../pa/ui/common/` | Pieces of the Signal look that the screens share |
 | `.../pa/ui/cat/` | Draws the cat and decides its mood |
 | `.../pa/ui/navigation/` | Remembers which screens you opened, for going back |
-| `.../pa/chat/` | Sends messages and keeps the current chat |
+| `.../pa/chat/` | Sends messages, keeps the current chat and saves chats on the phone |
 | `.../pa/health/` | Asks the backend if it is there |
 | `.../pa/connection/` | Setup, the locked key, the server address and Disconnect |
 | `app/src/debug/` | Test builds only: allows plain `http` to `127.0.0.1` and nowhere else |
-| `app/src/test/` | Tests for the connection, going between screens, and the cat |
+| `app/schemas/` | The shape of the saved-chats database, needed if it ever changes |
+| `app/src/test/` | Tests for the connection, chat, going between screens, and the cat |
 | `gradle/libs.versions.toml` | Exact versions of the build tools and libraries |
 
 ## Brand assets

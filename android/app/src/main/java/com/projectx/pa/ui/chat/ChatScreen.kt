@@ -3,9 +3,18 @@ package com.projectx.pa.ui.chat
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.projectx.pa.R
 import com.projectx.pa.chat.ChatState
@@ -17,6 +26,7 @@ import com.projectx.pa.ui.common.MessageBox
 import com.projectx.pa.ui.common.ScrollingBody
 import com.projectx.pa.ui.common.SignalScreen
 import com.projectx.pa.ui.common.Tag
+import com.projectx.pa.ui.theme.BrandTheme
 
 /** The current chat: the cat, the messages and the message box. */
 @Composable
@@ -29,6 +39,7 @@ fun ChatScreen(
     onDraftChange: (String) -> Unit,
     onSend: () -> Unit,
     onRetry: (Long) -> Unit,
+    onNewChat: () -> Unit,
     onSetUp: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -37,6 +48,13 @@ fun ChatScreen(
             // Says who answered, once someone has. "fake" is the practice AI.
             chat.provider?.let {
                 Tag(stringResource(if (it == "fake") R.string.provider_practice else R.string.provider_ai))
+            }
+            TextButton(
+                onClick = onNewChat,
+                // Nothing to start over from an empty chat, and a reply on its way stays on screen.
+                enabled = chat.messages.isNotEmpty() && chat.waitingFor == null,
+            ) {
+                Text(stringResource(R.string.button_new_chat))
             }
         }
         BoxWithConstraints(Modifier.weight(1f)) {
@@ -55,6 +73,18 @@ fun ChatScreen(
                     MessageList(chat.messages, setUp, onRetry, onSetUp, Modifier.weight(1f))
                 }
             }
+        }
+        if (chat.unsaved) {
+            Text(
+                stringResource(R.string.chat_unsaved),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 8.dp)
+                    .semantics { liveRegion = LiveRegionMode.Polite },
+                textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.bodyMedium,
+                color = BrandTheme.colors.warning,
+            )
         }
         MessageBox(
             draft,
