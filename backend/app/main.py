@@ -9,7 +9,9 @@ import sys
 from fastapi import FastAPI
 
 from app.api.health import router as health_router
+from app.api.pairing import router as pairing_router
 from app.config import ConfigError, get_settings
+from app.errors import install_error_handlers
 
 try:
     settings = get_settings()  # check settings before the server accepts any request
@@ -18,4 +20,6 @@ except ConfigError as exc:
     raise SystemExit(1) from None
 
 app = FastAPI(title="PROJECTX backend")
+install_error_handlers(app)
 app.include_router(health_router, prefix="/v1")
+app.include_router(pairing_router, prefix="/v1")
