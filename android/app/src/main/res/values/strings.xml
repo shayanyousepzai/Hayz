@@ -12,10 +12,10 @@
     <string name="title_online">Hello! The backend says “ok”</string>
     <string name="title_offline">Can’t reach the backend</string>
 
-    <string name="hint_not_checked">Start the backend on the laptop, connect the USB cable, then press the button.</string>
+    <string name="hint_not_checked">Start the backend on the laptop, connect the phone to it, then press the button.</string>
     <string name="hint_checking">Waiting for an answer.</string>
     <string name="hint_online">Your phone and the Python backend are connected.</string>
-    <string name="hint_offline">Check that the backend is running and the USB cable is connected, then try again.</string>
+    <string name="hint_offline">Check that the backend is running and the phone is still connected to the laptop (USB or Wi-Fi), then try again.</string>
 
     <string name="button_hello">Say hello</string>
 </resources>

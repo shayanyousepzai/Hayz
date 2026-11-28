@@ -11,15 +11,14 @@ import org.junit.Test
 /** Runs on the laptop against a tiny pretend server, so no phone or backend is needed. */
 class HealthClientTest {
 
-    /** Answers one request with [status] and [body], then returns the first line that was asked. */
-    private fun askServer(status: String, body: String): Pair<Boolean, String> {
+    /** Answers one request with [status] and [body], then returns the lines that were asked. */
+    private fun askServer(status: String, body: String): Pair<Boolean, List<String>> {
         ServerSocket(0, 1, InetAddress.getByName("127.0.0.1")).use { server ->
-            var requestLine = ""
+            val request = mutableListOf<String>()
             val worker = thread {
                 server.accept().use { socket ->
                     val reader = socket.getInputStream().bufferedReader()
-                    requestLine = reader.readLine()
-                    while (reader.readLine().isNotEmpty()) Unit
+                    request += generateSequence { reader.readLine() }.takeWhile { it.isNotEmpty() }
                     socket.getOutputStream().write(
                         ("HTTP/1.1 $status\r\nContent-Type: application/json\r\n" +
                             "Content-Length: ${body.toByteArray().size}\r\nConnection: close\r\n\r\n$body")
@@ -29,15 +28,21 @@ class HealthClientTest {
             }
             val healthy = HealthClient("http://127.0.0.1:${server.localPort}").isHealthy()
             worker.join()
-            return healthy to requestLine
+            return healthy to request
         }
     }
 
     @Test
     fun okReplyMeansHealthy() {
-        val (healthy, requestLine) = askServer("200 OK", """{"status":"ok"}""")
+        val (healthy, request) = askServer("200 OK", """{"status":"ok"}""")
         assertTrue(healthy)
-        assertEquals("GET /v1/health HTTP/1.1", requestLine)
+        assertEquals("GET /v1/health HTTP/1.1", request.first())
+    }
+
+    @Test
+    fun doesNotKeepTheConnectionForNextTime() {
+        val (_, request) = askServer("200 OK", """{"status":"ok"}""")
+        assertTrue(request.any { it.equals("Connection: close", ignoreCase = true) })
     }
 
     @Test

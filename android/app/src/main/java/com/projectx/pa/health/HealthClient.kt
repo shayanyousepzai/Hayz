@@ -25,6 +25,9 @@ class HealthClient(
             connection.readTimeout = timeoutMs
             connection.instanceFollowRedirects = false
             connection.useCaches = false
+            // A fresh connection every time: a reused one can outlive the link to the laptop
+            // and still answer "ok" after the link is gone.
+            connection.setRequestProperty("Connection", "close")
             connection.responseCode == HttpURLConnection.HTTP_OK &&
                 OK_BODY.matches(connection.inputStream.reader().use { readLimited(it) })
         } finally {

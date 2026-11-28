@@ -46,6 +46,26 @@ Every command goes in **PowerShell**. Paste one box at a time and press Enter.
 4. Open **P.A.** on the phone and press **Say hello**. It should say **ONLINE**. Unplug the cable
    and press it again: it should say **OFFLINE**.
 
+### No data cable? Use Wi-Fi
+
+Put the phone and the PC on the same Wi-Fi. On the phone open Developer options → **Wireless
+debugging**, switch it on, then tap **Pair device with pairing code**. It shows an address and a
+6-digit code. On the PC, put that address after `pair`, then type the code when asked (first time
+only):
+
+```powershell
+& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" pair ADDRESS:PORT
+```
+
+The main Wireless debugging screen shows a second address (a different port). Connect to it if the
+phone does not appear by itself, then carry on from step 2 above:
+
+```powershell
+& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" connect ADDRESS:PORT
+```
+
+Use this only on a Wi-Fi you trust, and switch **Wireless debugging** off when you are done.
+
 `$HOME\PROJECTX` is where the project is on the Windows PC; change it if your copy is elsewhere.
 
 ## Tests
