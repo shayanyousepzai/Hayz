@@ -44,6 +44,7 @@
 | D-035 | 2026-11-28 | Planning documents 01 to 08 are approved as the blueprint. Implementation may begin, one task at a time (D-008) | Owner: "Approve all" |
 | D-036 | 2026-11-28 | The technical direction D-009 to D-012 is final, as validated in 05-ARCHITECTURE | Owner: "Approve all" |
 | D-037 | 2026-11-28 | Roadmap depth: Block 1 detailed now; Blocks 2–5 outlined and detailed before each starts | Owner: "Approve all" (Q-10) |
+| D-038 | 2026-11-28 | App look is "Signal": dark-first, glowing, techy. Electric blue and cyan glow on deep ink, black cat in a light halo. Details in [branding/screen-designs/DESIGN-LOOK.md](../branding/screen-designs/DESIGN-LOOK.md). Light mode comes later. Covers colour only; typography and motion stay open (Q-07) | Owner: "Signal is cool, so make it final." |
 
 ## Direction (finalized by D-036 on 2026-11-28; see [05-ARCHITECTURE.md](05-ARCHITECTURE.md))
 
