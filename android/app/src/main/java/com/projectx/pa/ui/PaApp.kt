@@ -134,6 +134,7 @@ fun PaApp(
                 onDraftChange = { draft = it },
                 onSend = sendDraft,
                 onRetry = chat::retry,
+                onNewChat = chat::newChat,
                 onSetUp = openSetup,
                 onBack = back,
             )

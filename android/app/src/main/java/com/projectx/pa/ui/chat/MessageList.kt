@@ -196,6 +196,7 @@ private fun failureText(failure: ChatFailure): String = when (failure) {
     }
     ChatFailure.NotSetUp -> stringResource(R.string.failure_not_set_up)
     ChatFailure.Other -> stringResource(R.string.failure_other)
+    ChatFailure.Interrupted -> stringResource(R.string.failure_interrupted)
 }
 
 @StringRes

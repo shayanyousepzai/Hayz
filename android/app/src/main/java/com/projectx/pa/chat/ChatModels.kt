@@ -8,13 +8,18 @@ data class Turn(val role: Role, val text: String)
 /** Something the AI proposes the phone could do. In this stage it is only ever shown. */
 data class Suggestion(val tool: String, val args: Map<String, String>)
 
-/** One message on the screen. [failure] is set on a message that did not get through. */
+/**
+ * One message on the screen. [failure] is set on a message that did not get through.
+ *
+ * @param createdAt when it was said, in milliseconds since 1970.
+ */
 data class ChatMessage(
     val id: Long,
     val role: Role,
     val text: String,
     val suggestions: List<Suggestion> = emptyList(),
     val failure: ChatFailure? = null,
+    val createdAt: Long = 0,
 )
 
 /** Why a message got no reply (docs/09-SCREEN-PLAN.md §5). */
@@ -26,6 +31,9 @@ sealed interface ChatFailure {
     data class TooMany(val retryAfterSeconds: Int) : ChatFailure
     data object NotSetUp : ChatFailure
     data object Other : ChatFailure
+
+    /** The app closed before a reply came, or an old wait that no longer means anything. */
+    data object Interrupted : ChatFailure
 }
 
 sealed interface ChatResult {

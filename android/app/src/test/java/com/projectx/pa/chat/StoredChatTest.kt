@@ -1,0 +1,95 @@
+package com.projectx.pa.chat
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class StoredChatTest {
+
+    private val timer = Suggestion("set_timer", mapOf("seconds" to "300", "label" to "چائے \"now\""))
+    private val chat = ChatState(
+        messages = listOf(
+            ChatMessage(1, Role.USER, "lost", failure = ChatFailure.Quota, createdAt = 100),
+            ChatMessage(2, Role.USER, "set a timer", createdAt = 200),
+            ChatMessage(3, Role.ASSISTANT, "here", listOf(timer), createdAt = 300),
+        ),
+        provider = "fake",
+        conversationId = 7,
+    )
+
+    @Test
+    fun aSavedChatComesBackAsItWas() {
+        assertEquals(chat, fromStored(toStored(chat)))
+    }
+
+    @Test
+    fun theChatRemembersWhenItStartedAndWhenSomethingWasLastSaid() {
+        val row = toStored(chat).conversation
+
+        assertEquals(100L, row.createdAt)
+        assertEquals(300L, row.updatedAt)
+    }
+
+    @Test
+    fun messagesKeepTheirOrderEvenWhenTheirNumbersAreNotInOrder() {
+        val retried = chat.copy(messages = listOf(chat.messages[1], chat.messages[2], chat.messages[0]))
+
+        val stored = toStored(retried)
+        val shuffled = stored.copy(messages = stored.messages.reversed())
+
+        assertEquals(listOf(2L, 3L, 1L), fromStored(shuffled).messages.map { it.id })
+    }
+
+    @Test
+    fun everyKindOfFailureCanBeSaved() {
+        for (failure in listOf(
+            ChatFailure.Unreachable, ChatFailure.AiNotAnswering, ChatFailure.Quota, ChatFailure.Blocked,
+            ChatFailure.NotSetUp, ChatFailure.Other, ChatFailure.Interrupted,
+        )) {
+            val one = ChatState(listOf(ChatMessage(1, Role.USER, "x", failure = failure)), conversationId = 1)
+
+            assertEquals(failure, fromStored(toStored(one)).messages.single().failure)
+        }
+    }
+
+    @Test
+    fun aWaitThatWillBeOutOfDateIsNotSaved() {
+        val one = ChatState(
+            listOf(ChatMessage(1, Role.USER, "x", failure = ChatFailure.TooMany(48))),
+            conversationId = 1,
+        )
+
+        assertEquals(ChatFailure.Interrupted, fromStored(toStored(one)).messages.single().failure)
+    }
+
+    @Test
+    fun aMessageStillWaitingComesBackAsOneThatGotNoReply() {
+        val waiting = ChatState().withNewMessage("are you there")
+
+        val back = fromStored(toStored(waiting))
+
+        assertEquals(ChatFailure.Interrupted, back.messages.single().failure)
+        assertNull(back.waitingFor)
+    }
+
+    @Test
+    fun anOldFailureDoesNotUpsetTheCatWhenTheChatIsOpenedAgain() {
+        val failed = ChatState().withNewMessage("x").answered(1, ChatResult.Failed(ChatFailure.Other))
+
+        assertNull(fromStored(toStored(failed)).latestFailure)
+    }
+
+    @Test
+    fun damagedSavedDetailsDoNotStopTheChatOpening() {
+        val stored = toStored(chat)
+        val damaged = stored.copy(
+            messages = stored.messages.map { it.copy(suggestions = "not json", failure = it.failure?.let { "??" }) },
+        )
+
+        val back = fromStored(damaged)
+
+        assertTrue(back.messages.all { it.suggestions.isEmpty() })
+        assertEquals(ChatFailure.Interrupted, back.messages.first().failure)
+    }
+}

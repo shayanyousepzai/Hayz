@@ -84,9 +84,20 @@ class ChatStateTest {
     }
 
     @Test
+    fun messagesCarryTheTimeTheyWereSaidAndARetryCountsAsSaidAgain() {
+        val failed = ChatState().withNewMessage("a", at = 10).answered(1, ChatResult.Failed(ChatFailure.Other), at = 20)
+        assertEquals(10L, failed.messages.single().createdAt)
+
+        val answered = failed.retrying(1, at = 30).answered(1, ChatResult.Reply("r", emptyList(), "fake"), at = 40)
+
+        assertEquals(listOf(30L, 40L), answered.messages.map { it.createdAt })
+    }
+
+    @Test
     fun retryIsOfferedOnlyWhereItCanHelp() {
         for (failure in listOf(
             ChatFailure.Unreachable, ChatFailure.AiNotAnswering, ChatFailure.TooMany(5), ChatFailure.Other,
+            ChatFailure.Interrupted,
         )) {
             assertTrue("$failure", canRetry(failure, setUp = true))
         }

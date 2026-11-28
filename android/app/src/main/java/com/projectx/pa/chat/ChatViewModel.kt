@@ -19,7 +19,7 @@ import kotlinx.coroutines.launch
 
 /**
  * The current chat. It lives as long as the app does, so a reply still arrives after leaving the
- * screen or turning the phone.
+ * screen or turning the phone. Chats are saved on the phone, and the latest one comes back.
  */
 class ChatViewModel(application: Application) : AndroidViewModel(application) {
     private val connection = ConnectionRepository(
@@ -43,21 +43,32 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     var failures by mutableIntStateOf(0)
         private set
 
-    /** False if nothing was sent, so the caller keeps what was typed. */
-    fun send(typed: String): Boolean = start(state.withNewMessage(typed))
+    private val session = ChatSession(
+        RoomChatStore(ChatDatabase.of(application).chats()),
+        deliver = sender::send,
+        clock = System::currentTimeMillis,
+        onChange = { state = it },
+    )
 
-    fun retry(id: Long) {
-        start(state.retrying(id))
+    init {
+        viewModelScope.launch { session.load() }
     }
 
-    private fun start(next: ChatState): Boolean {
-        val id = next.waitingFor
-        if (next === state || id == null) return false
-        state = next
+    /** False if nothing was sent, so the caller keeps what was typed. */
+    fun send(typed: String): Boolean = start(session.send(typed))
+
+    fun retry(id: Long) {
+        start(session.retry(id))
+    }
+
+    fun newChat() {
+        session.newChat()
+    }
+
+    private fun start(next: ChatState?): Boolean {
+        if (next == null) return false
         viewModelScope.launch {
-            val result = sender.send(next.messages)
-            state = state.answered(id, result)
-            if (result is ChatResult.Failed) failures++
+            if (session.deliver(next) is ChatResult.Failed) failures++
         }
         return true
     }
