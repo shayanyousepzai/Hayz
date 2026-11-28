@@ -6,9 +6,10 @@
 | Q-02 | Which languages will you speak and type? | **Answered 2026-11-28:** English, Urdu, Hindi, Hinglish, Arabic (D-014) | Closed |
 | Q-03 | Memory trade-off: phone-only, paid tier, or no memory? | **Answered 2026-11-28:** phone-only (D-013) | Closed |
 | Q-04 | Which country are you in, and is it on Google's Gemini region list? | Not recorded. India, Pakistan, Oman, UAE and Bangladesh were listed on 2026-11-28 | Block 3 |
-| Q-05 | Hosting after local development? | None; laptop only | After v1 works |
+| Q-05 | Where is the backend hosted online, and what may it cost? | It moves online before release (D-041); no host chosen; budget is ₹0 (D-005) | Before release |
 | Q-06 | Final product name? | "P.A." | Any public release |
-| Q-07 | Logo use, colour, typography, spoken voice sound and motion from `branding/` (personality is decided, D-030) | Proposed, not approved | Block 2 |
+| Q-07 | Logo use and spoken voice sound from `branding/` (decided already: personality D-030, colour D-038, fonts D-042, light mode timing D-043, cat movement D-044) | Proposed, not approved | Voice: Block 3 |
+| Q-16 | Which free software and speech model file can spot "huss-huss-huss", and is its licence acceptable? | Try sherpa-onnx first | Wake phrase test (D-040) |
 | Q-08 | Which Gemini model? | A current free-tier Flash model, set in configuration | Block 3 |
 | Q-09 | Exact phone model, speech voices, on-device recognition | Android 14+ only | Block 2 |
 | Q-10 | Do you want full task detail for Blocks 2–5 now? | **Answered 2026-11-28:** outline now, detail before each block (D-037) | Closed |

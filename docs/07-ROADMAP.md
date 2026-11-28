@@ -96,6 +96,9 @@ Depends on Block 1 and brand decisions (Q-07).
 Tasks: B2-T01 theme · T02 navigation and screens · T03 mascot states · T04 Room database · T05 chat
 screen with backend · T06 pairing screen and token storage · T07 history · T08 voice buttons (no speech
 yet) · T09 settings and privacy controls · T10 right-to-left, Devanagari and fonts (NFR-09).
+**Build order and screen details:** [09-SCREEN-PLAN.md](09-SCREEN-PLAN.md) replaces the order above
+(D-039). **After the screens:** T11 throwaway wake phrase test on the phone; the owner decides
+whether hands-free goes ahead (D-040).
 **Accepted when:** you chat with the fake provider on the phone, data survives restart, delete works,
 and offline state shows.
 
@@ -104,7 +107,8 @@ Depends on Block 2; re-check Gemini terms, region, model and limits; get an API 
 Tasks: T01 offline command router and `local only` marking · T02 memory screen and commands ·
 T03 privacy notice · T04 Gemini adapter · T05 context trimming · T06 behaviour instructions ·
 T07 errors and retry · T08 provider switching tests (fake and Gemini) · T09 speech to text ·
-T10 text to speech · T11 AI test set · T12 language choice and per-language voice checks.
+T10 text to speech · T11 AI test set · T12 language choice and per-language voice checks · T13 wake
+phrase and assistant choice, only if the phone test passed (D-040).
 **Order rule:** T01–T03 finish before real Gemini is switched on, so "remember …" is never sent to it.
 Proposed AI actions are not executed until Block 4.
 **Accepted when:** FR-01 to FR-04, FR-10, FR-19, FR-21 and NFR-06 pass and the AI test set passes.
@@ -124,5 +128,6 @@ Tasks: T01 security review against 06 · T02 secret and dependency scans · T03 
 T04 accessibility, performance, battery, crashes · T05 signed release build and checksum · T06 privacy
 notes · T07 seven days of your own use · T08 release candidate and known-risk report.
 **Release network rule:** a release build allows HTTPS only, so using AI on it needs a hosting or local
-HTTPS decision (Q-05). Until then, daily use is the debug build over USB or offline features.
+HTTPS decision (Q-05). Until then, daily use is the debug build over USB or offline features. The
+backend moves online before release (D-041), with a security review of the hosted setup.
 **Accepted when:** all Must requirements pass, no known high-severity issue is open, and you approve.

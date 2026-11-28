@@ -15,6 +15,7 @@ knowledge and must be confirmed in official documentation in the task that build
 |------------|-----|---------------------------|-----------|------------|----|
 | Talk to backend | HTTPS (debug: local) | `INTERNET` (normal) † | Install | — | Must |
 | Voice input | `SpeechRecognizer` | `RECORD_AUDIO` (runtime); `<queries>` for `RecognitionService` | First mic tap | Typing only | Must |
+| Wake phrase (D-040) | `VoiceInteractionService`; you choose P.A. as the phone's assistant † | `RECORD_AUDIO` and the assistant choice in system settings † | When you switch hands-free on | Tap to talk | Should |
 | Spoken replies | `TextToSpeech` | `<queries>` for the speech engine † | — | Text only | Must |
 | Open apps | Launcher intent | `<queries>` for launcher activities † | — | — | Must |
 | Alarm, timer | `ACTION_SET_ALARM`, `ACTION_SET_TIMER` | `SET_ALARM` (normal) | Install | — | Must |
@@ -31,7 +32,7 @@ knowledge and must be confirmed in official documentation in the task that build
 | Read calendar | Calendar provider | `READ_CALENDAR` † | — | — | Later |
 
 **Never in v1:** `READ_SMS`, call logs, AccessibilityService, screen capture, draw-over-apps,
-background microphone, location, all-files access. SMS permissions are tightly restricted on Google
+background microphone (except to spot the wake phrase, D-040), location, all-files access. SMS permissions are tightly restricted on Google
 Play †, so revisit D-016 before any public release.
 
 ## 3. Confirmation rules (D-029, D-034)
@@ -55,7 +56,8 @@ unavailable, buttons are used. "Delete all data" always needs a tap.
 
 ## 4. Platform limits that shape the product
 1. A microphone service normally cannot be started from the background, so voice starts from the
-   visible app.
+   visible app. The app chosen as the phone's assistant is an exception, used only for the wake phrase
+   (D-040).
 2. The speech recognizer is not meant for continuous listening.
 3. Exact alarms are off by default.
 4. Plain `http` is blocked by default †. A debug-only rule allows the local backend; release builds use

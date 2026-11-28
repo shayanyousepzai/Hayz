@@ -27,7 +27,7 @@ You ↔ app · app ↔ other apps · phone ↔ backend · backend ↔ AI provide
 | T-11 | Another app triggers actions | Export only the launcher screen; check incoming intents; immutable PendingIntents | Manifest review | Android flaws |
 | T-12 | Someone uses your unlocked phone | Screen lock; confirmations; optional app lock later | — | Accepted |
 | T-13 | Private data goes to the free tier | D-024, privacy notice, local routing | Inspect outgoing requests | What you type yourself |
-| T-14 | Hidden listening | Push-to-talk, visible indicator, no background mic | Permission log | Speech provider handling |
+| T-14 | Hidden listening | Tap-to-talk; wake phrase only when switched on and spotted on the phone (D-040); visible indicator; off switch | Permission log; switched off means no mic use | Speech provider handling |
 | T-15 | Malicious or vulnerable package | Few dependencies, pinned versions, dependency audit | Audit in Block 5 | Unknown flaws |
 | T-16 | SQL injection | Parameterised queries only | Hostile strings | — |
 | T-17 | Data kept after deletion | Real deletes; database excluded from cloud backup | Check storage | Flash memory remnants |
@@ -38,6 +38,7 @@ You ↔ app · app ↔ other apps · phone ↔ backend · backend ↔ AI provide
 | T-22 | AI or pasted text pushes a call or SMS | Same spoken read-back; phone looks up the number; one action per yes | Injection cases | User approval of misleading text |
 | T-23 | Repeated SMS or calls cost money | Hourly limit on the phone; one recipient per action | Exceed the limit | Carrier charges |
 | T-24 | Contacts leak | Looked up on the phone; never sent to backend or AI | Inspect requests | Names you say in AI chat are sent |
+| T-25 | False wake, or the wake phrase from a video or another person (D-040) | Off switch; visible listening panel; calls and messages need an unlocked phone and spoken yes (D-034) | Playback and background-talk tests | Speech heard after a false wake may be treated as a request |
 
 ## 4. OWASP MASVS coverage (control groups)
 | Group | Where |

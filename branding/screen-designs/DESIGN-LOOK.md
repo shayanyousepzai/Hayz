@@ -21,7 +21,8 @@ Buttons and the mic use a diagonal gradient from glow to accent. The glow around
 ## Type
 
 Space Grotesk for titles, IBM Plex Sans for text, IBM Plex Mono for small capital labels such as `ONLINE` or `PHONE CALL`.
-This follows type set A in `branding/typography`, which is still proposed.
+This follows type set A in `branding/typography`, decided in D-042 together with Silkscreen for tiny
+status words.
 
 ## Screens in the preview
 
@@ -31,6 +32,6 @@ This follows type set A in `branding/typography`, which is still proposed.
 
 ## Not decided yet
 
-- Light mode (needs its own pass; the older Ink & Signal light values in `colour-system/tokens.json` are a starting point).
-- Motion details and spoken voice (Q-07).
+- Light mode design: made later, before release (D-043). The older Ink & Signal light values in `colour-system/tokens.json` are a starting point.
+- Spoken voice (Q-07). The cat's movement is decided (D-044).
 - The older palettes in `tokens.json` stay as proposals; this note refines the dark side of Ink & Signal.

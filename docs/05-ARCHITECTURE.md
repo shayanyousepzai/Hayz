@@ -102,7 +102,8 @@ No message text is stored or logged.
 
 ## 9. Connection
 Development: `adb reverse tcp:8000 tcp:8000`, so the phone's `127.0.0.1:8000` reaches the laptop over
-USB. The server listens on `127.0.0.1` only. Hosting and HTTPS are a later decision (Q-05).
+USB. The server listens on `127.0.0.1` only. It moves online before release (D-041); the host, HTTPS
+setup and cost are still to be chosen (Q-05). The app keeps the server address in one setting.
 
 ## 10. Android structure
 Text is UTF-8 end to end, and length limits count characters, not bytes. Screen text lives in string
