@@ -2,14 +2,13 @@
 
 **New session? Read this file, then [DECISIONS.md](DECISIONS.md).**
 
-**Current state (2026-11-28):** planning is complete and **all documents are approved** (D-035).
-The **backend works end to end with the fake provider**: Block 1 tasks B1-T01 to B1-T09 are done
-(pairing, limits, provider layer, tool validator, chat). How to run it:
-[`backend/README.md`](../backend/README.md). The first Android app (B1-T10) is written and builds:
-[`android/README.md`](../android/README.md).
+**Current state (2026-11-29):** documents 01 to 08 are **approved** (D-035). **Block 1 is done.** The
+backend works end to end with the fake provider (pairing, limits, provider layer, tool validator,
+chat): [`backend/README.md`](../backend/README.md). The first Android app was checked on the owner's
+phone, online and offline, and merged: [`android/README.md`](../android/README.md).
 
-**Next step:** finish B1-T10 in [07-ROADMAP.md](07-ROADMAP.md) by checking the app on the owner's
-phone: **Say hello** shows ONLINE, and OFFLINE with the cable unplugged.
+**Next step:** the owner reviews [09-SCREEN-PLAN.md](09-SCREEN-PLAN.md), the plan for the app screens
+(Block 2). No screen is built until it is approved.
 
 **Choices made while building Block 1** (in the merged pull requests; not new decisions):
 pairing a new phone signs out the old one; wrong pairing guesses count against the one active code;
@@ -28,6 +27,7 @@ valid ones are kept; calendar events must start in the future; AI failures retur
 | [06-THREAT-MODEL.md](06-THREAT-MODEL.md) | What can go wrong? | Approved |
 | [07-ROADMAP.md](07-ROADMAP.md) | What do we build, in what order? | Approved |
 | [08-ENVIRONMENT-CHECKLIST.md](08-ENVIRONMENT-CHECKLIST.md) | Are the laptop and phone ready? | Approved |
+| [09-SCREEN-PLAN.md](09-SCREEN-PLAN.md) | What do the app screens show, and in what order are they built? | Proposed |
 | [DECISIONS.md](DECISIONS.md) | What is decided? | Live |
 | [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md) | What is still open? | Live |
 | [RISKS.md](RISKS.md) | Risks and checked facts | Live |
