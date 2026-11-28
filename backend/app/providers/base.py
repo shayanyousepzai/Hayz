@@ -25,6 +25,7 @@ class ToolCall:
 @dataclass(frozen=True)
 class ChatContext:
     client_time: str  # the phone's local time, ISO 8601 with offset
+    instructions: str = ""  # behaviour rules sent as the system prompt (AI spec §2)
 
 
 @dataclass(frozen=True)

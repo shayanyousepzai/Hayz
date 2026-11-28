@@ -120,6 +120,29 @@ py -m app.cli revoke 1
 Use `revoke` with the number from `devices` if the phone is lost. The database file
 `projectx.db` lives in this folder, holds only hashes, and is ignored by Git.
 
+## Chat
+
+`POST /v1/chat` is the main route. The phone sends the conversation and its local time:
+
+```json
+{"messages": [{"role": "user", "text": "Remind me at 6 to call home"}],
+ "client_time": "2026-11-28T17:00:00+05:30", "request_id": "6f1c2b0e-8a4e-4d0b-9a63-2a7f8c2d1e55"}
+```
+
+and gets back a reply plus checked suggestions:
+
+```json
+{"reply": "Here's the reminder.",
+ "actions": [{"id": "a1", "tool": "create_reminder", "args": {"text": "Call home", "at": "2026-11-28T18:00:00+05:30"}}],
+ "provider": "fake"}
+```
+
+Only the newest 20 messages, up to 12,000 characters, go to the AI. One message can be up to 4,000
+characters. Nothing is saved, and the log shows only the request id, counts and the outcome.
+
+Try it in `/docs`: pair, click **Authorize**, then send the example above to `POST /v1/chat`. Set
+`PA_FAKE_BEHAVIOUR=action` in `.env` to see a suggestion come back.
+
 ## Errors and limits
 
 Every refusal looks the same, so the phone app can handle it in one place:
@@ -150,6 +173,7 @@ backend/
     cli.py          laptop commands: pair, devices, revoke
     api/health.py   GET /v1/health
     api/pairing.py  POST /v1/pair and /v1/unpair
+    api/chat.py     POST /v1/chat (and instructions.py, the AI's behaviour rules)
     auth/           pairing codes, tokens, the token check
     db/             SQLite connection and schema.sql
     limits/         body size limit and per-device rate limits
@@ -158,4 +182,3 @@ backend/
   tests/            pytest tests (no internet needed)
   requirements.txt  exact package versions
 ```
-The chat route arrives in the next step.
