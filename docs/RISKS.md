@@ -20,6 +20,7 @@
 | R-14 | Scope too large for one beginner | High | Must/Should/Later priorities; finish one block before the next |
 | R-16 | Spoken yes can call or text the wrong person, or cost money | High | D-034 safeguards; threats T-20 to T-23; test with your own numbers |
 | R-17 | WhatsApp without pressing Send has no supported route found, and its terms prohibit auto-messaging | High | Handled: one tap on Send (D-018) |
+| R-18 | Wake phrase (D-040): three soft sounds repeated may be missed or may wake by mistake; battery cost and screen-off behaviour are unknown | High | Test on the phone before building; off switch; any change of phrase needs the owner's yes |
 | R-15 | Five languages multiply testing; voice support per language is unchecked; brand fonts may not cover Arabic or Devanagari | High | Depth levels in D-015; check the phone before promising voice; choose fallback fonts (Q-07) |
 
 ## Verified facts (checked 2026-11-28)

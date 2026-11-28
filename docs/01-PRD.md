@@ -4,7 +4,7 @@
 
 ## 1. Summary
 P.A. (prototype "ProjectX") is a personal assistant on your Android phone with a black pixel cat. You
-type or tap-to-talk; it answers, remembers what you ask it to, and does a small set of phone tasks,
+type, tap-to-talk or, if you switch it on, say a wake phrase (D-040); it answers, remembers what you ask it to, and does a small set of phone tasks,
 asking first when it matters. Basic commands work without internet.
 
 ## 2. Problem
@@ -30,9 +30,9 @@ Examples of what you might ask once the app works. They are not a routine and no
 
 | Must | Should (if Must is solid) | Later | Not planned for v1 |
 |------|---------------------------|-------|--------------------|
-| Text chat with AI in the D-014 languages | Calendar event (you press save) | Claude adapter | Wake word |
+| Text chat with AI in the D-014 languages | Calendar event (you press save) | Claude adapter | Listening you have not switched on |
 | Tap-to-talk and spoken replies | Navigation to a place | Read and summarise calendar | Screen reading, AccessibilityService |
-| Offline commands | | Hosted backend | Calls or messages without your yes |
+| Offline commands | Wake phrase, if the phone test passes (D-040) | Hosted backend (needed before release, D-041) | Calls or messages without your yes |
 | Calls and SMS after a spoken yes (D-016) | | | |
 | WhatsApp message ready, you tap Send (D-018) | | | |
 | Gen Z slang understood (D-017) | | | |
@@ -68,6 +68,7 @@ Examples of what you might ask once the app works. They are not a routine and no
 | FR-19 | Chat in English, Urdu, Hindi, Hinglish and Arabic (D-014); replies use the same language and script | Must | 4 of 5 test messages per language are answered correctly in that language and script |
 | FR-20 | Prepare a WhatsApp message to a contact | Must | The right chat opens with the text ready; you tap Send (D-018); the assistant never claims it was sent |
 | FR-21 | Understand Gen Z slang | Must | 8 of 10 slang test requests are understood |
+| FR-22 | When switched on, start talking by saying the wake phrase (D-040) | Should | Passes the test on your phone; when switched off, the microphone is not used for it |
 
 ## 7. Non-functional requirements
 
@@ -77,7 +78,7 @@ Examples of what you might ask once the app works. They are not a routine and no
 | NFR-02 | No provider API key in the app or Git | Secret scan of repository and APK |
 | NFR-03 | Offline command responds within 1 s | Timed on your phone |
 | NFR-04 | Works with the backend off, with a clear offline message | Airplane-mode test |
-| NFR-05 | Microphone only while you are talking, with a visible indicator | Manual test and permission log |
+| NFR-05 | Microphone only while you are talking or, if hands-free is on, to spot the wake phrase on the phone (D-040); always with a visible indicator | Manual test and permission log |
 | NFR-06 | Plain-language privacy notice before the first AI message | Manual test |
 | NFR-07 | No crash during 7 days of your own use | Use log |
 | NFR-08 | Readable text, labelled buttons, 48 dp touch targets, light and dark | Accessibility check |
@@ -92,13 +93,14 @@ Examples of what you might ask once the app works. They are not a routine and no
 Offline commands, notes, reminders and memory stay on the phone. A message that needs AI goes to your
 backend and then to Google. On the free tier Google may use it to improve products and people may
 review it, so **do not type secrets or sensitive personal details**. Voice recognition may use the
-speech provider's servers.
+speech provider's servers. With hands-free on (D-040), listening for the wake phrase stays on the
+phone.
 
 ## 10. Challenged ideas
 | Idea | Why not in v1 |
 |------|---------------|
 | WhatsApp sends by itself | No supported way found for a personal app; screen automation is sensitive, breaks easily and risks the account |
-| "Hey P.A." always listening | Background microphone limits; battery; against the no-covert-monitoring rule |
+| "Hey P.A." always listening | Left out on 2026-11-28 (background microphone limits, battery, covert monitoring). Changed by D-040: a wake phrase is allowed on conditions, after a phone test |
 | See and control any app | Needs sensitive access; easy to misuse |
 | Free, private and cloud-smart memory together | Free tier and private data do not mix |
 | Offline AI chat on this setup | Not realistic alongside development on 7.8 GB RAM |

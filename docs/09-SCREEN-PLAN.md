@@ -1,6 +1,6 @@
 # 09 — Screen plan
 
-**Status:** Proposed, waiting for the owner's yes. Nothing here is built yet. · **Date:** 2026-11-29
+**Status:** Approved 2026-11-29 · Nothing here is built yet.
 
 ## 1. The goal and this stage
 **Where this is heading:** you say a wake phrase and P.A. listens and answers, much like "Ok Google".
@@ -60,17 +60,16 @@ Both need the same test. Sources:
 [assistant role](https://android.googlesource.com/platform/packages/modules/Permission/+/refs/heads/main/PermissionController/res/xml/roles.xml),
 [low-power listening code](https://android.googlesource.com/platform/frameworks/base/+/master/core/java/android/service/voice/VoiceInteractionService.java).
 
-### Safety rules I propose
+### Safety rules
 - Off until you switch it on, with an off switch that is easy to find.
 - The phrase is spotted on the phone. Nothing is recorded or sent before it is heard.
 - Calls and messages still need an unlocked phone and your spoken yes.
 - No screen reading. Tap-to-talk keeps working.
 
-### This changes rules you approved earlier
-Version 1 currently says **no wake word**, **tap to talk only**, microphone **only while you are
-talking**, and **no background microphone** (see the [decision log](DECISIONS.md) and the
-[requirements](01-PRD.md) and [permission](04-ANDROID-PERMISSIONS.md) documents). Nothing changes
-until you say yes. Then I add a new decision and update those documents.
+### What you approved
+Version 1 may now listen for your wake phrase, **if the test on your phone goes well**. This replaces
+the earlier "no wake word" and "tap to talk only" rules. It is recorded in the
+[decision log](DECISIONS.md).
 
 ### When
 1. Finish the screens (this stage).
@@ -204,7 +203,7 @@ pose has words so the picture is never the only clue.
 | Way | Good | Bad |
 |-----|------|-----|
 | **A. Get chat working early (recommended)** | Each step shows something new on the phone; problems surface early | Chats are not saved until a step later |
-| B. Follow the [roadmap](07-ROADMAP.md) order exactly | No change to approved documents | It lists chat before pairing, but the server refuses chat from a phone that is not set up |
+| B. Follow the first [roadmap](07-ROADMAP.md) order | No change to the roadmap | It lists chat before pairing, but the server refuses chat from a phone that is not set up |
 | C. Draw every screen first, connect later | Looks finished quickly | Looks finished when nothing works |
 
 ## 7. Build order (way A)
@@ -238,15 +237,15 @@ and the phone is linked by cable or Wireless debugging ([how](../android/README.
   currently keep trying for up to a minute, so the phone sets its own limit.
 - If you leave Chat while it is thinking, the reply is still there when you come back.
 
-## 9. Questions only you can answer
+## 9. Your answers (2026-11-29)
 
-| # | Question | My suggestion |
-|---|----------|---------------|
-| 1 | May version 1 listen for a wake phrase? This changes your earlier "no wake word" rule | Yes, if the test on your phone goes well, and with an off switch |
-| 2 | Is the build order above all right? It puts setup before chat, and saving chats after it, which differs from the approved roadmap | Yes. I then record this, and the server choice, in the decision log |
-| 3 | Which letters (fonts)? The app and the preview use Space Grotesk and IBM Plex; two other sets are in the [brand guide](../branding/guidelines/brand-guidelines.html) | Keep the current ones. Check Urdu, Arabic and Hindi on your phone in step 8 |
-| 4 | Light mode now or later? Version 1 requires it before release | Later, so this stage stays dark only |
-| 5 | Should the cat move? | Yes, using the movements already in the brand files, and still when your phone's animations are off |
+| Question | Answer |
+|----------|--------|
+| May version 1 listen for a wake phrase? | Yes, if the test on your phone goes well, with an off switch |
+| Build order | As above: setup before chat, saving chats after it |
+| Fonts | Keep Space Grotesk and IBM Plex. Urdu, Arabic and Hindi are checked on your phone in step 8 |
+| Light mode | Later, before release. This stage is dark only |
+| Moving cat | Yes, using the movements in the brand files, and still when your phone's animations are off |
 
 ## 10. Notes for whoever builds it
 - Open a fresh connection for every request, as the health check does: a reused one can look alive
@@ -259,6 +258,6 @@ and the phone is linked by cable or Wireless debugging ([how](../android/README.
 - Add storage for chats (Room) and settings (DataStore) only in the steps that need them. Backup stays
   off. All screen words go in string resources and layouts use start/end.
 - Never log message text, the pairing code or the token.
-- Hands-free, later and only after approval: a `VoiceInteractionService` the owner selects in system
+- Hands-free, later and only if the phone test passes: a `VoiceInteractionService` the owner selects in system
   settings. Request none of the extra permissions the assistant role can unlock (SMS or call-log
   reading, drawing over apps) beyond what an approved feature needs, and use no screen content.

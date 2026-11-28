@@ -92,8 +92,9 @@ see saved memory. The other options are kept for the record; changing needs a ne
 | Blocked by provider safety filter | "I can't help with that one." |
 | Bad key or setup | "AI isn't set up correctly. Check the backend." |
 
-## 7. Voice (D-033)
-Push-to-talk only. Prefer on-device recognition when available (R-11). Android text-to-speech, starting
+## 7. Voice (D-033, D-040)
+Tap-to-talk, plus an optional wake phrase that is spotted on the phone and off until you switch it on
+(D-040). Prefer on-device recognition when available (R-11). Android text-to-speech, starting
 at rate 0.98 and pitch 1.0. Speech happens on the phone; the backend receives text only.
 
 ## 8. AI test set (run before accepting Block 3)

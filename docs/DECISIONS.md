@@ -31,7 +31,7 @@
 | D-022 | 2026-11-28 | Version 1 scope. **Must:** chat, voice, offline commands, open apps, alarms and timers, notes and reminders, memory, history and settings, calls and SMS, WhatsApp, Gen Z slang, confirmations, mascot states. **Should:** calendar event, navigation, up to 3 actions per request. Everything else waits | Owner approved P-10 |
 | D-023 | 2026-11-28 | Ollama (local AI model) is out of version 1 | Owner approved P-04 |
 | D-024 | 2026-11-28 | Stored memory, notes and other private tool data are never sent to Gemini's free tier | Owner approved P-05 |
-| D-025 | 2026-11-28 | No wake word, screen reading or AccessibilityService in version 1; no call or message without the owner's yes | Owner approved P-07 |
+| D-025 | 2026-11-28 | No wake word, screen reading or AccessibilityService in version 1; no call or message without the owner's yes | Owner approved P-07. **Wake word part superseded by D-040** |
 | D-026 | 2026-11-28 | Tool results are never sent back to the AI; at most 3 actions per request; no agent loop | Owner approved P-12 |
 | D-027 | 2026-11-28 | One paired device with a secret token; no accounts or passwords | Owner approved P-02 |
 | D-028 | 2026-11-28 | Minimum Android version 14 for version 1 | Owner approved P-06 |
@@ -39,12 +39,18 @@
 | D-030 | 2026-11-28 | Personality "Quiet Cat": calm, brief, dry wit; no cat puns | Owner approved P-13 |
 | D-031 | 2026-11-28 | History and memory stay on the phone until the owner deletes them | Owner approved P-14 |
 | D-032 | 2026-11-28 | The backend uses Python's built-in `sqlite3`, no ORM | Owner approved P-15 |
-| D-033 | 2026-11-28 | Push-to-talk using Android's built-in speech recognition and text-to-speech | Owner approved P-16 |
+| D-033 | 2026-11-28 | Push-to-talk using Android's built-in speech recognition and text-to-speech | Owner approved P-16. **Push-to-talk as the only way to start is superseded by D-040** |
 | D-034 | 2026-11-28 | Spoken-yes safeguards: read back the name and number ending (and the whole message); only a clear yes counts; silence or doubt cancels; listen only after the question ends, with the app open and phone unlocked; one yes, one action; buttons remain as an option; "delete all data" still needs a tap | Owner approved P-18 |
 | D-035 | 2026-11-28 | Planning documents 01 to 08 are approved as the blueprint. Implementation may begin, one task at a time (D-008) | Owner: "Approve all" |
 | D-036 | 2026-11-28 | The technical direction D-009 to D-012 is final, as validated in 05-ARCHITECTURE | Owner: "Approve all" |
 | D-037 | 2026-11-28 | Roadmap depth: Block 1 detailed now; Blocks 2–5 outlined and detailed before each starts | Owner: "Approve all" (Q-10) |
 | D-038 | 2026-11-28 | App look is "Signal": dark-first, glowing, techy. Electric blue and cyan glow on deep ink, black cat in a light halo. Details in [branding/screen-designs/DESIGN-LOOK.md](../branding/screen-designs/DESIGN-LOOK.md). Light mode comes later. Covers colour only; typography and motion stay open (Q-07) | Owner: "Signal is cool, so make it final." |
+| D-039 | 2026-11-29 | The screen plan [09-SCREEN-PLAN.md](09-SCREEN-PLAN.md) is approved as the blueprint for the app screens (Block 2). Its build order replaces the Block 2 task order in the roadmap: setup (pairing) comes before chat, and saving chats after it | Owner: "yes to all" |
+| D-040 | 2026-11-29 | Version 1 may listen for the wake phrase "huss-huss-huss" and be chosen as the phone's assistant, as a Should item. It is built only if a test on the owner's phone goes well. It is off until switched on and easy to switch off; the phrase is spotted on the phone and nothing is recorded or sent before it; tap-to-talk stays; no screen reading; calls and messages still need an unlocked phone and the spoken yes (D-034). Changes the wake word part of D-025 and the push-to-talk limit of D-033 | Owner chose the phrase, then "yes to all" |
+| D-041 | 2026-11-29 | The backend runs on the owner's PC for now and moves online before release. The app keeps the server address in one setting. One-time pairing (D-027) is the sign-in until a later decision | Owner chose "gtx now, online later" |
+| D-042 | 2026-11-29 | Fonts are type set A: Space Grotesk, IBM Plex Sans, IBM Plex Mono and Silkscreen | Owner: "yes to all" |
+| D-043 | 2026-11-29 | The screens stage is dark only. Light mode is made later, before release | Owner: "yes to all" |
+| D-044 | 2026-11-29 | The cat moves using the frames and timings in `branding/mascot/`, and stays still when the phone's animations are off | Owner: "yes to all" |
 
 ## Direction (finalized by D-036 on 2026-11-28; see [05-ARCHITECTURE.md](05-ARCHITECTURE.md))
 
