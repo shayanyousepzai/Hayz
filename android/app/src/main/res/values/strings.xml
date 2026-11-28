@@ -10,6 +10,28 @@
     <string name="cat_ready">Ready</string>
     <string name="cat_offline">I’m offline</string>
     <string name="cat_sleeping">Sleeping</string>
+    <string name="cat_connecting">Connecting…</string>
+    <string name="cat_all_set">All set</string>
+    <string name="cat_bad_code">Wrong or old code</string>
+    <string name="cat_unreachable">Can’t reach your server</string>
+    <string name="cat_failed">That didn’t work</string>
+
+    <string name="screen_setup">Setup</string>
+    <string name="setup_intro">Connect this phone to your server. You only do this once.</string>
+    <string name="setup_step_command">1. On your computer, with the server running, open the backend folder and run:</string>
+    <string name="setup_command" translatable="false">.\\.venv\\Scripts\\python.exe -m app.cli pair</string>
+    <string name="setup_step_code">2. Type the code it shows.</string>
+    <string name="setup_code_label">Code</string>
+    <string name="setup_other_phones">Setting up this phone signs out any phone set up before.</string>
+    <string name="setup_connect">Connect</string>
+    <string name="setup_connecting">Connecting…</string>
+    <string name="setup_skip">Skip for now</string>
+    <string name="setup_done">Done</string>
+    <string name="setup_bad_code_hint">Make a new code on the computer and try again. Each code works once, for 10 minutes.</string>
+    <string name="setup_unreachable_hint">Check that the server is running on the computer and the phone is still linked to it (USB or Wi-Fi), then try again.</string>
+    <string name="setup_failed_hint">Try again with a new code.</string>
+    <string name="setup_connected_hint">Your phone is connected.</string>
+    <string name="home_finish_setup">Finish setup</string>
 
     <string name="home_greeting">Hello. What’s up?</string>
     <string name="message_hint">Message P.A.</string>
@@ -25,10 +47,27 @@
     <string name="chip_checking">CHECKING</string>
     <string name="chip_online">ONLINE</string>
     <string name="chip_offline">OFFLINE</string>
+    <string name="chip_setup_needed">SETUP NEEDED</string>
 
     <string name="settings_connection">Connection</string>
     <string name="settings_more_later">More settings arrive in later steps.</string>
     <string name="button_check_connection">Check connection</string>
+    <string name="button_set_up">Set up</string>
+    <string name="button_set_up_again">Set up again</string>
+    <string name="button_disconnect">Disconnect</string>
+    <string name="button_cancel">Cancel</string>
+    <string name="disconnect_question">Disconnect this phone?</string>
+    <string name="disconnect_warning">You will need a new code to connect again.</string>
+    <string name="notice_disconnected">Disconnected.</string>
+    <string name="notice_only_forgotten">This phone forgot its key, but the server could not be told. Also sign the phone out on the computer: run “app.cli devices”, then “app.cli revoke” with its number.</string>
+    <string name="button_advanced">Advanced</string>
+    <string name="button_hide_advanced">Hide advanced</string>
+    <string name="address_label">Server address</string>
+    <string name="address_help">Changing this disconnects the phone, then Setup opens again.</string>
+    <string name="address_save">Save address</string>
+    <string name="address_invalid">Use an address that starts with https://, or the testing address http://127.0.0.1:8000.</string>
+    <string name="title_setup_needed">Not set up</string>
+    <string name="hint_setup_needed">Connect this phone to your server with a one-time code.</string>
 
     <string name="title_not_checked">Not checked yet</string>
     <string name="title_checking">Checking…</string>

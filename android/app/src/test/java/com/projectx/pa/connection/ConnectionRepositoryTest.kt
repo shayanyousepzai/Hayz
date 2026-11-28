@@ -1,0 +1,170 @@
+package com.projectx.pa.connection
+
+import java.io.IOException
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ConnectionRepositoryTest {
+
+    private class MemoryStore : ConnectionStore {
+        var saved = SavedConnection()
+        var broken = false
+        override suspend fun read() = saved
+        override suspend fun update(change: (SavedConnection) -> SavedConnection) {
+            if (broken) throw IOException("disk")
+            saved = change(saved)
+        }
+    }
+
+    /** Stands in for the phone's key store: reversible, and visibly not the plain text. */
+    private class ReversingBox : SecretBox {
+        override fun seal(secret: String) = "sealed:" + secret.reversed()
+        override fun open(sealed: String) =
+            if (sealed.startsWith("sealed:")) sealed.removePrefix("sealed:").reversed() else null
+    }
+
+    private class PretendServer : ServerApi {
+        var answer: PairResult = PairResult.Connected("key-one")
+        var reachable = true
+        val paired = mutableListOf<Pair<String, String>>()
+        val unpaired = mutableListOf<Pair<String, String>>()
+        override fun pair(address: String, code: String): PairResult {
+            paired += address to code
+            return answer
+        }
+        override fun unpair(address: String, token: String): Boolean {
+            unpaired += address to token
+            return reachable
+        }
+    }
+
+    private val store = MemoryStore()
+    private val server = PretendServer()
+    private val repository = ConnectionRepository(store, ReversingBox(), server)
+
+    private fun <T> run(block: suspend ConnectionRepository.() -> T): T = runBlocking { repository.block() }
+
+    @Test
+    fun aNewPhoneIsNotSetUpOrWelcomed() {
+        val info = run { info() }
+
+        assertEquals(ConnectionInfo("http://127.0.0.1:8000", setUp = false, welcomed = false), info)
+    }
+
+    @Test
+    fun theFirstSetUpStoresTheKeyLocked() {
+        val result = run { setUp("ABCDEFGH") }
+
+        assertEquals(SetUpResult.Connected(firstTime = true), result)
+        assertEquals("sealed:eno-yek", store.saved.sealedToken)
+        assertTrue(run { info() }.setUp)
+        assertEquals(listOf("http://127.0.0.1:8000" to "ABCDEFGH"), server.paired)
+    }
+
+    @Test
+    fun settingUpAgainIsNotTheFirstTime() {
+        run { setUp("ABCDEFGH") }
+        run { disconnect() }
+
+        assertEquals(SetUpResult.Connected(firstTime = false), run { setUp("ABCDEFGH") })
+    }
+
+    @Test
+    fun anIncompleteCodeIsNotSentToTheServer() {
+        assertEquals(SetUpResult.BadCode, run { setUp("ABC") })
+        assertTrue(server.paired.isEmpty())
+    }
+
+    @Test
+    fun onlyLettersAndDigitsAreEverSentAsACode() {
+        assertEquals(SetUpResult.BadCode, run { setUp("AB\"}{\"CD") })
+        assertEquals(SetUpResult.BadCode, run { setUp("abcdefgh") })
+        assertTrue(server.paired.isEmpty())
+    }
+
+    @Test
+    fun aFailedSetUpKeepsTheOldKey() {
+        run { setUp("ABCDEFGH") }
+        for ((answer, expected) in listOf(
+            PairResult.BadCode to SetUpResult.BadCode,
+            PairResult.Unreachable to SetUpResult.Unreachable,
+            PairResult.Failed to SetUpResult.Failed,
+        )) {
+            server.answer = answer
+
+            assertEquals(expected, run { setUp("ABCDEFGH") })
+            assertEquals("sealed:eno-yek", store.saved.sealedToken)
+        }
+    }
+
+    @Test
+    fun aKeyThatCannotBeSavedIsAFailure() {
+        store.broken = true
+
+        assertEquals(SetUpResult.Failed, run { setUp("ABCDEFGH") })
+    }
+
+    @Test
+    fun aKeyThatCannotBeOpenedCountsAsNotSetUp() {
+        store.saved = SavedConnection(sealedToken = "from another phone")
+
+        assertFalse(run { info() }.setUp)
+    }
+
+    @Test
+    fun disconnectingTellsTheServerAndForgetsTheKey() {
+        run { setUp("ABCDEFGH") }
+
+        assertEquals(DisconnectResult.SERVER_TOLD, run { disconnect() })
+        assertEquals(listOf("http://127.0.0.1:8000" to "key-one"), server.unpaired)
+        assertNull(store.saved.sealedToken)
+    }
+
+    @Test
+    fun disconnectingForgetsTheKeyEvenWhenTheServerCannotBeTold() {
+        run { setUp("ABCDEFGH") }
+        server.reachable = false
+
+        assertEquals(DisconnectResult.ONLY_FORGOTTEN, run { disconnect() })
+        assertNull(store.saved.sealedToken)
+    }
+
+    @Test
+    fun changingTheAddressDisconnectsFromTheOldServerAndNeverSendsItsKeyToTheNewOne() {
+        run { setUp("ABCDEFGH") }
+
+        val change = run { changeAddress("https://pa.example.com/") }
+
+        assertEquals(AddressChange.Changed(DisconnectResult.SERVER_TOLD), change)
+        assertEquals(listOf("http://127.0.0.1:8000" to "key-one"), server.unpaired)
+        assertEquals("https://pa.example.com", store.saved.address)
+        assertNull(store.saved.sealedToken)
+    }
+
+    @Test
+    fun changingTheAddressBeforeSetUpHasNothingToDisconnect() {
+        assertEquals(AddressChange.Changed(null), run { changeAddress("https://pa.example.com") })
+        assertTrue(server.unpaired.isEmpty())
+    }
+
+    @Test
+    fun theSameOrABadAddressChangesNothing() {
+        run { setUp("ABCDEFGH") }
+
+        assertEquals(AddressChange.Unchanged, run { changeAddress("http://127.0.0.1:8000/") })
+        assertEquals(AddressChange.Invalid, run { changeAddress("http://pa.example.com") })
+        assertEquals("sealed:eno-yek", store.saved.sealedToken)
+        assertTrue(server.unpaired.isEmpty())
+    }
+
+    @Test
+    fun theWelcomeIsRemembered() {
+        run { markWelcomed() }
+
+        assertTrue(run { info() }.welcomed)
+    }
+}
