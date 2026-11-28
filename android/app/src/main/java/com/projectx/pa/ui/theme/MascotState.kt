@@ -9,7 +9,7 @@ package com.projectx.pa.ui.theme
 // Show the animated cat at 88 dp or larger. Change state with a hard cut. When the phone's
 // remove-animations setting is on, show restFrame only. The cat never carries information alone:
 // always show matching text too.
-// Drawing the layers is task B2-T03; this file only records the brand's facts.
+// The layers are drawn by ui/cat/Cat.kt; this file only records the brand's facts.
 
 const val MASCOT_FRAME_PX = 44
 const val MASCOT_MIN_ANIMATED_DP = 88

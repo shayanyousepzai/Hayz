@@ -7,6 +7,10 @@
     <string name="screen_settings">Settings</string>
     <string name="back">Back</string>
 
+    <string name="cat_ready">Ready</string>
+    <string name="cat_offline">I’m offline</string>
+    <string name="cat_sleeping">Sleeping</string>
+
     <string name="home_greeting">Hello. What’s up?</string>
     <string name="message_hint">Message P.A.</string>
     <string name="send">Send</string>
