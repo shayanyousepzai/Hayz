@@ -3,7 +3,9 @@
 import sqlite3
 
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, Field
+
+from app.api.models import StrictModel
 
 from app.auth.dependencies import require_device
 from app.auth.pairing import Device, PairingError, redeem_pairing_code, revoke_device
@@ -14,9 +16,7 @@ from app.errors import unauthorized
 router = APIRouter()
 
 
-class PairRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
+class PairRequest(StrictModel):
     code: str = Field(min_length=1, max_length=20, examples=["ABCD-EFGH"])
     device_name: str = Field("Phone", min_length=1, max_length=50)
 
