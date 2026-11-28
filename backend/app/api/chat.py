@@ -9,7 +9,7 @@ import uuid
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends
-from pydantic import AwareDatetime, BaseModel, BeforeValidator, Field, StringConstraints, model_validator
+from pydantic import AwareDatetime, BaseModel, BeforeValidator, ConfigDict, Field, StringConstraints, model_validator
 
 from app.api.instructions import build_instructions
 from app.api.models import StrictModel
@@ -41,6 +41,19 @@ class MessageIn(StrictModel):
 
 
 class ChatRequest(StrictModel):
+    model_config = ConfigDict(
+        extra="forbid",
+        json_schema_extra={
+            "examples": [
+                {
+                    "messages": [{"role": "user", "text": "Remind me at 6 to call home"}],
+                    "client_time": "2026-11-28T17:00:00+05:30",
+                    "request_id": "6f1c2b0e-8a4e-4d0b-9a63-2a7f8c2d1e55",
+                }
+            ]
+        },
+    )
+
     messages: list[MessageIn] = Field(min_length=1, max_length=MAX_MESSAGES_IN_REQUEST)
     client_time: Annotated[AwareDatetime, BeforeValidator(_text_only)]
     request_id: uuid.UUID
