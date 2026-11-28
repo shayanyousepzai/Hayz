@@ -1,0 +1,89 @@
+{
+  "status": "proposed, not yet approved",
+  "default": "A",
+  "sets": {
+    "A": {
+      "name": "Grotesk & Plex",
+      "display": "Space Grotesk",
+      "heading": "Space Grotesk",
+      "body": "IBM Plex Sans",
+      "label": "IBM Plex Sans",
+      "mono": "IBM Plex Mono",
+      "pixel": "Silkscreen"
+    },
+    "B": {
+      "name": "Outfit & DM",
+      "display": "Outfit",
+      "heading": "Outfit",
+      "body": "DM Sans",
+      "label": "DM Sans",
+      "mono": "DM Mono",
+      "pixel": "Tiny5"
+    },
+    "C": {
+      "name": "Bricolage & Figtree",
+      "display": "Bricolage Grotesque",
+      "heading": "Bricolage Grotesque",
+      "body": "Figtree",
+      "label": "Figtree",
+      "mono": "JetBrains Mono",
+      "pixel": "Pixelify Sans"
+    }
+  },
+  "scale": {
+    "displaySmall": {
+      "family": "display",
+      "sizeSp": 36,
+      "lineHeightSp": 44,
+      "weight": 700
+    },
+    "headlineSmall": {
+      "family": "heading",
+      "sizeSp": 24,
+      "lineHeightSp": 32,
+      "weight": 700
+    },
+    "titleMedium": {
+      "family": "heading",
+      "sizeSp": 16,
+      "lineHeightSp": 24,
+      "weight": 700
+    },
+    "bodyLarge": {
+      "family": "body",
+      "sizeSp": 16,
+      "lineHeightSp": 24,
+      "weight": 400
+    },
+    "bodyMedium": {
+      "family": "body",
+      "sizeSp": 14,
+      "lineHeightSp": 20,
+      "weight": 400
+    },
+    "labelLarge": {
+      "family": "label",
+      "sizeSp": 14,
+      "lineHeightSp": 20,
+      "weight": 600
+    },
+    "labelSmall": {
+      "family": "label",
+      "sizeSp": 11,
+      "lineHeightSp": 16,
+      "weight": 600
+    },
+    "mono": {
+      "family": "mono",
+      "sizeSp": 13,
+      "lineHeightSp": 18,
+      "weight": 400
+    },
+    "pixelAccent": {
+      "family": "pixel",
+      "sizeSp": 12,
+      "lineHeightSp": 16,
+      "weight": 400
+    }
+  }
+}

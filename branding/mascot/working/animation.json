@@ -1,0 +1,15 @@
+{
+  "state": "working",
+  "frameWidth": 44,
+  "frameHeight": 44,
+  "frames": 4,
+  "durationsMs": [
+    500,
+    300,
+    500,
+    120
+  ],
+  "loop": true,
+  "restFrame": 0,
+  "sampling": "nearest"
+}

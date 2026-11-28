@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>T-Rex Concepts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=DM+Mono&family=DM+Sans:opsz,wght@9..40,400;9..40,600&family=Figtree:wght@400;600&family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;600&family=JetBrains+Mono&family=Outfit:wght@500;700&family=Pixelify+Sans&family=Silkscreen&family=Space+Grotesk:wght@500;700&family=Tiny5&display=swap" rel="stylesheet">
+<style>
+:root{--page:#f1efe9;--card:#fff;--ink:#17181c;--mute:#5d606b;--line:#dcd9d0}
+@media (prefers-color-scheme:dark){:root{--page:#101114;--card:#191b20;--ink:#f0efea;--mute:#a2a5b0;--line:#2c2f37}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--page);color:var(--ink);font:15px/1.55 Figtree,system-ui,sans-serif;padding:32px 16px 64px}
+main{max-width:1080px;margin:0 auto}
+h1{font:700 34px/1.1 "Bricolage Grotesque",system-ui;letter-spacing:-.02em}
+h2{font-size:28px;line-height:1.15}
+h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:28px 0 12px}
+p.sub{color:var(--mute);max-width:68ch;margin-top:8px}
+canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+@supports (image-rendering:pixelated){canvas{image-rendering:pixelated}}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
+.tile{border-radius:20px;padding:20px 12px 14px;display:flex;flex-direction:column;align-items:center;gap:10px;text-decoration:none}
+.tile b{font-size:17px}
+section{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px;margin-top:28px}
+.row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}
+.stage{border-radius:16px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center;margin-top:20px}
+.icon{width:96px;height:96px;display:flex;align-items:center;justify-content:center}
+.cap{font-size:12px;color:var(--mute);text-align:center;margin-top:6px}
+.lock{display:flex;align-items:center;gap:14px;border-radius:16px;padding:16px 24px;font-size:34px;line-height:1}
+.themes{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.theme{border-radius:16px;padding:16px;border:1px solid var(--line)}
+.sw{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;font-size:13px;margin-top:8px}
+.sw i{width:34px;height:24px;border-radius:6px;border:1px solid #8884}
+.sw code{font-size:12px}
+.phone{border-radius:28px;padding:18px;display:flex;flex-direction:column;gap:12px;border:1px solid #8883;min-height:360px}
+.bubble{border-radius:16px;padding:10px 14px;max-width:85%;font-size:14px}
+.bar{margin-top:auto;display:flex;gap:10px;align-items:center}
+.input{flex:1;border-radius:99px;padding:11px 16px;font-size:13px}
+.mic{border-radius:99px;padding:11px 18px;font-weight:600;font-size:13px}
+.type{display:grid;grid-template-columns:150px 1fr;gap:8px 16px;align-items:baseline}
+.type span{font-size:12px;color:var(--mute)}
+dl{display:grid;grid-template-columns:150px 1fr;gap:6px 16px}
+dt{color:var(--mute);font-size:13px}
+.pros{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+ul{padding-left:18px}
+li{margin:4px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.scroll{overflow-x:auto}
+a{color:inherit}
+@media (max-width:760px){.trio,.themes,.pros,.hero{grid-template-columns:1fr}.type,dl{grid-template-columns:1fr}section{padding:18px}.hero .stage{justify-self:stretch}}
+</style>
+</head>
+<body>
+<main>
+<h1>Three directions for a pixel T-Rex</h1>
+<p class="sub">Phase 1 exploration for the project referred to as P.A. These are concept sketches, not final assets. Nothing is selected. Wordmarks read “yourname” because the product is not named yet.</p>
+<div class="trio" id="trio"></div>
+<div id="concepts"></div>
+
+<section>
+<h2>Side by side</h2>
+<h3>Scores are my judgement, 1 to 5</h3>
+<div class="scroll"><table>
+<tr><th></th><th>A Companion</th><th>B Hacker</th><th>C Minimalist</th></tr>
+<tr><td>Cute</td><td>5</td><td>3</td><td>5</td></tr>
+<tr><td>Cool</td><td>3</td><td>5</td><td>2</td></tr>
+<tr><td>Reads at tiny sizes</td><td>3 (needs head mark)</td><td>2 (needs head mark)</td><td>5 (same drawing)</td></tr>
+<tr><td>Expressive range</td><td>5</td><td>4</td><td>2</td></tr>
+<tr><td>Effort to keep consistent across 4 views and 8 states</td><td>Medium</td><td>High</td><td>Low</td></tr>
+<tr><td>Distinctiveness</td><td>2</td><td>4</td><td>2</td></tr>
+</table></div>
+<h3>My lean, for you to accept or reject</h3>
+<p>Build on <b>A’s body</b>, borrow <b>B’s half-lidded side-eye and fang</b> for the cool half of the personality, and hold it to <b>C’s rule</b> that the silhouette must work with no outline or detail. Change A’s green-and-orange plate scheme to move it away from Bub. I have not drawn that hybrid.</p>
+</section>
+
+<section>
+<h2>Shared across all three</h2>
+<h3>Personality is not the voice engine</h3>
+<p>The wording, pacing and emotional rules above belong to the product. A voice engine only speaks them. The app should talk to a small voice interface (speak, stop, progress, available voices) that knows nothing about which AI provider wrote the text. Offline replies come from short pre-written lines in the same personality.</p>
+<h3>Zero-budget voice options</h3>
+<div class="scroll"><table>
+<tr><th>Option</th><th>Good</th><th>Watch out</th></tr>
+<tr><td><a href="https://developer.android.com/reference/android/speech/tts/TextToSpeech">Android TextToSpeech</a> (start here)</td><td>Built into the platform. Pitch and rate are adjustable. Voices can be listed and filtered by whether they need a network.</td><td>Voices and quality depend on the engine installed on the phone. Your phone has not been checked.</td></tr>
+<tr><td><a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro-82M</a> run on-device (for example via sherpa-onnx)</td><td>Apache 2.0 weights. Same voice on every phone.</td><td>Larger app, more battery. The usual phonemiser, espeak-ng, is GPL. Needs a licence review before shipping.</td></tr>
+<tr><td><a href="https://github.com/OHF-Voice/piper1-gpl">Piper</a></td><td>Fast, offline.</td><td>Current engine is GPL-3.0 and each voice has its own licence. Awkward for a closed-source product.</td></tr>
+</table></div>
+<h3>Motion rules</h3>
+<ul>
+<li>Frame animation on the pixel grid at 4 to 8 fps. Move whole pixels only, never rotate or blur.</li>
+<li>State changes take under 200 ms with one anticipation frame.</li>
+<li>Pause when off screen. Show a still pose when the phone’s remove-animations setting is on.</li>
+<li>Speaking mouth frames follow speech progress where the engine reports it, otherwise a simple loop.</li>
+</ul>
+<h3>Not checked yet</h3>
+<ul>
+<li>No trademark or character-similarity search has been done on any sketch. Required before a direction becomes final: A against Bub (Bubble Bobble) and Yoshi; C against the Chrome offline dinosaur, Agumon and Charmander. The similarity notes above are from memory, not a side-by-side comparison.</li>
+<li>All twelve fonts have an OFL.txt in the Google Fonts repository (confirmed to exist). Read each file before shipping.</li>
+<li>Nothing has been tested on an Android device. Head marks are 16 px sketches; 24 px notification artwork comes later.</li>
+</ul>
+</section>
+</main>
+<script>
+const S = /*SPRITES*/null;
+const C = [
+{key:"companion",tag:"A",name:"The Companion",world:"Pocket Lagoon",
+ line:"A curious small friend who pays attention and remembers.",
+ look:"Jade body, cream belly, marigold back plates, big glossy eyes, one small tooth. Three-quarter view, 32 px grid.",
+ why:"Jade and marigold sit far apart in hue, so face, belly and plates separate cleanly. The deep sea-ink background keeps the jade bright without neon.",
+ mono:"#0F2A26", iconBg:"#12302B",
+ logo:"Head badge. A stepped-snout head mark carries the icon; the full body appears in the app.",
+ dark:{Background:"#0E1B1A",Surface:"#172A28",Primary:"#3FD0A0","On primary":"#06231C",Accent:"#FFB432",Text:"#F2F7F0",Muted:"#9DB5AE",Success:"#9BE36B",Warning:"#FF9F45",Error:"#FF7378"},
+ light:{Background:"#FBF7EC",Surface:"#FFFFFF",Primary:"#0F7A60","On primary":"#FFFFFF",Accent:"#995700",Text:"#10231F",Muted:"#51675F",Success:"#2F7A25",Warning:"#9C4F00",Error:"#BC2F39"},
+ fonts:{display:"Bricolage Grotesque",body:"Figtree",mono:"JetBrains Mono",pixel:"Pixelify Sans"},
+ voice:{Personality:"Warm, curious, lightly witty. Asks one good follow-up.",Pace:"Natural. Start Android rate 1.0, pitch 1.05, then tune by ear.","Emotional range":"Pleased, interested, gently sorry. Never gushing.",Greeting:"“Morning. Two things today, and one of them is before ten.”",Confirmation:"“Done. I’ll nudge you at 6.”",Error:"“That didn’t go through. Maps isn’t responding. Try again, or shall I save the address?”",Offline:"“I’m offline, so no big questions for now. Reminders and notes still work.”"},
+ motion:"Breathes by 1 px, blinks every few seconds, tail sways. Listening: leans in, eyes widen. Thinking: eyes up, marigold sparks. Success: hop. Sleeping: curls, plates dim.",
+ pros:["Most expressive face, so all eight states will read","Warm without being babyish","Calm on both light and dark themes"],
+ cons:["A green round dino is the most expected answer","Plates vanish at small sizes, and the one-colour head mark reads weakly as a T-Rex","Green mascot competes with the success colour, so success needs an icon too","From memory, green body, cream belly and orange back spikes sit close to Bub from Bubble Bobble; Yoshi is also nearby"]},
+{key:"hacker",tag:"B",name:"The Hacker",world:"Night Shift",
+ line:"Unbothered, sharp, and quietly on your side.",
+ look:"Raspberry body, swept crest, graphite hoodie with a >_ mark, cyan sneakers, side-eye and smirk. 32 px grid.",
+ why:"Raspberry is hot and unusual for an assistant, graphite lets the face dominate, and cyan is used only in small sparks, which reads technical without a purple AI look.",
+ mono:"#140B18", iconBg:"#1C1626",
+ logo:"Smirk mark. The head with its heavy lid is the icon; >_ is a secondary signature.",
+ dark:{Background:"#100C16",Surface:"#1C1626",Primary:"#FF4F7E","On primary":"#1A0610",Accent:"#4DF2D2",Text:"#F6F1FA",Muted:"#A89FBA",Success:"#7EE787",Warning:"#FFC857",Error:"#FF8A3D"},
+ light:{Background:"#F8F5FA",Surface:"#FFFFFF",Primary:"#C31D54","On primary":"#FFFFFF",Accent:"#00756A",Text:"#191022",Muted:"#615873",Success:"#1D7434",Warning:"#855400",Error:"#A83A00"},
+ fonts:{display:"Space Grotesk",body:"IBM Plex Sans",mono:"IBM Plex Mono",pixel:"Silkscreen"},
+ voice:{Personality:"Dry, brief, confident. Wit aimed at the task, never at you.",Pace:"Slightly quick. Start rate 1.05, pitch 0.95.","Emotional range":"Deadpan to quietly smug. Drops the wit when something matters.",Greeting:"“You’re up. Two things on the list. One’s urgent.”",Confirmation:"“Handled. 6 pm.”",Error:"“No luck. Maps didn’t answer. Retry, or I keep the address for later?”",Offline:"“No signal. Local tricks only: reminders, notes, opening apps.”"},
+ motion:"Slow tail flick and side glances. Listening: crest lifts. Thinking: cyan scan across the eye. Success: fang glint. Sleeping: pulls the hood up.",
+ pros:["Strongest personality and the most ownable look","Hood and sneakers give natural animation ideas","Best answer to “cool and slightly mischievous”"],
+ cons:["Most detail to keep consistent in every pose and view","Attitude may wear thin or feel niche to a wider audience","Raspberry is near error red, and the hoodie is low contrast on dark","Uses 10 colours, above the roughly 8 I would hold a final sprite to"]},
+{key:"minimalist",tag:"C",name:"The Minimalist",world:"Sunny Side",
+ line:"A tiny round presence that says little and does the thing.",
+ look:"Marigold body with no outline, boxy open snout, one fang, curled tail rising behind, cream belly. Faces left. 16 px grid, four colours.",
+ why:"Marigold has strong contrast on ink and is easy to spot on a busy home screen. A periwinkle accent handles links and controls, where yellow cannot be read on white.",
+ mono:"#1B1830", iconBg:"#1B1830",
+ logo:"The whole dino is the logo, icon and mascot. One drawing at every size.",
+ dark:{Background:"#121120",Surface:"#1E1C31",Primary:"#FFC52E","On primary":"#1B1830",Accent:"#97A8FF",Text:"#FBF8F0",Muted:"#A7A4BF",Success:"#5FD39A",Warning:"#FF9B54",Error:"#FF6F7D"},
+ light:{Background:"#FFFAEF",Surface:"#FFFFFF",Primary:"#FFC52E","On primary":"#1B1830",Accent:"#3D4FC4",Text:"#1B1830",Muted:"#615D78",Success:"#1B744C",Warning:"#9E4C00",Error:"#BA2F45"},
+ fonts:{display:"Outfit",body:"DM Sans",mono:"DM Mono",pixel:"Tiny5"},
+ voice:{Personality:"Calm, plain, economical. A little wit through timing.",Pace:"Unhurried. Start rate 0.95, pitch 1.0.","Emotional range":"Narrow: content, attentive, puzzled.",Greeting:"“Hi. Two things today.”",Confirmation:"“Set for 6.”",Error:"“Maps didn’t respond. Try again?”",Offline:"“Offline. I can still do reminders and notes.”"},
+ motion:"One-pixel squash for breathing, single-frame blink. Listening: eye grows. Thinking: tail tip bobs. Success: jump. Sleeping: settles into a ball.",
+ pros:["Clearest at icon and notification size","Cheapest to animate, lightest on battery","Broadest appeal, ages slowly"],
+ cons:["Few pixels for emotion, so confused and curious will be hard to tell apart","The cool half of the brief is weakest here","With no outline, the cream fang all but disappears on light backgrounds","Yellow is near warning amber and cannot be text on light backgrounds","From memory, the boxy snout echoes the Chrome offline dinosaur and a yellow chibi dino recalls Agumon or Charmander"]}
+];
+
+function draw(grid, pal, scale, opts={}){
+  const n = grid.length, c = document.createElement("canvas"), x = c.getContext("2d");
+  const pad = opts.pad || 0;
+  c.width = n; c.height = n + pad; c.style.width = n*scale+"px"; c.style.height = (n+pad)*scale+"px";
+  const put = (g, dy=0) => {
+    x.clearRect(0,0,c.width,c.height);
+    const legs = opts.legs ?? n;
+    // legs first, then the upper body so a 1 px breath overlaps them cleanly
+    for (const upper of [false,true]) g.forEach((row,j)=>{
+      if ((j < legs) !== upper) return;
+      [...row].forEach((ch,i)=>{
+        if (ch===".") return;
+        if (opts.mono){ if (ch==="K") return; x.fillStyle = opts.mono; } else x.fillStyle = pal[ch];
+        x.fillRect(i, j + (upper?dy:0), 1, 1);
+      });
+    });
+  };
+  put(grid); c.put = put; c.setAttribute("role","img"); c.setAttribute("aria-label", opts.label||"pixel T-Rex");
+  return c;
+}
+function el(tag, attrs={}, ...kids){
+  const e = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs)) k==="style" ? e.style.cssText=v : e.setAttribute(k,v);
+  e.append(...kids.filter(k=>k!==null && k!==undefined));
+  return e;
+}
+function lum(h){const v=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(c=>c<=.03928?c/12.92:((c+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2]}
+function ratio(a,b){const[x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return (x+.05)/(y+.05)}
+
+const animated = [];
+function live(d, scale){
+  const s = S[d.key], c = draw(s.faces.neutral, s.pal, scale, {pad:1, legs: s.size===32?26:13, label:d.name});
+  animated.push({c, s}); return c;
+}
+
+const trio = document.getElementById("trio"), host = document.getElementById("concepts");
+for (const d of C){
+  const s = S[d.key], big = s.size===32 ? 7 : 14, t = d.dark, l = d.light;
+  trio.append(el("a",{class:"tile",href:"#"+d.key,style:`background:${t.Background};color:${t.Text}`},
+    live(d, s.size===32?6:12), el("b",{},d.tag+" · "+d.name), el("span",{style:`color:${t.Muted};font-size:13px`},d.world)));
+
+  const sec = el("section",{id:d.key});
+  const head = el("h2",{style:`font-family:'${d.fonts.display}'`},`${d.tag} · ${d.name}`);
+  sec.append(head, el("p",{class:"sub"},d.line));
+  sec.append(el("div",{class:"hero"},
+    el("div",{class:"stage",style:`background:${t.Background}`}, live(d,big)),
+    el("div",{}, el("p",{},d.look), el("h3",{},"Why this palette"), el("p",{},d.why))));
+
+  sec.append(el("h3",{},"Expressions and silhouette"));
+  const ex = el("div",{class:"row"});
+  for (const [f,bg,fg] of [["neutral",t.Background,t.Muted],["happy",l.Background,l.Muted],["thinking",t.Surface,t.Muted]])
+    ex.append(el("div",{class:"stage",style:`background:${bg};color:${fg}`}, draw(s.faces[f],s.pal,s.size===32?5:10,{label:f}), f));
+  ex.append(el("div",{class:"stage",style:"background:#fff;color:#555"},
+    draw(s.faces.neutral,{...Object.fromEntries(Object.keys(s.pal).map(k=>[k,"#111111"]))},s.size===32?5:10,{label:"silhouette"}),"silhouette test"));
+  sec.append(ex);
+
+  sec.append(el("h3",{},"Logo direction"), el("p",{},d.logo));
+  const icons = el("div",{class:"row",style:"margin-top:14px"});
+  const ic = (cap,bg,radius,child)=>el("div",{}, el("div",{class:"icon",style:`background:${bg};border-radius:${radius};border:1px solid #8884`},child), el("div",{class:"cap"},cap));
+  icons.append(
+    ic("App icon",d.iconBg,"26px",draw(s.mark,s.pal,4)),
+    ic("Round mask",d.iconBg,"50%",draw(s.mark,s.pal,4)),
+    ic("Light",l.Background,"26px",draw(s.mark,s.pal,4)),
+    ic("Mono on light","#ffffff","26px",draw(s.mark,s.pal,4,{mono:d.mono})),
+    ic("Mono on dark",d.mono,"26px",draw(s.mark,s.pal,4,{mono:"#ffffff"})),
+    ic("32 px","#2a2c33","16px",draw(s.mark,s.pal,2)),
+    ic("16 px, notification","#2a2c33","16px",draw(s.mark,s.pal,1,{mono:"#ffffff"})));
+  sec.append(icons);
+  const locks = el("div",{class:"row",style:"margin-top:16px"});
+  for (const th of [t,l]){
+    const word = el("span",{style:`font-family:'${d.fonts.display}';font-weight:700;letter-spacing:-.02em`},"yourname");
+    const cursor = d.key==="hacker" ? el("span",{style:`color:${th.Accent};font-family:'${d.fonts.mono}'`},"_") : null;
+    locks.append(el("div",{class:"lock",style:`background:${th.Background};color:${th.Text};border:1px solid #8883`},
+      draw(s.mark,s.pal,3), el("span",{},word,cursor)));
+  }
+  sec.append(locks);
+
+  sec.append(el("h3",{},"Dark and light themes · contrast against background"));
+  const themes = el("div",{class:"themes"});
+  for (const [label,th] of [["Dark",t],["Light",l]]){
+    const box = el("div",{class:"theme",style:`background:${th.Background};color:${th.Text}`}, el("b",{},label));
+    for (const [role,hex] of Object.entries(th)){
+      let note = "";
+      if (role==="On primary") note = ratio(hex,th.Primary).toFixed(1)+":1 on primary";
+      else if (role!=="Background" && role!=="Surface"){
+        note = ratio(hex,th.Background).toFixed(1)+":1";
+        if (ratio(hex,th.Background) < 4.5) note += " · fill only";
+      }
+      box.append(el("div",{class:"sw"}, el("i",{style:"background:"+hex}), el("span",{},role, el("br"), el("code",{},hex)), el("span",{style:`color:${th.Muted};font-size:12px`},note)));
+    }
+    themes.append(box);
+  }
+  sec.append(themes);
+
+  sec.append(el("h3",{},"In the app"));
+  const phones = el("div",{class:"themes"});
+  for (const th of [t,l]){
+    const bub = (text,mine)=>el("div",{class:"bubble",style:`background:${mine?th.Primary:th.Surface};color:${mine?th["On primary"]:th.Text};align-self:${mine?"flex-end":"flex-start"}`},text);
+    phones.append(el("div",{class:"phone",style:`background:${th.Background};color:${th.Text};font-family:'${d.fonts.body}'`},
+      el("div",{style:"display:flex;gap:12px;align-items:center"}, draw(s.faces.neutral,s.pal,s.size===32?3:6),
+        el("div",{}, el("div",{style:`font:700 20px '${d.fonts.display}'`},"Today"), el("div",{style:`font:12px '${d.fonts.pixel}';color:${th.Accent}`},"LISTENING"))),
+      bub(d.voice.Greeting.replace(/[“”]/g,""),false), bub("Remind me to call home at 6",true), bub(d.voice.Confirmation.replace(/[“”]/g,""),false),
+      el("div",{class:"bar"}, el("div",{class:"input",style:`background:${th.Surface};color:${th.Muted}`},"Type a request"),
+        el("div",{class:"mic",style:`background:${th.Primary};color:${th["On primary"]}`},"Talk"))));
+  }
+  sec.append(phones);
+
+  const f = d.fonts;
+  const ty = el("div",{class:"type"});
+  for (const [role,fam,css,sample] of [
+    ["Display",f.display,"700 34px","Good evening"],["Heading",f.display,"500 22px","What should I remember?"],
+    ["Body",f.body,"400 15px","Your reminder is set for 6 pm. I’ll keep it quiet until then."],["UI label",f.body,"600 13px","Permissions · Memory · Settings"],
+    ["Mono",f.mono,"400 13px","intent: reminder.create 18:00"],["Pixel accent only",f.pixel,"400 15px","LISTENING · OFFLINE"]])
+    ty.append(el("span",{},`${role} · ${fam}`), el("div",{style:`font:${css} '${fam}'`},sample));
+  sec.append(el("h3",{},"Typography"), ty);
+
+  const dl = el("dl");
+  for (const [k,v] of Object.entries(d.voice)) dl.append(el("dt",{},k), el("dd",{},v));
+  sec.append(el("h3",{},"Voice"), dl, el("h3",{},"Motion"), el("p",{},d.motion + " The preview above shows breathing and blinking only."));
+
+  const list = a=>el("ul",{},...a.map(x=>el("li",{},x)));
+  sec.append(el("div",{class:"pros"}, el("div",{},el("h3",{},"Strengths"),list(d.pros)), el("div",{},el("h3",{},"Weaknesses"),list(d.cons))));
+  host.append(sec);
+}
+
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches){
+  let tick = 0;
+  setInterval(()=>{
+    tick++;
+    const dy = Math.floor(tick/5)%2, blink = tick%27===0;
+    for (const a of animated) a.c.put(a.s.faces[blink?"blink":"neutral"], dy);
+  }, 140);
+}
+</script>
+</body>
+</html>

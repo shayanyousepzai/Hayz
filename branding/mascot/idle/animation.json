@@ -1,0 +1,16 @@
+{
+  "state": "idle",
+  "frameWidth": 44,
+  "frameHeight": 44,
+  "frames": 5,
+  "durationsMs": [
+    900,
+    700,
+    900,
+    120,
+    400
+  ],
+  "loop": true,
+  "restFrame": 0,
+  "sampling": "nearest"
+}

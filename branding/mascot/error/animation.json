@@ -1,0 +1,15 @@
+{
+  "state": "error",
+  "frameWidth": 44,
+  "frameHeight": 44,
+  "frames": 4,
+  "durationsMs": [
+    250,
+    900,
+    120,
+    900
+  ],
+  "loop": false,
+  "restFrame": 3,
+  "sampling": "nearest"
+}

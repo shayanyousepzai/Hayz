@@ -1,0 +1,14 @@
+{
+  "state": "offline",
+  "frameWidth": 44,
+  "frameHeight": 44,
+  "frames": 3,
+  "durationsMs": [
+    1200,
+    700,
+    300
+  ],
+  "loop": true,
+  "restFrame": 0,
+  "sampling": "nearest"
+}

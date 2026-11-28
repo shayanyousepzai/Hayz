@@ -1,0 +1,15 @@
+{
+  "state": "sleeping",
+  "frameWidth": 44,
+  "frameHeight": 44,
+  "frames": 4,
+  "durationsMs": [
+    600,
+    600,
+    600,
+    800
+  ],
+  "loop": true,
+  "restFrame": 0,
+  "sampling": "nearest"
+}

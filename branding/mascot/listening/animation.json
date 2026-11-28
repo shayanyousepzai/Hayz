@@ -1,0 +1,14 @@
+{
+  "state": "listening",
+  "frameWidth": 44,
+  "frameHeight": 44,
+  "frames": 3,
+  "durationsMs": [
+    180,
+    180,
+    260
+  ],
+  "loop": true,
+  "restFrame": 0,
+  "sampling": "nearest"
+}

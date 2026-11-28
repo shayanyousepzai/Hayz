@@ -1,0 +1,14 @@
+{
+  "state": "thinking",
+  "frameWidth": 44,
+  "frameHeight": 44,
+  "frames": 3,
+  "durationsMs": [
+    300,
+    300,
+    450
+  ],
+  "loop": true,
+  "restFrame": 0,
+  "sampling": "nearest"
+}

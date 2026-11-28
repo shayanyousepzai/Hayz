@@ -1,0 +1,15 @@
+{
+  "state": "excited",
+  "frameWidth": 44,
+  "frameHeight": 44,
+  "frames": 4,
+  "durationsMs": [
+    160,
+    220,
+    160,
+    220
+  ],
+  "loop": false,
+  "restFrame": 3,
+  "sampling": "nearest"
+}
