@@ -67,6 +67,19 @@ internet. Change how it behaves with `PA_FAKE_BEHAVIOUR` in `.env`:
 If the AI fails, the backend tries once more for timeouts and outages, then gives up. It never
 switches to another AI service by itself.
 
+## What the AI may suggest
+
+The AI can only *suggest* actions. `app/tools/` lists the ten allowed ones (open an app, alarm,
+timer, reminder, note, directions, calendar event, call, SMS, WhatsApp) with strict rules for each
+value. Before anything reaches the phone, the checker drops a suggestion that:
+
+- is not on the list (for example "delete notes" or "make a payment"),
+- has a missing, extra or wrong-type value, or text that is too long,
+- has a reminder or event time that is already past (judged by the phone's clock),
+- is beyond the third one in a reply.
+
+The phone checks again and asks you before acting.
+
 ## Run the tests
 
 ```powershell
@@ -141,7 +154,8 @@ backend/
     db/             SQLite connection and schema.sql
     limits/         body size limit and per-device rate limits
     providers/      the AI connector: base.py (shape), fake.py, provider_manager.py
+    tools/          the allowed actions (schemas.py) and their checker (validator.py)
   tests/            pytest tests (no internet needed)
   requirements.txt  exact package versions
 ```
-More folders (tools) arrive in later roadmap tasks.
+The chat route arrives in the next step.
