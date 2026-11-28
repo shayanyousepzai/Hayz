@@ -55,12 +55,21 @@ class CatMoodTest {
             ChatFailure.TooMany(5) to R.string.cat_too_many,
             ChatFailure.NotSetUp to R.string.cat_not_set_up,
             ChatFailure.Other to R.string.cat_failed,
+            ChatFailure.AiOff to R.string.cat_failed,
         )) {
             assertEquals(
                 CatMood(MascotState.ERROR, words),
                 catMood(HealthState.OFFLINE, resting = true, failure = failure),
             )
         }
+    }
+
+    @Test
+    fun withAiOffTheCatSleepsWhateverElseIsTrue() {
+        assertEquals(
+            CatMood(MascotState.SLEEPING, R.string.cat_sleeping),
+            catMood(HealthState.OFFLINE, resting = false, thinking = true, failure = ChatFailure.Other, aiOff = true),
+        )
     }
 
     @Test

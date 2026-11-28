@@ -19,6 +19,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import com.projectx.pa.chat.ChatFailure
 import com.projectx.pa.chat.ChatViewModel
 import com.projectx.pa.connection.ConnectionViewModel
+import com.projectx.pa.connection.SetupProgress
 import com.projectx.pa.health.HealthState
 import com.projectx.pa.ui.cat.REST_AFTER_MS
 import com.projectx.pa.ui.cat.catMood
@@ -69,9 +70,13 @@ fun PaApp(
         link.health,
         resting,
         thinking = chat.state.waitingFor != null,
-        // "Setup needed" is out of date once the phone has been set up again.
-        failure = chat.state.latestFailure
-            .takeUnless { it == ChatFailure.NotSetUp && link.info?.setUp == true },
+        // "Setup needed" is out of date once the phone has been set up again, and "AI is off" once
+        // it is on again.
+        failure = chat.state.latestFailure.takeUnless {
+            (it == ChatFailure.NotSetUp && link.info?.setUp == true) ||
+                (it == ChatFailure.AiOff && link.info?.aiOn == true)
+        },
+        aiOff = link.info?.aiOn == false,
     )
     val catMoves = inView && animationsOn
 
@@ -82,6 +87,7 @@ fun PaApp(
     // Sends what is typed; it stays in the box if it cannot be sent yet.
     val sendDraft = { if (chat.send(draft)) draft = "" }
 
+    val openSettings = { backStack = backStack.open(Screen.SETTINGS) }
     val openSetup = {
         link.startSetup()
         backStack = backStack.open(Screen.SETUP)
@@ -126,11 +132,12 @@ fun PaApp(
                     chat.clearHistoryProblem()
                     backStack = backStack.open(Screen.HISTORY)
                 },
-                onSettings = { backStack = backStack.open(Screen.SETTINGS) },
+                onSettings = openSettings,
             )
             Screen.CHAT -> ChatScreen(
                 chat = chat.state,
                 setUp = info.setUp,
+                aiOn = info.aiOn,
                 mood = mood,
                 catMoves = catMoves,
                 draft = draft,
@@ -139,6 +146,7 @@ fun PaApp(
                 onRetry = chat::retry,
                 onNewChat = chat::newChat,
                 onSetUp = openSetup,
+                onSettings = openSettings,
                 onBack = back,
             )
             Screen.HISTORY -> {
@@ -160,11 +168,16 @@ fun PaApp(
             Screen.SETTINGS -> SettingsScreen(
                 status = link.status,
                 setUp = info.setUp,
+                aiOn = info.aiOn,
                 address = info.address,
                 checking = link.health == HealthState.CHECKING,
-                working = link.working,
+                // A code on its way to the server must not arrive after everything was deleted.
+                working = link.working || link.setupProgress == SetupProgress.CONNECTING,
                 notice = link.notice,
                 addressRejected = link.addressRejected,
+                deleted = link.deleted,
+                onAiChange = link::setAi,
+                onDeleteAll = { link.deleteEverything(chat::eraseChats) { draft = "" } },
                 actions = ConnectionActions(
                     check = link::check,
                     setUp = openSetup,

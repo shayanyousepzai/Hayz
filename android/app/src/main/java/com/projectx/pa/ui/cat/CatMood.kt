@@ -25,8 +25,9 @@ fun setupMood(progress: SetupProgress): CatMood = when (progress) {
 }
 
 /**
- * Which cat to show elsewhere. When more than one thing is true, the first of these wins: thinking,
- * error, offline, sleeping, ready (docs/09-SCREEN-PLAN.md §5). "AI off" joins in a later step.
+ * Which cat to show elsewhere. When more than one thing is true, the first of these wins: sleeping
+ * because AI is off, thinking, error, offline, sleeping because untouched, ready
+ * (docs/09-SCREEN-PLAN.md §5).
  *
  * @param failure why the newest message got no reply, if it got none.
  */
@@ -35,7 +36,9 @@ fun catMood(
     resting: Boolean,
     thinking: Boolean = false,
     failure: ChatFailure? = null,
+    aiOff: Boolean = false,
 ): CatMood = when {
+    aiOff -> CatMood(MascotState.SLEEPING, R.string.cat_sleeping)
     thinking -> CatMood(MascotState.THINKING, R.string.cat_thinking)
     failure != null -> CatMood(MascotState.ERROR, wordsFor(failure))
     connection == HealthState.OFFLINE -> CatMood(MascotState.OFFLINE, R.string.cat_offline)
@@ -51,5 +54,5 @@ private fun wordsFor(failure: ChatFailure): Int = when (failure) {
     ChatFailure.Blocked -> R.string.cat_blocked
     is ChatFailure.TooMany -> R.string.cat_too_many
     ChatFailure.NotSetUp -> R.string.cat_not_set_up
-    ChatFailure.Other, ChatFailure.Interrupted -> R.string.cat_failed
+    ChatFailure.Other, ChatFailure.Interrupted, ChatFailure.AiOff -> R.string.cat_failed
 }

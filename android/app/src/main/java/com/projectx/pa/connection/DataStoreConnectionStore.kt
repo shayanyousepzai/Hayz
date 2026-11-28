@@ -18,6 +18,7 @@ private val ADDRESS = stringPreferencesKey("server_address")
 private val SEALED_TOKEN = stringPreferencesKey("sealed_token")
 private val WELCOMED = booleanPreferencesKey("welcomed")
 private val HAS_CONNECTED = booleanPreferencesKey("has_connected")
+private val AI_ON = booleanPreferencesKey("ai_on")
 
 /** Keeps [SavedConnection] on the phone. */
 class DataStoreConnectionStore(private val context: Context) : ConnectionStore {
@@ -35,6 +36,7 @@ class DataStoreConnectionStore(private val context: Context) : ConnectionStore {
             if (sealed == null) preferences.remove(SEALED_TOKEN) else preferences[SEALED_TOKEN] = sealed
             preferences[WELCOMED] = next.welcomed
             preferences[HAS_CONNECTED] = next.hasConnected
+            preferences[AI_ON] = next.aiOn
         }
     }
 
@@ -43,5 +45,6 @@ class DataStoreConnectionStore(private val context: Context) : ConnectionStore {
         sealedToken = this[SEALED_TOKEN],
         welcomed = this[WELCOMED] ?: false,
         hasConnected = this[HAS_CONNECTED] ?: false,
+        aiOn = this[AI_ON] ?: true,
     )
 }

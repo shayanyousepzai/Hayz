@@ -61,6 +61,7 @@ private val SAVED_FAILURES = mapOf(
     ChatFailure.NotSetUp to "not_set_up",
     ChatFailure.Other to "other",
     ChatFailure.Interrupted to "interrupted",
+    ChatFailure.AiOff to "ai_off",
 )
 
 fun toStored(chat: ChatState): StoredChat = StoredChat(

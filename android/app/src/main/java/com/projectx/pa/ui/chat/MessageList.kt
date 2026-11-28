@@ -50,6 +50,7 @@ import com.projectx.pa.ui.theme.BrandTheme
 fun MessageList(
     messages: List<ChatMessage>,
     setUp: Boolean,
+    aiOn: Boolean,
     onRetry: (Long) -> Unit,
     onSetUp: () -> Unit,
     modifier: Modifier = Modifier,
@@ -67,7 +68,7 @@ fun MessageList(
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.Bottom),
     ) {
         items(messages.asReversed(), key = { it.id }) { message ->
-            MessageItem(message, isNewest = message.id == newest?.id, setUp, onRetry, onSetUp)
+            MessageItem(message, isNewest = message.id == newest?.id, setUp, aiOn, onRetry, onSetUp)
         }
     }
 }
@@ -77,6 +78,7 @@ private fun MessageItem(
     message: ChatMessage,
     isNewest: Boolean,
     setUp: Boolean,
+    aiOn: Boolean,
     onRetry: (Long) -> Unit,
     onSetUp: () -> Unit,
 ) {
@@ -101,9 +103,9 @@ private fun MessageItem(
                 style = MaterialTheme.typography.bodyMedium,
                 color = BrandTheme.colors.warning,
             )
-            if (canRetry(failure, setUp)) {
+            if (canRetry(failure, setUp, aiOn)) {
                 TextButton(onClick = { onRetry(message.id) }) { Text(stringResource(R.string.button_retry)) }
-            } else if (failure == ChatFailure.NotSetUp) {
+            } else if (failure == ChatFailure.NotSetUp && aiOn) {
                 TextButton(onClick = onSetUp) { Text(stringResource(R.string.button_set_up)) }
             }
         }
@@ -197,6 +199,7 @@ private fun failureText(failure: ChatFailure): String = when (failure) {
     ChatFailure.NotSetUp -> stringResource(R.string.failure_not_set_up)
     ChatFailure.Other -> stringResource(R.string.failure_other)
     ChatFailure.Interrupted -> stringResource(R.string.failure_interrupted)
+    ChatFailure.AiOff -> stringResource(R.string.failure_ai_off)
 }
 
 @StringRes

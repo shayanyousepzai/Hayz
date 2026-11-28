@@ -38,6 +38,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         // The phone's own time with its offset, so "at 6" means the user's 6.
         now = { OffsetDateTime.now().truncatedTo(ChronoUnit.SECONDS).format(DateTimeFormatter.ISO_OFFSET_DATE_TIME) },
         newId = { UUID.randomUUID().toString() },
+        aiOn = connection::aiOn,
     )
 
     var state by mutableStateOf(ChatState())
@@ -104,6 +105,13 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
 
     fun deleteAll() {
         viewModelScope.launch { afterDeleting(session.deleteAll()) }
+    }
+
+    /** Removes every chat, for Delete all data. False if the phone could not. */
+    suspend fun eraseChats(): Boolean {
+        val done = session.deleteAll()
+        readHistory()
+        return done
     }
 
     private suspend fun afterDeleting(done: Boolean) {

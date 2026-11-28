@@ -10,6 +10,8 @@ data class SavedConnection(
     /** True once Setup has been offered, so it opens by itself only the first time. */
     val welcomed: Boolean = false,
     val hasConnected: Boolean = false,
+    /** The user's switch. While false the app sends nothing at all over the network. */
+    val aiOn: Boolean = true,
 )
 
 interface ConnectionStore {
@@ -25,7 +27,12 @@ interface SecretBox {
     fun open(sealed: String): String?
 }
 
-data class ConnectionInfo(val address: String, val setUp: Boolean, val welcomed: Boolean)
+data class ConnectionInfo(
+    val address: String,
+    val setUp: Boolean,
+    val welcomed: Boolean,
+    val aiOn: Boolean = true,
+)
 
 /** What a request to the server needs. [token] is the secret: never log or show it. */
 data class Credentials(val address: String, val token: String) {
@@ -54,7 +61,10 @@ sealed interface AddressChange {
     data class Changed(val disconnected: DisconnectResult?) : AddressChange
 }
 
-/** Setting up, disconnecting and the server address. Plain Kotlin so it is tested on the computer. */
+/**
+ * Setting up, disconnecting, the server address and the AI switch. Plain Kotlin so it is tested on
+ * the computer. Nothing here uses the network while AI is off.
+ */
 class ConnectionRepository(
     private val store: ConnectionStore,
     private val box: SecretBox,
@@ -62,7 +72,23 @@ class ConnectionRepository(
 ) {
     suspend fun info(): ConnectionInfo {
         val saved = store.read()
-        return ConnectionInfo(saved.address, setUp = openToken(saved) != null, welcomed = saved.welcomed)
+        return ConnectionInfo(
+            saved.address,
+            setUp = openToken(saved) != null,
+            welcomed = saved.welcomed,
+            aiOn = saved.aiOn,
+        )
+    }
+
+    suspend fun aiOn(): Boolean = store.read().aiOn
+
+    suspend fun setAi(on: Boolean) = store.update { it.copy(aiOn = on) }
+
+    /** Whether the server answers [isHealthy]. Null, without asking, while AI is off. */
+    suspend fun checkServer(isHealthy: (String) -> Boolean): Boolean? {
+        val saved = store.read()
+        if (!saved.aiOn) return null
+        return withContext(Dispatchers.IO) { isHealthy(saved.address) }
     }
 
     suspend fun markWelcomed() = store.update { it.copy(welcomed = true) }
@@ -85,6 +111,7 @@ class ConnectionRepository(
         // letters and digits may reach the request.
         if (code.length != PAIRING_CODE_LENGTH || code != cleanCode(code)) return SetUpResult.BadCode
         val before = store.read()
+        if (!before.aiOn) return SetUpResult.Failed
         return when (val answer = withContext(Dispatchers.IO) { api.pair(before.address, code) }) {
             is PairResult.Connected -> keep(answer.token, firstTime = !before.hasConnected)
             PairResult.BadCode -> SetUpResult.BadCode
@@ -102,11 +129,12 @@ class ConnectionRepository(
         SetUpResult.Failed
     }
 
-    /** Forgets the key whatever happens, after trying to tell the server. */
+    /** Forgets the key whatever happens, after trying to tell the server (not while AI is off). */
     suspend fun disconnect(): DisconnectResult {
         val saved = store.read()
         val token = openToken(saved)
-        val told = token != null && withContext(Dispatchers.IO) { api.unpair(saved.address, token) }
+        val told = saved.aiOn && token != null &&
+            withContext(Dispatchers.IO) { api.unpair(saved.address, token) }
         store.update { it.copy(sealedToken = null) }
         return if (told) DisconnectResult.SERVER_TOLD else DisconnectResult.ONLY_FORGOTTEN
     }
@@ -119,6 +147,17 @@ class ConnectionRepository(
         val disconnected = if (saved.sealedToken != null) disconnect() else null
         store.update { it.copy(address = address, sealedToken = null) }
         return AddressChange.Changed(disconnected)
+    }
+
+    /**
+     * Disconnects and removes every setting. The AI switch stays as it is, because deleting must
+     * never start the app sending again. Null if there was no key to give up.
+     */
+    suspend fun forgetEverything(): DisconnectResult? {
+        val disconnected = if (store.read().sealedToken != null) disconnect() else null
+        // Welcomed stays true, so Setup does not jump onto the screen straight afterwards.
+        store.update { SavedConnection(welcomed = true, aiOn = it.aiOn) }
+        return disconnected
     }
 
     private suspend fun openToken(saved: SavedConnection): String? =

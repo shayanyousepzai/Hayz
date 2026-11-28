@@ -1,12 +1,14 @@
 # PROJECTX Android app
 
 The phone app, built step by step from [`docs/09-SCREEN-PLAN.md`](../docs/09-SCREEN-PLAN.md). So far
-(steps 1 to 6): simple **Home**, **Chat**, **History** and **Settings** screens, an **ONLINE** or
+(steps 1 to 7): simple **Home**, **Chat**, **History** and **Settings** screens, an **ONLINE** or
 **OFFLINE** label that shows whether the phone can reach the Python backend on the computer
 (`GET /v1/health`), the cat, and the one-time **Setup** that connects the phone to the backend with a
 code. **Settings** can disconnect the phone and change the server address. **Chat** talks to the practice
 AI. Chats are saved on the phone (never in phone backups) and **New chat** starts a fresh one.
 **History** lists past chats to open, continue or delete, one at a time or all together.
+**Settings** also has an **AI** switch (off means the app sends nothing over the network), a privacy
+note and **Delete all data**.
 
 ## Try it on your phone
 
@@ -72,6 +74,9 @@ Every command goes in **PowerShell**. Paste one box at a time and press Enter.
 7. In **Settings** try **Disconnect** (the phone then needs a new code). **Advanced** holds the server
    address: only `https://` addresses are accepted, apart from the testing address
    `http://127.0.0.1:8000`.
+8. Switch **AI** off: the label says **AI OFF**, the cat sleeps and nothing can be sent. Switch it on
+   again. **Delete all data** asks first, then removes chats and settings and disconnects (the AI
+   switch stays as you left it).
 
 ### No data cable? Use Wi-Fi
 
@@ -115,7 +120,8 @@ With `JAVA_HOME` set as above, this runs on the laptop and needs no phone:
 | `.../pa/ui/navigation/` | Remembers which screens you opened, for going back |
 | `.../pa/chat/` | Sends messages, keeps the current chat and saves chats on the phone |
 | `.../pa/health/` | Asks the backend if it is there |
-| `.../pa/connection/` | Setup, the locked key, the server address and Disconnect |
+| `.../pa/connection/` | Setup, the locked key, the server address, Disconnect and the AI switch |
+| `.../pa/settings/` | Delete all data |
 | `app/src/debug/` | Test builds only: allows plain `http` to `127.0.0.1` and nowhere else |
 | `app/schemas/` | The shape of the saved-chats database, needed if it ever changes |
 | `app/src/test/` | Tests for the connection, chat, going between screens, and the cat |

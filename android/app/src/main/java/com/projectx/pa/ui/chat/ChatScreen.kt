@@ -20,6 +20,7 @@ import com.projectx.pa.R
 import com.projectx.pa.chat.ChatState
 import com.projectx.pa.ui.cat.CatMood
 import com.projectx.pa.ui.cat.CatRow
+import com.projectx.pa.ui.common.AiOffNote
 import com.projectx.pa.ui.common.BackBar
 import com.projectx.pa.ui.common.EmptyNote
 import com.projectx.pa.ui.common.MessageBox
@@ -33,6 +34,7 @@ import com.projectx.pa.ui.theme.BrandTheme
 fun ChatScreen(
     chat: ChatState,
     setUp: Boolean,
+    aiOn: Boolean,
     mood: CatMood,
     catMoves: Boolean,
     draft: String,
@@ -41,6 +43,7 @@ fun ChatScreen(
     onRetry: (Long) -> Unit,
     onNewChat: () -> Unit,
     onSetUp: () -> Unit,
+    onSettings: () -> Unit,
     onBack: () -> Unit,
 ) {
     SignalScreen {
@@ -70,7 +73,7 @@ fun ChatScreen(
                         )
                     }
                 } else {
-                    MessageList(chat.messages, setUp, onRetry, onSetUp, Modifier.weight(1f))
+                    MessageList(chat.messages, setUp, aiOn, onRetry, onSetUp, Modifier.weight(1f))
                 }
             }
         }
@@ -86,12 +89,16 @@ fun ChatScreen(
                 color = BrandTheme.colors.warning,
             )
         }
-        MessageBox(
-            draft,
-            onDraftChange,
-            onSend,
-            // One message at a time: wait for the reply first.
-            canSend = chat.waitingFor == null,
-        )
+        if (aiOn) {
+            MessageBox(
+                draft,
+                onDraftChange,
+                onSend,
+                // One message at a time: wait for the reply first.
+                canSend = chat.waitingFor == null,
+            )
+        } else {
+            AiOffNote(onSettings)
+        }
     }
 }

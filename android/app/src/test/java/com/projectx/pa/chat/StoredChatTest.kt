@@ -45,7 +45,7 @@ class StoredChatTest {
     fun everyKindOfFailureCanBeSaved() {
         for (failure in listOf(
             ChatFailure.Unreachable, ChatFailure.AiNotAnswering, ChatFailure.Quota, ChatFailure.Blocked,
-            ChatFailure.NotSetUp, ChatFailure.Other, ChatFailure.Interrupted,
+            ChatFailure.NotSetUp, ChatFailure.Other, ChatFailure.Interrupted, ChatFailure.AiOff,
         )) {
             val one = ChatState(listOf(ChatMessage(1, Role.USER, "x", failure = failure)), conversationId = 1)
 
