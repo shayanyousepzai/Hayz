@@ -20,10 +20,29 @@ messages to the AI. It runs on your computer for now and moves online before rel
 
 ### How it would feel
 ```
-You are anywhere on the phone and say "Hey P.A."
+You are anywhere on the phone and say "huss-huss-huss"
    └─▶ a small panel slides up, the cat is listening
         └─▶ it shows what it heard, answers or asks for your yes, then closes
 ```
+
+### Your wake phrase: "huss-huss-huss" (your choice)
+It has not been tried in any listening software yet. Published
+[advice on wake phrases](https://picovoice.ai/docs/tips/choosing-a-wake-word/) says to use at least
+six speech sounds, with plenty of variety. Applying that, this is my judgement:
+
+| Point | What it means for you |
+|-------|-----------------------|
+| Long enough | Saying it three times gives it enough sounds. That helps |
+| Little variety | It is only three sounds repeated, so it is easier to confuse with other things |
+| Soft, hissy sounds | The "h" and "s" are close to breathing, whispering, a fan or running water. It may be missed in noise or from across the room |
+| Wakes by mistake | Talk that sounds close, such as "hush" or the name "Hussain", might set it off |
+| Counting to three | Said very fast or slowly, it may be missed. It might also wake after only two |
+| Spelling | "Huss" is not an English dictionary word, so the software may need several spellings tried |
+
+**How we find out:** in the phone test, say it 20 times in a quiet room and 20 times with a TV on,
+then leave it listening for a normal day. My suggested pass mark: it hears at least 18 of the 20
+quiet tries and wakes by mistake no more than once that day. If it fails, the first thing to try is a
+different sound in front, such as "Hey huss-huss". You decide.
 
 ### What Android allows (checked 2026-11-29, not yet tried on your phone)
 | What you want | Possible? | In plain words |
@@ -55,8 +74,8 @@ until you say yes. Then I add a new decision and update those documents.
 
 ### When
 1. Finish the screens (this stage).
-2. A short throwaway test on your phone: does it hear the phrase with the screen off, how often does
-   it wake by mistake, and what does a day cost in battery? You decide whether to carry on.
+2. A short throwaway test on your phone: does it hear the phrase (also with the screen off), how
+   often does it wake by mistake, and what does a day cost in battery? You decide whether to carry on.
 3. Tap-to-talk and spoken replies (the voice stage).
 4. Hands-free: wake phrase, assistant choice and the slide-up panel.
 
@@ -224,11 +243,10 @@ and the phone is linked by cable or Wireless debugging ([how](../android/README.
 | # | Question | My suggestion |
 |---|----------|---------------|
 | 1 | May version 1 listen for a wake phrase? This changes your earlier "no wake word" rule | Yes, if the test on your phone goes well, and with an off switch |
-| 2 | What do you want to say to wake it? | "Hey P.A.", unless the test shows a longer phrase works better |
-| 3 | Is the build order above all right? It puts setup before chat, and saving chats after it, which differs from the approved roadmap | Yes. I then record this, and the server choice, in the decision log |
-| 4 | Which letters (fonts)? The app and the preview use Space Grotesk and IBM Plex; two other sets are in the [brand guide](../branding/guidelines/brand-guidelines.html) | Keep the current ones. Check Urdu, Arabic and Hindi on your phone in step 8 |
-| 5 | Light mode now or later? Version 1 requires it before release | Later, so this stage stays dark only |
-| 6 | Should the cat move? | Yes, using the movements already in the brand files, and still when your phone's animations are off |
+| 2 | Is the build order above all right? It puts setup before chat, and saving chats after it, which differs from the approved roadmap | Yes. I then record this, and the server choice, in the decision log |
+| 3 | Which letters (fonts)? The app and the preview use Space Grotesk and IBM Plex; two other sets are in the [brand guide](../branding/guidelines/brand-guidelines.html) | Keep the current ones. Check Urdu, Arabic and Hindi on your phone in step 8 |
+| 4 | Light mode now or later? Version 1 requires it before release | Later, so this stage stays dark only |
+| 5 | Should the cat move? | Yes, using the movements already in the brand files, and still when your phone's animations are off |
 
 ## 10. Notes for whoever builds it
 - Open a fresh connection for every request, as the health check does: a reused one can look alive
