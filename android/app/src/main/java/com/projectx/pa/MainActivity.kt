@@ -8,7 +8,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import com.projectx.pa.health.HealthViewModel
-import com.projectx.pa.ui.home.HomeScreen
+import com.projectx.pa.ui.PaApp
 import com.projectx.pa.ui.theme.PaTheme
 
 class MainActivity : ComponentActivity() {
@@ -23,8 +23,14 @@ class MainActivity : ComponentActivity() {
         )
         setContent {
             PaTheme {
-                HomeScreen(state = health.state, onSayHello = health::sayHello)
+                PaApp(connection = health.state, onCheckConnection = health::check)
             }
         }
+    }
+
+    // The connection is checked when the app is opened or returned to, not constantly.
+    override fun onResume() {
+        super.onResume()
+        health.check()
     }
 }

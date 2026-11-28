@@ -18,7 +18,8 @@ class HealthViewModel : ViewModel() {
     var state by mutableStateOf(HealthState.NOT_CHECKED)
         private set
 
-    fun sayHello() {
+    /** Asks the server if it is there. Does nothing while a check is already running. */
+    fun check() {
         if (state == HealthState.CHECKING) return
         state = HealthState.CHECKING
         viewModelScope.launch {

@@ -1,7 +1,9 @@
 # PROJECTX Android app
 
-The first version of the phone app: one screen with a **Say hello** button. It asks the Python
-backend on the laptop "are you there?" (`GET /v1/health`) and shows the answer.
+The phone app, built step by step from [`docs/09-SCREEN-PLAN.md`](../docs/09-SCREEN-PLAN.md). So far
+(step 1): simple **Home**, **Chat**, **History** and **Settings** screens, and an **ONLINE** or
+**OFFLINE** label that shows whether the phone can reach the Python backend on the computer
+(`GET /v1/health`). Chatting and saving come in later steps.
 
 ## Try it on your phone
 
@@ -43,8 +45,11 @@ Every command goes in **PowerShell**. Paste one box at a time and press Enter.
    .\gradlew.bat installDebug
    ```
 
-4. Open **P.A.** on the phone and press **Say hello**. It should say **ONLINE**. Unplug the cable
-   and press it again: it should say **OFFLINE**.
+4. Open **P.A.** on the phone. The corner label should say **ONLINE**. Unplug the cable, then open
+   **Settings** and press **Check connection**: it should say **OFFLINE**.
+5. Move around: open **History** and **Settings** and come back with the arrow or your phone's back
+   gesture. Type something on Home and tap the send arrow: **Chat** opens with your text still in the
+   box. Sending is switched off until chatting is built.
 
 ### No data cable? Use Wi-Fi
 
@@ -81,10 +86,13 @@ With `JAVA_HOME` set as above, this runs on the laptop and needs no phone:
 | Path | What it is |
 |------|-----------|
 | `app/src/main/java/com/projectx/pa/MainActivity.kt` | Starts the app |
-| `.../pa/ui/home/HomeScreen.kt` | The one screen |
+| `.../pa/ui/PaApp.kt` | Which screen is showing, and how they connect |
+| `.../pa/ui/home/`, `chat/`, `history/`, `settings/` | One folder per screen |
+| `.../pa/ui/common/` | Pieces of the Signal look that the screens share |
+| `.../pa/ui/navigation/` | Remembers which screens you opened, for going back |
 | `.../pa/health/` | Asks the backend and remembers the answer |
 | `app/src/debug/` | Test builds only: allows plain `http` to `127.0.0.1` and nowhere else |
-| `app/src/test/` | Tests for the backend check |
+| `app/src/test/` | Tests for the backend check and for going between screens |
 | `gradle/libs.versions.toml` | Exact versions of the build tools and libraries |
 
 ## Brand assets
