@@ -1,0 +1,7 @@
+# PROJECTX backend dependencies (B1-T01). Exact versions, checked on Python 3.14.6.
+# Install with:  py -m pip install -r requirements.txt
+fastapi==0.165.0
+uvicorn==0.54.0
+pydantic-settings==2.16.3
+pytest==9.2.0
+httpx==0.29.0
