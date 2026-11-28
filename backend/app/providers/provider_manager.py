@@ -11,6 +11,7 @@ from typing import Any
 from fastapi import Depends
 
 from app.config import Settings, get_settings
+from app.errors import ApiError
 from app.providers.base import (
     ChatContext,
     ChatMessage,
@@ -79,6 +80,11 @@ def get_provider_manager(settings: Settings = Depends(get_settings)) -> Provider
     """FastAPI dependency. One manager per settings object, so the fake's state lasts between requests."""
     global _manager, _manager_settings
     if _manager is None or _manager_settings is not settings:
-        _manager = ProviderManager(build_provider(settings), settings.provider_timeout_seconds, settings.provider_retries)
+        try:
+            provider = build_provider(settings)
+        except ProviderMisconfigured as exc:
+            log.error("provider setup problem: %s", exc)
+            raise ApiError(503, exc.code, exc.user_message) from None
+        _manager = ProviderManager(provider, settings.provider_timeout_seconds, settings.provider_retries)
         _manager_settings = settings
     return _manager
