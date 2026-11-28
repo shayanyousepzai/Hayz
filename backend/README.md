@@ -32,6 +32,23 @@ Check what is installed:
 py -m pip list
 ```
 
+## Settings
+
+The backend works with no settings file: the defaults are in `app/config.py` and match the limits in
+the architecture doc. To change something, copy the example and edit the copy:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+`.env` is ignored by Git, so it is the only place your Gemini key should ever go (Block 3). If a
+setting is wrong or misspelt, the server refuses to start and tells you which one. Check that Git
+cannot see `.env`:
+
+```powershell
+git status
+```
+
 ## Run the tests
 
 ```powershell
@@ -52,9 +69,10 @@ The server listens on `127.0.0.1` only, so nothing else on your network can reac
 ```
 backend/
   app/
-    main.py         creates the app and mounts routes under /v1
+    main.py         checks settings, creates the app, mounts routes under /v1
+    config.py       typed settings from .env (all names start with PA_)
     api/health.py   GET /v1/health
   tests/            pytest tests (no internet needed)
   requirements.txt  exact package versions
 ```
-More folders (config, auth, providers, tools) arrive in later roadmap tasks.
+More folders (auth, providers, tools) arrive in later roadmap tasks.
