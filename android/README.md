@@ -7,7 +7,7 @@ Source of truth is `branding/`. Nothing here is a redesign. Do not edit the cat 
 
 | Path | What it is |
 |------|-----------|
-| `app/src/main/java/com/projectx/pa/ui/theme/Color.kt` | "Ink & Signal" colours, light and dark |
+| `app/src/main/java/com/projectx/pa/ui/theme/Color.kt` | "Signal" colours (dark-first) |
 | `.../ui/theme/Type.kt` | Space Grotesk and IBM Plex type scale |
 | `.../ui/theme/Theme.kt` | `PaTheme { }`: wrap every screen in it |
 | `.../ui/theme/MascotState.kt` | The ten cat states and their timings |
@@ -25,5 +25,6 @@ Package name `com.projectx.pa` is a placeholder; change it in B1-T10 if the app 
   `branding/colour-system/tokens.json` by script.
 - Fonts: Space Grotesk and IBM Plex Sans are single variable files. IBM Plex Mono and Silkscreen are
   one weight each. IBM Plex reserves the name "Plex": do not rename or modify the font files.
-- Colour, type, voice and motion are still labelled "proposed" in `branding/`. This PR uses the
-  picks marked "My pick" in the guidelines.
+- Colour: the owner chose **Signal** (electric blue, cyan glow, deep ink) as final on 2026-11-28.
+  Light mode is only a derived fallback until a light design is made. `PaTheme` defaults to dark.
+  Type set A and the black cat with pale rim use the picks marked "My pick" in the guidelines.

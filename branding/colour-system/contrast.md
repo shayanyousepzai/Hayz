@@ -145,3 +145,28 @@ Computed with the WCAG 2.x formula.
 | mascot edge on surface | 13.45 | 3.0 |
 | status mark on surface | 13.45 | 3.0 |
 | muted mark on surface | 4.50 | 3.0 |
+
+## Signal, dark (chosen final)
+
+Computed with the same WCAG 2.x formula. Surface is the solid colour `#11131A`.
+
+| Pair | Ratio | Needs |
+|---|---|---|
+| text on background | 17.57 | 4.5 |
+| text on surface | 16.28 | 4.5 |
+| textMuted on background | 6.54 | 4.5 |
+| textMuted on surface | 6.06 | 4.5 |
+| primary on background | 7.68 | 4.5 |
+| primary on surface | 7.12 | 4.5 |
+| onPrimary on primary | 6.72 | 4.5 |
+| accentGlow on background | 12.76 | 3.0 (decoration) |
+| success on surface | 10.66 | 4.5 |
+| warning on surface | 11.52 | 4.5 |
+| error on surface | 7.96 | 4.5 |
+| mascot rim on background | 16.38 | 3.0 |
+| muted mark on surface | 5.08 | 3.0 |
+| outline on background | 3.33 | 3.0 |
+
+## Signal, light (derived fallback)
+
+Same as Ink & Signal light, plus accentGlow `#006B8F`: 5.55 on background `#F6F6F6`, 6.0 on surface `#FFFFFF`.

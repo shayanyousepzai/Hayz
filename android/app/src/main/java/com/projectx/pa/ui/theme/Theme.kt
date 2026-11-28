@@ -1,6 +1,5 @@
 package com.projectx.pa.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -34,10 +33,10 @@ private fun BrandColors.toColorScheme(dark: Boolean): ColorScheme {
     )
 }
 
-/** Wrap every screen in this. Follows the phone's light or dark setting unless told otherwise. */
+/** Wrap every screen in this. Signal is dark-first, so dark is the default; pass the phone's setting to follow it. */
 @Composable
-fun PaTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    val colors = if (darkTheme) InkSignalDark else InkSignalLight
+fun PaTheme(darkTheme: Boolean = true, content: @Composable () -> Unit) {
+    val colors = if (darkTheme) SignalDark else SignalLight
     CompositionLocalProvider(LocalBrandColors provides colors) {
         MaterialTheme(
             colorScheme = colors.toColorScheme(darkTheme),
