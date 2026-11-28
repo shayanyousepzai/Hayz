@@ -88,8 +88,20 @@
     <string name="chat_empty_title">Say something</string>
     <string name="chat_empty_hint">The practice AI repeats your message back. Chats are saved on this phone.</string>
 
-    <string name="history_empty_title">History comes next</string>
-    <string name="history_empty_hint">Your chats are saved on this phone. The list of past chats arrives in the next step.</string>
+    <string name="history_empty_title">No chats yet</string>
+    <string name="history_empty_hint">What you say to P.A. is listed here.</string>
+    <string name="history_waiting">Waiting for a reply. Other chats can be opened once it arrives.</string>
+    <string name="history_unreadable">Saved chats couldn’t be read.</string>
+    <string name="history_not_opened">That chat couldn’t be opened.</string>
+    <string name="history_not_deleted">That couldn’t be deleted. Try again.</string>
+    <string name="open_chat_label">Open chat</string>
+    <string name="button_delete">Delete</string>
+    <string name="button_delete_all">Delete all</string>
+    <string name="delete_chat_label">Delete chat: %1$s</string>
+    <string name="delete_chat_question">Delete this chat?</string>
+    <string name="delete_chat_warning">“%1$s” will be removed from this phone. This can’t be undone.</string>
+    <string name="delete_all_question">Delete all chats?</string>
+    <string name="delete_all_warning">Every saved chat will be removed from this phone. This can’t be undone.</string>
 
     <string name="chip_not_checked">NOT CHECKED</string>
     <string name="chip_checking">CHECKING</string>

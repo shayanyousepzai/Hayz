@@ -43,6 +43,16 @@ data class MessageRow(
 
 data class StoredChat(val conversation: ConversationRow, val messages: List<MessageRow>)
 
+/** One saved chat as History lists it. [firstText] may be only the beginning of the first message. */
+data class ChatSummary(
+    val id: Long,
+    @ColumnInfo(name = "updated_at") val updatedAt: Long,
+    @ColumnInfo(name = "first_text") val firstText: String,
+) {
+    /** The first line of what was said first. */
+    fun title(): String = firstText.trim().lineSequence().first().trim()
+}
+
 private val SAVED_FAILURES = mapOf(
     ChatFailure.Unreachable to "unreachable",
     ChatFailure.AiNotAnswering to "ai_not_answering",

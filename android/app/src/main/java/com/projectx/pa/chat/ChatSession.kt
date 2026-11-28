@@ -11,11 +11,24 @@ interface ChatStore {
 
     /** Saves a whole chat and returns its number. A number of 0 makes a new one. */
     suspend fun save(chat: StoredChat): Long
+
+    /** Every saved chat, the one last said something in first. */
+    suspend fun list(): List<ChatSummary>
+
+    /** The chat with this number, or null if there is none. */
+    suspend fun chat(id: Long): StoredChat?
+
+    /** Removes one chat for good. */
+    suspend fun delete(id: Long)
+
+    /** Removes every chat for good. */
+    suspend fun deleteAll()
 }
 
 /**
- * The current chat and keeping it saved. Plain Kotlin so it is tested on the computer. All calls
- * come from one thread, the screen's.
+ * The current chat, keeping it saved, and the saved ones. Plain Kotlin so it is tested on the
+ * computer. All calls come from one thread, the screen's. Storage calls happen one at a time, in
+ * the order asked for.
  */
 class ChatSession(
     private val store: ChatStore,
@@ -36,20 +49,20 @@ class ChatSession(
 
     // The storage number each of those chats was given.
     private val numbers = HashMap<Int, Long>()
-    private val saving = Mutex()
+
+    // The ones deleted while showing: nothing more is saved for them.
+    private val deleted = HashSet<Int>()
+    private val storage = Mutex()
 
     /** Brings back the latest chat. Nothing can be sent before this has finished. */
     suspend fun load() {
         if (loaded) return
-        val saved = try {
-            store.latest()?.let(::fromStored)
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (_: Exception) {
-            null // Unreadable storage must not stop the app: start with an empty chat.
+        storage.withLock {
+            // Unreadable storage must not stop the app: it starts with an empty chat.
+            val saved = attempt { store.latest()?.let(::fromStored) }
+            if (saved != null) state = saved
+            loaded = true
         }
-        if (saved != null) state = saved
-        loaded = true
     }
 
     /** Puts the message on screen. Returns what to pass to [send], or null if nothing can be sent. */
@@ -66,8 +79,11 @@ class ChatSession(
     /** Saves the message, sends it, and saves what came back. */
     suspend fun deliver(next: ChatState): ChatResult {
         val id = checkNotNull(next.waitingFor)
+        val shown = chat
         save()
         val result = deliver.invoke(next.messages)
+        // The chat was deleted while the reply was on its way, so the reply has nowhere to go.
+        if (shown != chat) return result
         state = state.answered(id, result, clock())
         save()
         return result
@@ -81,21 +97,74 @@ class ChatSession(
         return true
     }
 
+    /** The saved chats for History, or null if they cannot be read. */
+    suspend fun history(): List<ChatSummary>? = storage.withLock { attempt { store.list() } }
+
+    /**
+     * Shows a saved chat so it can be read or continued. False if it cannot be read, or if another
+     * chat is still waiting for its reply.
+     */
+    suspend fun open(id: Long): Boolean {
+        if (!loaded) return false
+        // Already showing: reading it again would lose what has not been saved yet.
+        if (id == state.conversationId) return true
+        return storage.withLock {
+            val saved = attempt { store.chat(id) }
+            if (saved == null || state.waitingFor != null) {
+                false
+            } else {
+                chat++
+                state = fromStored(saved)
+                true
+            }
+        }
+    }
+
+    /** Removes one saved chat for good. False if the phone could not do it. */
+    suspend fun delete(id: Long): Boolean = storage.withLock {
+        val done = attempt { store.delete(id) } != null
+        if (done && state.conversationId == id) leaveDeletedChat()
+        done
+    }
+
+    /** Removes every chat for good, including the one showing. False if the phone could not. */
+    suspend fun deleteAll(): Boolean = storage.withLock {
+        val done = attempt { store.deleteAll() } != null
+        if (done) leaveDeletedChat()
+        done
+    }
+
+    private fun leaveDeletedChat() {
+        deleted += chat
+        chat++
+        state = ChatState()
+    }
+
     private suspend fun save() {
         val shown = chat
         val snapshot = state
         if (snapshot.messages.isEmpty()) return
-        saving.withLock {
+        storage.withLock {
+            if (shown in deleted) return
             val number = numbers[shown] ?: snapshot.conversationId
-            try {
-                val saved = store.save(toStored(snapshot.copy(conversationId = number)))
-                numbers[shown] = saved
-                if (shown == chat) state = state.copy(conversationId = saved, unsaved = false)
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (_: Exception) {
-                if (shown == chat) state = state.copy(unsaved = true)
+            val saved = attempt { store.save(toStored(snapshot.copy(conversationId = number))) }
+            if (saved != null) numbers[shown] = saved
+            if (shown == chat) {
+                state = if (saved != null) {
+                    state.copy(conversationId = saved, unsaved = false)
+                } else {
+                    state.copy(unsaved = true)
+                }
             }
         }
+    }
+
+    /** Runs a storage call. Null if it failed: trouble with storage must never stop the app. */
+    private suspend fun <T> attempt(call: suspend () -> T): T? = try {
+        call()
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: Exception) {
+        null
     }
 }

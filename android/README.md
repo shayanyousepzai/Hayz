@@ -1,12 +1,12 @@
 # PROJECTX Android app
 
 The phone app, built step by step from [`docs/09-SCREEN-PLAN.md`](../docs/09-SCREEN-PLAN.md). So far
-(steps 1 to 5): simple **Home**, **Chat**, **History** and **Settings** screens, an **ONLINE** or
+(steps 1 to 6): simple **Home**, **Chat**, **History** and **Settings** screens, an **ONLINE** or
 **OFFLINE** label that shows whether the phone can reach the Python backend on the computer
 (`GET /v1/health`), the cat, and the one-time **Setup** that connects the phone to the backend with a
 code. **Settings** can disconnect the phone and change the server address. **Chat** talks to the practice
-AI. Chats are saved on the phone (never in phone backups) and **New chat** starts a fresh one; the
-list of past chats in **History** comes in step 6.
+AI. Chats are saved on the phone (never in phone backups) and **New chat** starts a fresh one.
+**History** lists past chats to open, continue or delete, one at a time or all together.
 
 ## Try it on your phone
 
@@ -64,7 +64,8 @@ Every command goes in **PowerShell**. Paste one box at a time and press Enter.
 5. Move around: open **History** and **Settings** and come back with the arrow or your phone's back
    gesture. Type something on Home and tap the send arrow: **Chat** opens and the practice AI repeats it back.
    Stop the server and send again: it offers **Retry**. Close the app completely, open it and send
-   from Home: the earlier messages are still there. **New chat** starts an empty one.
+   from Home: the earlier messages are still there. **New chat** starts an empty one. In **History** tap
+   a chat to open it; **Delete** and **Delete all** ask first.
 6. Watch the cat: it moves, says **I'm offline** when the label is OFFLINE, and sleeps if you leave
    the app untouched for two minutes (a touch wakes it). With your phone's **Remove animations**
    setting on, it stays still.

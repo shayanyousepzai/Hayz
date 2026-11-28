@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -208,6 +209,20 @@ fun GlassCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.()
             verticalArrangement = Arrangement.spacedBy(12.dp),
             content = content,
         )
+    }
+}
+
+/** A glass card laid out sideways, for a line in a list. It has no padding of its own. */
+@Composable
+fun GlassRow(content: @Composable RowScope.() -> Unit) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        color = GlassFill,
+        contentColor = BrandTheme.colors.text,
+        border = BorderStroke(1.dp, GlassEdge),
+    ) {
+        Row(content = content)
     }
 }
 

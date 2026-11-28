@@ -7,10 +7,10 @@ backend works end to end with the fake provider (pairing, limits, provider layer
 chat): [`backend/README.md`](../backend/README.md). The first Android app was checked on the owner's
 phone, online and offline, and merged: [`android/README.md`](../android/README.md).
 
-**Next step:** steps 1 to 5 of the build order in [09-SCREEN-PLAN.md](09-SCREEN-PLAN.md) are done
-(screens, cat, Setup, chat with the practice AI, and saving chats with New chat). Their tests pass and
-they were checked on an Android emulator on the computer, not yet on a phone: the owner tests there
-once the app is complete (D-045). Step 6 (History: open, delete one, delete all) follows.
+**Next step:** steps 1 to 6 of the build order in [09-SCREEN-PLAN.md](09-SCREEN-PLAN.md) are done
+(screens, cat, Setup, chat with the practice AI, saving chats with New chat, and History). Their tests
+pass and they were checked on an Android emulator on the computer, not yet on a phone: the owner tests
+there once the app is complete (D-045). Step 7 (AI on/off, privacy note, Delete all data) follows.
 
 **Choices made while building Block 1** (in the merged pull requests; not new decisions):
 pairing a new phone signs out the old one; wrong pairing guesses count against the one active code;

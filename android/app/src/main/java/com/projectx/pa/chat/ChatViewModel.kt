@@ -17,9 +17,13 @@ import java.time.temporal.ChronoUnit
 import java.util.UUID
 import kotlinx.coroutines.launch
 
+/** What History could not do. */
+enum class HistoryProblem { UNREADABLE, NOT_OPENED, NOT_DELETED }
+
 /**
- * The current chat. It lives as long as the app does, so a reply still arrives after leaving the
- * screen or turning the phone. Chats are saved on the phone, and the latest one comes back.
+ * The current chat and the saved ones. It lives as long as the app does, so a reply still arrives
+ * after leaving the screen or turning the phone. Chats are saved on the phone, and the latest one
+ * comes back.
  */
 class ChatViewModel(application: Application) : AndroidViewModel(application) {
     private val connection = ConnectionRepository(
@@ -43,6 +47,13 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     var failures by mutableIntStateOf(0)
         private set
 
+    /** The saved chats, newest first, or null until they have been read. */
+    var history by mutableStateOf<List<ChatSummary>?>(null)
+        private set
+
+    var historyProblem by mutableStateOf<HistoryProblem?>(null)
+        private set
+
     private val session = ChatSession(
         RoomChatStore(ChatDatabase.of(application).chats()),
         deliver = sender::send,
@@ -63,6 +74,51 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
 
     fun newChat() {
         session.newChat()
+    }
+
+    /** Forgets an old problem, when History is opened afresh. */
+    fun clearHistoryProblem() {
+        historyProblem = null
+    }
+
+    fun refreshHistory() {
+        viewModelScope.launch { readHistory() }
+    }
+
+    /** Shows a saved chat, then calls [onOpened]. */
+    fun open(id: Long, onOpened: () -> Unit) {
+        viewModelScope.launch {
+            if (session.open(id)) {
+                historyProblem = null
+                onOpened()
+            } else {
+                historyProblem = HistoryProblem.NOT_OPENED
+                readHistory()
+            }
+        }
+    }
+
+    fun delete(id: Long) {
+        viewModelScope.launch { afterDeleting(session.delete(id)) }
+    }
+
+    fun deleteAll() {
+        viewModelScope.launch { afterDeleting(session.deleteAll()) }
+    }
+
+    private suspend fun afterDeleting(done: Boolean) {
+        historyProblem = if (done) null else HistoryProblem.NOT_DELETED
+        readHistory()
+    }
+
+    private suspend fun readHistory() {
+        val read = session.history()
+        if (read == null) {
+            historyProblem = HistoryProblem.UNREADABLE
+        } else {
+            history = read
+            if (historyProblem == HistoryProblem.UNREADABLE) historyProblem = null
+        }
     }
 
     private fun start(next: ChatState?): Boolean {

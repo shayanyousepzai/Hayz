@@ -122,7 +122,10 @@ fun PaApp(
                     backStack = backStack.open(Screen.CHAT)
                 },
                 onSetUp = openSetup,
-                onHistory = { backStack = backStack.open(Screen.HISTORY) },
+                onHistory = {
+                    chat.clearHistoryProblem()
+                    backStack = backStack.open(Screen.HISTORY)
+                },
                 onSettings = { backStack = backStack.open(Screen.SETTINGS) },
             )
             Screen.CHAT -> ChatScreen(
@@ -138,7 +141,22 @@ fun PaApp(
                 onSetUp = openSetup,
                 onBack = back,
             )
-            Screen.HISTORY -> HistoryScreen(mood, catMoves, onBack = back)
+            Screen.HISTORY -> {
+                // Read when History opens, and again if a reply arrives while it is showing.
+                LaunchedEffect(chat.state) { chat.refreshHistory() }
+                HistoryScreen(
+                    chats = chat.history,
+                    currentId = chat.state.conversationId,
+                    waiting = chat.state.waitingFor != null,
+                    problem = chat.historyProblem,
+                    mood = mood,
+                    catMoves = catMoves,
+                    onOpen = { id -> chat.open(id) { backStack = backStack.open(Screen.CHAT) } },
+                    onDelete = chat::delete,
+                    onDeleteAll = chat::deleteAll,
+                    onBack = back,
+                )
+            }
             Screen.SETTINGS -> SettingsScreen(
                 status = link.status,
                 setUp = info.setUp,
