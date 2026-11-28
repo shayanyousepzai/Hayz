@@ -2,29 +2,104 @@
 
 **Status:** Proposed, waiting for the owner's yes. Nothing here is built yet. · **Date:** 2026-11-29
 
-## 1. What this stage gives you
-You can chat with the **practice AI** (the pretend one on your computer) from your phone. The cat
-shows what is going on, your chats are still there after a restart, you can delete them, and the app
-says clearly when it cannot reach the computer.
+## 1. The goal and this stage
+**Where this is heading:** you say a wake phrase and P.A. listens and answers, much like "Ok Google".
+Setup happens once and you do not see it in daily use.
 
-**Not in this stage:** the real AI, voice, doing things on the phone (timers, calls and so on), notes,
-reminders and the memory screen. They come in later stages.
+**What this stage gives you:** you can chat with the **practice AI** (a pretend one) from your phone.
+The cat shows what is going on, chats are still there after a restart, you can delete them, and the
+app says clearly when it cannot be reached.
 
-## 2. How the screens connect
+**Not in this stage:** the real AI, voice and hands-free, doing things on the phone (timers, calls and
+so on), notes, reminders and the memory screen. They come later.
+
+**Where the server runs** (your choice, 2026-11-29): the **server** is the program that passes your
+messages to the AI. It runs on your computer for now and moves online before release.
+
+## 2. Hands-free, like "Ok Google"
+
+### How it would feel
+```
+You are anywhere on the phone and say "Hey P.A."
+   └─▶ a small panel slides up, the cat is listening
+        └─▶ it shows what it heard, answers or asks for your yes, then closes
+```
+
+### What Android allows (checked 2026-11-29, not yet tried on your phone)
+| What you want | Possible? | In plain words |
+|---------------|-----------|----------------|
+| P.A. replaces Google as the phone's assistant | Yes | You choose it once in the phone's Settings. An app cannot ask with a pop-up. Only one assistant can be chosen at a time |
+| It hears you while you use other apps | Yes, as the chosen assistant | Ordinary apps cannot start using the microphone from the background. The assistant app can |
+| Saying "Ok Google" | No | That is Google's phrase. P.A. needs its own |
+| Listening that uses as little battery as Google's | No | The low-power listening feature is reserved for built-in system apps. P.A. would use the main processor. The battery cost is unknown until tested |
+| Free software that spots the phrase | Likely | [sherpa-onnx](https://k2-fsa.github.io/sherpa/onnx/kws/index.html) accepts your own phrase without training and its code is free to use; the licence of the speech model file it needs is still to be checked. The ready-made phrase models of [openWakeWord](https://github.com/dscripka/openWakeWord) are for non-commercial use only |
+| Working with the screen off, after a restart, and with OnePlus battery saving | Not known | Needs a test on your phone |
+
+Expect Android's green microphone dot while it listens, and expect it not to hear you during calls.
+Both need the same test. Sources:
+[background microphone rules](https://developer.android.com/develop/background-work/services/fgs/restrictions-bg-start),
+[assistant role](https://android.googlesource.com/platform/packages/modules/Permission/+/refs/heads/main/PermissionController/res/xml/roles.xml),
+[low-power listening code](https://android.googlesource.com/platform/frameworks/base/+/master/core/java/android/service/voice/VoiceInteractionService.java).
+
+### Safety rules I propose
+- Off until you switch it on, with an off switch that is easy to find.
+- The phrase is spotted on the phone. Nothing is recorded or sent before it is heard.
+- Calls and messages still need an unlocked phone and your spoken yes.
+- No screen reading. Tap-to-talk keeps working.
+
+### This changes rules you approved earlier
+Version 1 currently says **no wake word**, **tap to talk only**, microphone **only while you are
+talking**, and **no background microphone** (decisions D-025 and D-033, and the
+[requirements](01-PRD.md) and [permission](04-ANDROID-PERMISSIONS.md) documents). Nothing changes
+until you say yes. Then I add a new decision and update those documents.
+
+### When
+1. Finish the screens (this stage).
+2. A short throwaway test on your phone: does it hear the phrase with the screen off, how often does
+   it wake by mistake, and what does a day cost in battery? You decide whether to carry on.
+3. Tap-to-talk and spoken replies (the voice stage).
+4. Hands-free: wake phrase, assistant choice and the slide-up panel.
+
+Until the server is online, AI answers still need your computer.
+
+## 3. One-time setup and the server
+
+### Setup
+- The first time the app opens, **Setup** connects it to your server: run one command on the computer
+  and type the code it shows (8 letters and numbers; the app adds the dash). This is what the other
+  documents call **pairing**: telling your server which phone is yours.
+- After that, no daily screen mentions it. It returns only if the connection key stops working.
+- You can **Skip for now**; Home then shows **Finish setup**.
+- A wrong or old code asks you to make a new one. A server that cannot be reached is reported.
+  Success shows the excited cat and "All set".
+- Setting up this phone signs out any phone set up before.
+- The secret key is stored locked (encrypted) on the phone and is never shown.
+- When hands-free is built, Setup also asks for the microphone, helps you choose P.A. as your
+  assistant and, if the test shows it is needed, relaxes battery saving for it.
+
+### Moving online later
+- The app keeps the server's address in **one setting** (Settings, Connection, Advanced). Moving
+  online means changing that, not rebuilding the screens.
+- Any address other than the local testing one must be secure (`https`).
+- Changing the address disconnects and asks for Setup again, so your key is never sent elsewhere.
+- Typing a code is the sign-in for now. How the phone signs in once the server is online is decided
+  then. Until then the approved rule stays: one phone with a secret key.
+- Before release we still choose where to host it, run a security check, and ask for your yes if it
+  costs money (the plan so far is to spend nothing).
+
+## 4. How the screens connect
 
 ```
-Open the app
-     |
-   HOME ── type a message ──────────▶ CHAT
-     |
-     ├── History button ───▶ HISTORY ── tap a chat ──▶ CHAT
-     ├── Settings button ──▶ SETTINGS ── Pair ───────▶ PAIR
-     └── Not paired yet ───▶ PAIR ── success ────────▶ back where you were
+First time only:  SETUP ──▶ HOME
+
+HOME ── type a message ──▶ CHAT
+  ├── History button ───▶ HISTORY ── tap a chat ──▶ CHAT
+  └── Settings button ──▶ SETTINGS ── Set up again ──▶ SETUP
 ```
 
 The back button always returns to the screen you came from. There is no bar of tabs along the bottom.
 
-## 3. What each screen shows
+## 5. What each screen shows
 
 The look is **Signal** ([design note](../branding/screen-designs/DESIGN-LOOK.md),
 [preview](../branding/screen-designs/premium-look-preview.html)): deep dark background, electric blue
@@ -38,8 +113,8 @@ and cyan glow, glass-like cards, the black cat in a light halo. The sketches bel
  [History]            [Settings]
  [ Message P.A.        ➤ ]  (mic)
 ```
-- The corner label says **Online**, **Offline**, **Not paired** or **AI off**.
-- Not paired yet: a **Pair with your computer** button replaces the message box.
+- The corner label says **Online**, **Offline**, **Setup needed** or **AI off**.
+- Setup not done: a **Finish setup** button replaces the message box.
 - The mic button is dimmed and says voice comes later.
 - Sending from Home opens Chat and continues your latest chat.
 
@@ -63,21 +138,13 @@ If something goes wrong, your message stays on screen with one of these:
 
 | Problem | What you see |
 |---------|--------------|
-| Computer cannot be reached | "Can't reach your computer." **Retry** |
+| Server cannot be reached | "Can't reach P.A.'s server." **Retry** |
 | AI down, or no answer after 30 seconds | "The AI isn't answering." **Retry** |
 | Free limit used up | "Free limit reached. Try later." |
 | AI refuses the message | "I can't help with that one." |
 | Too many messages | "Too many messages. Try again in … " |
-| Phone no longer paired | "This phone is no longer paired." **Pair again** |
+| Connection key no longer works | "P.A. needs to be set up again." **Set up** |
 | Anything else | "Something went wrong." **Retry** |
-
-### Pair
-- Short steps: run the pairing command on your computer, then type the code it shows (8 letters and
-  numbers). The app adds the dash.
-- Wrong or old code: it asks you to make a new one. Computer not reachable: it says so.
-- Success: the excited cat and "Paired".
-- Pairing this phone signs out any phone paired before.
-- The secret key the computer gives back is stored locked (encrypted) on the phone and is never shown.
 
 ### History
 - A list of past chats: the first line of each and its date. Tap one to read or continue it.
@@ -87,14 +154,14 @@ If something goes wrong, your message stays on screen with one of these:
 ### Settings
 | Item | What it does |
 |------|--------------|
-| Computer | Shows paired or not. **Check connection** (takes over from today's Say hello button), **Pair**, **Unpair** |
+| Connection | Shows connected or not. **Check connection** (takes over from today's Say hello button), **Set up again**, **Disconnect**, and **Advanced** with the server address |
 | AI on/off | Off means the app sends nothing at all over the network, and the cat sleeps |
-| Privacy note | Plain words: in this stage messages go only to your own computer; your computer keeps no message text |
-| Delete all data | Needs a tap to confirm. Removes chats and settings and unpairs the phone |
+| Privacy note | Plain words: in this stage messages go only to your own computer, and the server keeps no message text |
+| Delete all data | Needs a tap to confirm. Removes chats and settings and disconnects |
 
-While AI is off, Check connection and Pair are dimmed. If you unpair (or delete all data) while the
-computer cannot be reached or AI is off, the phone only forgets its key, and the app tells you to
-also sign the phone out on the computer. Voice settings appear when voice is built.
+While AI is off, Check connection and Set up are dimmed. If you disconnect (or delete all data) while
+the server cannot be reached or AI is off, the phone only forgets its key, and the app tells you to
+also sign the phone out on the server. Voice and hands-free settings appear when they are built.
 
 ### The cat
 All ten poses are put into the app. In this stage six of them have a moment to appear:
@@ -104,24 +171,24 @@ All ten poses are put into the app. In this stage six of them have a moment to a
 | Idle | Waiting | "Ready" |
 | Thinking | Waiting for a reply | "Thinking…" |
 | Error | Something failed | What failed |
-| Offline | Computer cannot be reached | "I'm offline" |
+| Offline | Server cannot be reached | "I'm offline" |
 | Sleeping | AI off, or untouched for 2 minutes | "Sleeping" |
-| Excited | The first time you pair | "Paired" |
+| Excited | The first time setup succeeds | "All set" |
 
 If two fit at once, the first of these wins: sleeping because AI is off, thinking, excited, error,
 offline, sleeping because untouched (a touch wakes it), idle. Listening and Speaking arrive with
 voice. Working and Success arrive when the app can do things. The cat is never redrawn, and every
 pose has words so the picture is never the only clue.
 
-## 4. Ways to order the work
+## 6. Ways to order the work
 
 | Way | Good | Bad |
 |-----|------|-----|
 | **A. Get chat working early (recommended)** | Each step shows something new on the phone; problems surface early | Chats are not saved until a step later |
-| B. Follow the [roadmap](07-ROADMAP.md) order exactly | No change to approved documents | It lists chat before pairing, but the computer refuses chat from an unpaired phone |
+| B. Follow the [roadmap](07-ROADMAP.md) order exactly | No change to approved documents | It lists chat before pairing, but the server refuses chat from a phone that is not set up |
 | C. Draw every screen first, connect later | Looks finished quickly | Looks finished when nothing works |
 
-## 5. Build order (way A)
+## 7. Build order (way A)
 
 Each step is its own pull request that you try on your phone and merge before the next one starts.
 
@@ -129,8 +196,8 @@ Each step is its own pull request that you try on your phone and merge before th
 |------|----------|------------------------|
 | 1 | Home, Chat, History and Settings as simple screens; the connection label; Check connection | Move between screens and back; Online and Offline still work |
 | 2 | The cat and its poses | The cat appears, with words, and stays still if phone animations are off |
-| 3 | Pair screen and Unpair | Pair with a real code; try a wrong one; unpair |
-| 4 | Chat with the practice AI, errors and suggestion cards | Send messages; stop the computer program and see Retry |
+| 3 | Setup, Disconnect and the server address setting | Set up with a real code; try a wrong one; disconnect |
+| 4 | Chat with the practice AI, errors and suggestion cards | Send messages; stop the server and see Retry |
 | 5 | Saving chats on the phone; New chat | Close and reopen the app; chats are still there |
 | 6 | History | Open, delete one, delete all |
 | 7 | AI on/off, privacy note, Delete all data | Each one does what it says |
@@ -139,36 +206,41 @@ Each step is its own pull request that you try on your phone and merge before th
 **The stage is done when** you chat with the practice AI on your phone, chats survive a restart,
 delete works, and being offline is shown clearly.
 
-**While testing**, the app reaches your computer only when the computer is on, its program is running,
-and the phone is linked by cable or Wireless debugging
-([how](../android/README.md)). Using it away from the computer is a later decision.
+**While testing**, the app reaches the server only when your computer is on, the server is running,
+and the phone is linked by cable or Wireless debugging ([how](../android/README.md)).
 
-## 6. Choices I made (say if you disagree)
+## 8. Choices I made (say if you disagree)
 - Screen words are in English for now. Messages can be in any of your five languages.
 - Home has no shortcut tiles (timer, call, message, notes) and no list of reminders yet, although the
   preview shows tiles. They appear when they work.
 - The connection is checked when you open or return to the app and after a failed message, not
   constantly.
-- The phone stops waiting for a reply after 30 seconds, as the requirements say. The computer can
+- The phone stops waiting for a reply after 30 seconds, as the requirements say. The server can
   currently keep trying for up to a minute, so the phone sets its own limit.
 - If you leave Chat while it is thinking, the reply is still there when you come back.
 
-## 7. Questions only you can answer
+## 9. Questions only you can answer
 
 | # | Question | My suggestion |
 |---|----------|---------------|
-| 1 | Is the build order above all right? It puts pairing before chat, and saving chats after it, which differs from the approved roadmap | Yes. I then record the change in the decision log |
-| 2 | Which letters (fonts)? The app and the preview use Space Grotesk and IBM Plex; two other sets are in the [brand guide](../branding/guidelines/brand-guidelines.html) | Keep the current ones. Check Urdu, Arabic and Hindi on your phone in step 8 |
-| 3 | Light mode now or later? Version 1 requires it before release | Later, so this stage stays dark only |
-| 4 | Should the cat move? | Yes, using the movements already in the brand files, and still when your phone's animations are off |
+| 1 | May version 1 listen for a wake phrase? This changes your earlier "no wake word" rule | Yes, if the test on your phone goes well, and with an off switch |
+| 2 | What do you want to say to wake it? | "Hey P.A.", unless the test shows a longer phrase works better |
+| 3 | Is the build order above all right? It puts setup before chat, and saving chats after it, which differs from the approved roadmap | Yes. I then record this, and the server choice, in the decision log |
+| 4 | Which letters (fonts)? The app and the preview use Space Grotesk and IBM Plex; two other sets are in the [brand guide](../branding/guidelines/brand-guidelines.html) | Keep the current ones. Check Urdu, Arabic and Hindi on your phone in step 8 |
+| 5 | Light mode now or later? Version 1 requires it before release | Later, so this stage stays dark only |
+| 6 | Should the cat move? | Yes, using the movements already in the brand files, and still when your phone's animations are off |
 
-## 8. Notes for whoever builds it
+## 10. Notes for whoever builds it
 - Open a fresh connection for every request, as the health check does: a reused one can look alive
-  after the link to the computer is gone.
-- Send only what the computer accepts: at most the newest 20 messages and 12,000 characters, body
+  after the link to the server is gone.
+- Send only what the server accepts: at most the newest 20 messages and 12,000 characters, body
   under 64 KB, last message from the user, phone time with its offset, a new request id each time.
   Count characters, not UTF-16 units. Never send an empty or failed message as history.
+- Keep the server address in one place. Plain `http` stays limited to `127.0.0.1` in test builds.
+  Drop the token when the address changes.
 - Add storage for chats (Room) and settings (DataStore) only in the steps that need them. Backup stays
   off. All screen words go in string resources and layouts use start/end.
 - Never log message text, the pairing code or the token.
-- Plain-`http` stays limited to `127.0.0.1` in test builds.
+- Hands-free, later and only after approval: a `VoiceInteractionService` the owner selects in system
+  settings. Request none of the extra permissions the assistant role can unlock (SMS or call-log
+  reading, drawing over apps) beyond what an approved feature needs, and use no screen content.
