@@ -9,7 +9,8 @@ phone, online and offline, and merged: [`android/README.md`](../android/README.m
 
 **Next step:** step 1 of the build order in [09-SCREEN-PLAN.md](09-SCREEN-PLAN.md) (Block 2: the
 simple screens, the connection label and Check connection) is written, and its tests pass on the
-computer. The owner still has to try it on the phone. Step 2 (the cat) follows.
+computer. It has not been tried on a phone: the owner tests there once the app is complete (D-045).
+Step 2 (the cat) follows.
 
 **Choices made while building Block 1** (in the merged pull requests; not new decisions):
 pairing a new phone signs out the old one; wrong pairing guesses count against the one active code;

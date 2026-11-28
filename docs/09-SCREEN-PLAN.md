@@ -208,9 +208,11 @@ pose has words so the picture is never the only clue.
 
 ## 7. Build order (way A)
 
-Each step is its own pull request that you try on your phone and merge before the next one starts.
+Each step is its own pull request that you merge before the next one starts. **You test on your phone
+once the app is complete** (your choice, 2026-11-29). Until then each step is checked on the computer.
+The risk is that a problem on the phone shows up late and takes longer to fix.
 
-| Step | We build | You check on the phone |
+| Step | We build | What to check on the phone later |
 |------|----------|------------------------|
 | 1 | Home, Chat, History and Settings as simple screens; the connection label; Check connection | Move between screens and back; Online and Offline still work |
 | 2 | The cat and its poses | The cat appears, with words, and stays still if phone animations are off |
