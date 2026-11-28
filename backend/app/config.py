@@ -29,6 +29,7 @@ class Settings(BaseSettings):
 
     # Provider
     provider: Literal["fake", "gemini"] = "fake"
+    fake_behaviour: Literal["reply", "action", "timeout", "down", "quota", "blocked", "flaky"] = "reply"
     gemini_api_key: SecretStr | None = None
     provider_timeout_seconds: float = Field(30, gt=0, le=120)
     provider_retries: int = Field(1, ge=0, le=3)
