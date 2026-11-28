@@ -5,10 +5,11 @@
 **Current state (2026-11-28):** planning is complete and **all documents are approved** (D-035).
 The **backend works end to end with the fake provider**: Block 1 tasks B1-T01 to B1-T09 are done
 (pairing, limits, provider layer, tool validator, chat). How to run it:
-[`backend/README.md`](../backend/README.md). No Android code exists yet.
+[`backend/README.md`](../backend/README.md). The first Android app (B1-T10) is written and builds:
+[`android/README.md`](../android/README.md).
 
-**Next task:** B1-T10, Android setup and first connection, in [07-ROADMAP.md](07-ROADMAP.md). It needs
-Part C of [08-ENVIRONMENT-CHECKLIST.md](08-ENVIRONMENT-CHECKLIST.md) first (about 20 GB free on C:).
+**Next step:** finish B1-T10 in [07-ROADMAP.md](07-ROADMAP.md) by checking the app on the owner's
+phone: **Say hello** shows ONLINE, and OFFLINE with the cable unplugged.
 
 **Choices made while building Block 1** (in the merged pull requests; not new decisions):
 pairing a new phone signs out the old one; wrong pairing guesses count against the one active code;

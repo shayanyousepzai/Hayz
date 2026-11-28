@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only the window behind Compose (what shows while the app opens). Signal is dark-first,
+     so the window is dark in both phone modes. Screens use PaTheme in ui/theme/Theme.kt. -->
+<resources>
+    <style name="Theme.Pa" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/brand_window</item>
+        <item name="android:colorBackground">@color/brand_window</item>
+    </style>
+</resources>
