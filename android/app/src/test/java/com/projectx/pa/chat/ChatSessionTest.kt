@@ -20,17 +20,47 @@ class ChatSessionTest {
         var gate: CompletableDeferred<Unit>? = null
         private var next = 0L
 
-        override suspend fun latest(): StoredChat? {
+        private fun check() {
             if (broken) throw IOException("disk")
+        }
+
+        override suspend fun latest(): StoredChat? {
+            check()
             return chats.values.maxByOrNull { it.conversation.updatedAt }
         }
 
         override suspend fun save(chat: StoredChat): Long {
             gate?.await()
-            if (broken) throw IOException("disk")
+            check()
             val id = if (chat.conversation.id == 0L) ++next else chat.conversation.id
             chats[id] = chat.copy(conversation = chat.conversation.copy(id = id))
             return id
+        }
+
+        override suspend fun list(): List<ChatSummary> {
+            check()
+            return chats.values.sortedByDescending { it.conversation.updatedAt }.map { chat ->
+                ChatSummary(
+                    chat.conversation.id,
+                    chat.conversation.updatedAt,
+                    chat.messages.minBy { it.position }.text,
+                )
+            }
+        }
+
+        override suspend fun chat(id: Long): StoredChat? {
+            check()
+            return chats[id]
+        }
+
+        override suspend fun delete(id: Long) {
+            check()
+            chats.remove(id)
+        }
+
+        override suspend fun deleteAll() {
+            check()
+            chats.clear()
         }
 
         fun texts(id: Long) = chats.getValue(id).messages.sortedBy { it.position }.map { it.text }
@@ -38,6 +68,7 @@ class ChatSessionTest {
 
     private val store = MemoryStore()
     private var answer: ChatResult = ChatResult.Reply("reply", emptyList(), "fake")
+    private var replyGate: CompletableDeferred<Unit>? = null
     private var time = 1_000L
     private var savedWhenSent: List<String> = emptyList()
     private val seen = mutableListOf<ChatState>()
@@ -46,13 +77,25 @@ class ChatSessionTest {
         store,
         deliver = {
             savedWhenSent = store.chats.values.lastOrNull()?.messages?.map { row -> row.text }.orEmpty()
-            answer
+            val mine = answer
+            val wait = replyGate
+            replyGate = null
+            wait?.await()
+            mine
         },
         clock = { time++ },
         onChange = { seen += it },
     )
 
     private suspend fun ChatSession.say(text: String) = deliver(send(text)!!)
+
+    /** Two saved chats: number 1 begins "older", number 2 begins "newer" and is showing. */
+    private suspend fun twoChats() = session().apply {
+        load()
+        say("older")
+        newChat()
+        say("newer")
+    }
 
     @Test
     fun nothingCanBeSentUntilTheSavedChatIsLoaded() = runBlocking {
@@ -177,5 +220,175 @@ class ChatSessionTest {
         assertEquals(emptyList<ChatMessage>(), session.state.messages)
         assertNotNull(session.send("hi"))
         Unit
+    }
+
+    @Test
+    fun historyListsSavedChatsNewestFirstByTheirFirstLine() = runBlocking {
+        val session = session().apply { load() }
+        session.say("Shopping list\nmilk and eggs")
+        session.newChat()
+        session.say("second")
+
+        val list = session.history()!!
+
+        assertEquals(listOf(2L, 1L), list.map { it.id })
+        assertEquals(listOf("second", "Shopping list"), list.map { it.title() })
+        assertTrue(list[0].updatedAt > list[1].updatedAt)
+    }
+
+    @Test
+    fun theListWaitsForASaveThatIsStillRunning() = runBlocking {
+        val session = session().apply { load() }
+        store.gate = CompletableDeferred()
+        val sending = launch { session.say("slow") }
+        yield()
+        var list: List<ChatSummary>? = null
+        val listing = launch { list = session.history() }
+        yield()
+
+        store.gate!!.complete(Unit)
+        sending.join()
+        listing.join()
+
+        assertEquals(listOf("slow"), list!!.map { it.title() })
+    }
+
+    @Test
+    fun historyThatCannotBeReadSaysSo() = runBlocking {
+        val session = session().apply { load() }
+        store.broken = true
+
+        assertNull(session.history())
+    }
+
+    @Test
+    fun anOlderChatCanBeOpenedAndContinued() = runBlocking {
+        val session = twoChats()
+
+        assertTrue(session.open(1))
+
+        assertEquals(listOf("older", "reply"), session.state.messages.map { it.text })
+        assertEquals(1L, session.state.conversationId)
+        session.say("more")
+        assertEquals(listOf("older", "reply", "more", "reply"), store.texts(1))
+        assertEquals(listOf("newer", "reply"), store.texts(2))
+        assertEquals(listOf(1L, 2L), session.history()!!.map { it.id })
+    }
+
+    @Test
+    fun openingTheChatAlreadyShowingKeepsItAsItIs() = runBlocking {
+        val session = session().apply { load() }
+        session.say("here")
+        session.send("still waiting")
+        val before = session.state
+
+        assertTrue(session.open(1))
+
+        assertEquals(before, session.state)
+    }
+
+    @Test
+    fun anotherChatCannotBeOpenedWhileAReplyIsAwaited() = runBlocking {
+        val session = twoChats()
+        session.send("waiting")
+        val before = session.state
+
+        assertFalse(session.open(1))
+
+        assertEquals(before, session.state)
+    }
+
+    @Test
+    fun aChatThatIsGoneOrUnreadableIsNotOpened() = runBlocking {
+        val session = twoChats()
+        val before = session.state
+
+        assertFalse(session.open(99))
+        store.broken = true
+        assertFalse(session.open(1))
+
+        assertEquals(before, session.state)
+    }
+
+    @Test
+    fun deletingAnotherChatLeavesTheOneShowing() = runBlocking {
+        val session = twoChats()
+        val before = session.state
+
+        assertTrue(session.delete(1))
+
+        assertEquals(listOf(2L), store.chats.keys.toList())
+        assertEquals(before, session.state)
+    }
+
+    @Test
+    fun deletingTheChatShowingLeavesAnEmptyOne() = runBlocking {
+        val session = twoChats()
+
+        assertTrue(session.delete(2))
+
+        assertEquals(ChatState(), session.state)
+        session.say("fresh")
+        assertEquals(listOf(1L, 3L), store.chats.keys.toList())
+    }
+
+    @Test
+    fun deleteAllRemovesEveryChat() = runBlocking {
+        val session = twoChats()
+
+        assertTrue(session.deleteAll())
+
+        assertTrue(store.chats.isEmpty())
+        assertEquals(ChatState(), session.state)
+        assertEquals(ChatState(), session().apply { load() }.state)
+    }
+
+    @Test
+    fun aReplyToADeletedChatIsDroppedAndTheChatStaysDeleted() = runBlocking {
+        val session = session().apply { load() }
+        val gate = CompletableDeferred<Unit>()
+        replyGate = gate
+        val sending = launch { session.say("delete me") }
+        yield()
+        assertTrue(session.delete(1))
+        // The new chat's first message has the same number as the deleted one had.
+        session.send("new question")
+
+        gate.complete(Unit)
+        sending.join()
+
+        assertTrue(store.chats.isEmpty())
+        assertEquals(listOf("new question"), session.state.messages.map { it.text })
+        assertNotNull(session.state.waitingFor)
+    }
+
+    @Test
+    fun aSaveStillRunningCannotBringADeletedChatBack() = runBlocking {
+        val session = session().apply { load() }
+        store.gate = CompletableDeferred()
+        val sending = launch { session.say("going") }
+        yield()
+        val deleting = launch { session.deleteAll() }
+        yield()
+
+        store.gate!!.complete(Unit)
+        sending.join()
+        deleting.join()
+
+        assertTrue(store.chats.isEmpty())
+        assertEquals(ChatState(), session.state)
+    }
+
+    @Test
+    fun aDeleteThatFailsKeepsTheChatAndSaysSo() = runBlocking {
+        val session = twoChats()
+        val before = session.state
+        store.broken = true
+
+        assertFalse(session.delete(2))
+        assertFalse(session.deleteAll())
+
+        assertEquals(before, session.state)
+        assertEquals(2, store.chats.size)
     }
 }
