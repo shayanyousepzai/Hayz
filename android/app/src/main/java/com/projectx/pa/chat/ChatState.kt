@@ -53,11 +53,11 @@ data class ChatState(
     }
 }
 
-/** Whether a Retry button can help with this failure. */
-fun canRetry(failure: ChatFailure, setUp: Boolean): Boolean = when (failure) {
+/** Whether a Retry button can help with this failure. Never while AI is off. */
+fun canRetry(failure: ChatFailure, setUp: Boolean, aiOn: Boolean = true): Boolean = aiOn && when (failure) {
     ChatFailure.Quota, ChatFailure.Blocked -> false
     ChatFailure.NotSetUp -> setUp
     ChatFailure.Unreachable, ChatFailure.AiNotAnswering, ChatFailure.Other, ChatFailure.Interrupted,
-    is ChatFailure.TooMany,
+    ChatFailure.AiOff, is ChatFailure.TooMany,
     -> true
 }

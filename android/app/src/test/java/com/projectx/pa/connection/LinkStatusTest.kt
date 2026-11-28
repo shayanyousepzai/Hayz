@@ -14,6 +14,15 @@ class LinkStatusTest {
     }
 
     @Test
+    fun withAiOffTheLabelSaysSoWhateverElseIsTrue() {
+        for (health in HealthState.entries) {
+            for (setUp in listOf(true, false)) {
+                assertEquals(LinkStatus.AI_OFF, linkStatus(setUp, health, aiOn = false))
+            }
+        }
+    }
+
+    @Test
     fun aSetUpPhoneShowsWhetherTheServerAnswers() {
         assertEquals(LinkStatus.ONLINE, linkStatus(true, HealthState.ONLINE))
         assertEquals(LinkStatus.OFFLINE, linkStatus(true, HealthState.OFFLINE))

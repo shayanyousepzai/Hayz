@@ -8,11 +8,11 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.projectx.pa.health.HealthClient
 import com.projectx.pa.health.HealthState
+import com.projectx.pa.settings.DeletedAll
+import com.projectx.pa.settings.deleteAllData
 import java.io.IOException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /**
  * What the screens know about the server, kept while a screen is rebuilt (for example when the phone
@@ -42,7 +42,11 @@ class ConnectionViewModel(application: Application) : AndroidViewModel(applicati
     var addressRejected by mutableStateOf(false)
         private set
 
-    /** True while disconnecting or saving an address, so a button cannot be pressed twice. */
+    /** The result of the last Delete all data, for as long as it is worth showing. */
+    var deleted by mutableStateOf<DeletedAll?>(null)
+        private set
+
+    /** True while a setting is being changed or deleted, so a button cannot be pressed twice. */
     var working by mutableStateOf(false)
         private set
 
@@ -53,16 +57,22 @@ class ConnectionViewModel(application: Application) : AndroidViewModel(applicati
     private var checkJob: Job? = null
 
     val status: LinkStatus
-        get() = info?.let { linkStatus(it.setUp, health) } ?: LinkStatus.NOT_CHECKED
+        get() = info?.let { linkStatus(it.setUp, health, it.aiOn) } ?: LinkStatus.NOT_CHECKED
 
-    /** Asks the server if it is there. Does nothing while a check is already running. */
+    /** Asks the server if it is there, unless AI is off or a check is already running. */
     fun check() {
         if (checkJob?.isActive == true) return
         checkJob = viewModelScope.launch {
-            val current = refresh()
+            if (!refresh().aiOn) {
+                health = HealthState.NOT_CHECKED
+                return@launch
+            }
             health = HealthState.CHECKING
-            val ok = withContext(Dispatchers.IO) { HealthClient(current.address).isHealthy() }
-            health = if (ok) HealthState.ONLINE else HealthState.OFFLINE
+            health = when (repository.checkServer { HealthClient(it).isHealthy() }) {
+                true -> HealthState.ONLINE
+                false -> HealthState.OFFLINE
+                null -> HealthState.NOT_CHECKED
+            }
         }
     }
 
@@ -117,8 +127,35 @@ class ConnectionViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     fun disconnect() = work {
+        deleted = null
         notice = repository.disconnect()
         info = repository.info()
+    }
+
+    fun setAi(on: Boolean) = work {
+        // An answer still on its way is no longer wanted.
+        checkJob?.cancel()
+        health = HealthState.NOT_CHECKED
+        repository.setAi(on)
+        info = repository.info()
+        checkAgain()
+    }
+
+    /**
+     * Removes the chats, with [deleteChats], then the settings and the connection. Calls
+     * [onComplete] if everything went.
+     */
+    fun deleteEverything(deleteChats: suspend () -> Boolean, onComplete: () -> Unit) = work {
+        checkJob?.cancel()
+        health = HealthState.NOT_CHECKED
+        val result = deleteAllData(deleteChats, repository::forgetEverything)
+        notice = null
+        addressRejected = false
+        setupProgress = SetupProgress.WAITING
+        info = repository.info()
+        deleted = result
+        if (result.complete) onComplete()
+        checkAgain()
     }
 
     fun changeAddress(input: String) = work {
@@ -128,7 +165,9 @@ class ConnectionViewModel(application: Application) : AndroidViewModel(applicati
             notice = change.disconnected
             info = repository.info()
             health = HealthState.NOT_CHECKED
-            setupWanted = true
+            deleted = null
+            // Setup needs the network, so it does not open by itself while AI is off.
+            setupWanted = info?.aiOn == true
             checkAgain()
         }
     }
@@ -138,6 +177,7 @@ class ConnectionViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     fun clearNotice() {
+        deleted = null
         notice = null
         addressRejected = false
     }

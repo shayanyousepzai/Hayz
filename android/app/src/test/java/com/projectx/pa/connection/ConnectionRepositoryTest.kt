@@ -195,4 +195,106 @@ class ConnectionRepositoryTest {
 
         assertTrue(run { info() }.welcomed)
     }
+
+    @Test
+    fun aiStartsOnAndTheSwitchIsRemembered() {
+        assertTrue(run { info() }.aiOn)
+
+        run { setAi(false) }
+        assertFalse(run { info() }.aiOn)
+        assertFalse(run { aiOn() })
+
+        run { setAi(true) }
+        assertTrue(run { aiOn() })
+    }
+
+    @Test
+    fun theServerIsAskedIfItIsThere() {
+        val asked = mutableListOf<String>()
+
+        assertEquals(true, run { checkServer { asked += it; true } })
+        assertEquals(false, run { checkServer { false } })
+        assertEquals(listOf("http://127.0.0.1:8000"), asked)
+    }
+
+    @Test
+    fun withAiOffTheServerIsNotAskedIfItIsThere() {
+        run { setAi(false) }
+        var asked = false
+
+        assertNull(run { checkServer { asked = true; true } })
+        assertFalse(asked)
+    }
+
+    @Test
+    fun withAiOffSetUpSendsNothing() {
+        run { setAi(false) }
+
+        assertEquals(SetUpResult.Failed, run { setUp("ABCDEFGH") })
+        assertTrue(server.paired.isEmpty())
+    }
+
+    @Test
+    fun withAiOffDisconnectingOnlyForgetsTheKey() {
+        run { setUp("ABCDEFGH") }
+        run { setAi(false) }
+
+        assertEquals(DisconnectResult.ONLY_FORGOTTEN, run { disconnect() })
+        assertTrue(server.unpaired.isEmpty())
+        assertNull(store.saved.sealedToken)
+    }
+
+    @Test
+    fun withAiOffChangingTheAddressSendsNothing() {
+        run { setUp("ABCDEFGH") }
+        run { setAi(false) }
+
+        val change = run { changeAddress("https://pa.example.com") }
+
+        assertEquals(AddressChange.Changed(DisconnectResult.ONLY_FORGOTTEN), change)
+        assertTrue(server.unpaired.isEmpty())
+        assertFalse(store.saved.aiOn)
+    }
+
+    @Test
+    fun forgettingEverythingTellsTheServerAndStartsTheSettingsAgain() {
+        run { changeAddress("https://pa.example.com") }
+        run { setUp("ABCDEFGH") }
+
+        assertEquals(DisconnectResult.SERVER_TOLD, run { forgetEverything() })
+
+        assertEquals(listOf("https://pa.example.com" to "key-one"), server.unpaired)
+        // Welcomed stays true, so Setup does not jump onto the screen straight after deleting.
+        assertEquals(SavedConnection(welcomed = true), store.saved)
+    }
+
+    @Test
+    fun forgettingEverythingWhenNotConnectedSendsNothing() {
+        run { changeAddress("https://pa.example.com") }
+
+        assertNull(run { forgetEverything() })
+
+        assertTrue(server.unpaired.isEmpty())
+        assertEquals(SavedConnection(welcomed = true), store.saved)
+    }
+
+    @Test
+    fun forgettingEverythingSaysWhenTheServerCouldNotBeTold() {
+        run { setUp("ABCDEFGH") }
+        server.reachable = false
+
+        assertEquals(DisconnectResult.ONLY_FORGOTTEN, run { forgetEverything() })
+        assertNull(store.saved.sealedToken)
+    }
+
+    @Test
+    fun forgettingEverythingWithAiOffSendsNothingAndLeavesAiOff() {
+        run { setUp("ABCDEFGH") }
+        run { setAi(false) }
+
+        assertEquals(DisconnectResult.ONLY_FORGOTTEN, run { forgetEverything() })
+
+        assertTrue(server.unpaired.isEmpty())
+        assertEquals(SavedConnection(welcomed = true, aiOn = false), store.saved)
+    }
 }

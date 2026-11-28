@@ -32,6 +32,7 @@ class ChatSenderTest {
     private var credentials: Credentials? = Credentials("http://127.0.0.1:8000", "key")
     private val rejected = mutableListOf<String>()
     private var ids = 0
+    private var aiOn = true
 
     private fun sender(timeoutMs: Long = 5_000) = ChatSender(
         api,
@@ -40,6 +41,7 @@ class ChatSenderTest {
         now = { "2026-11-29T10:00:00+05:30" },
         newId = { "id-${++ids}" },
         timeoutMs = timeoutMs,
+        aiOn = { aiOn },
     )
 
     private val hello = listOf(ChatMessage(1, Role.USER, "hello"))
@@ -66,6 +68,14 @@ class ChatSenderTest {
         credentials = null
 
         assertEquals(ChatResult.Failed(ChatFailure.NotSetUp), sender().send(hello))
+        assertTrue(api.calls.isEmpty())
+    }
+
+    @Test
+    fun withAiOffNothingIsSent() = runBlocking {
+        aiOn = false
+
+        assertEquals(ChatResult.Failed(ChatFailure.AiOff), sender().send(hello))
         assertTrue(api.calls.isEmpty())
     }
 

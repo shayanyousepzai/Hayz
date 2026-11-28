@@ -18,14 +18,19 @@ class ChatSender(
     private val keyRejected: suspend (String) -> Unit,
     private val now: () -> String,
     private val newId: () -> String,
+    private val aiOn: suspend () -> Boolean,
     private val timeoutMs: Long = REPLY_TIMEOUT_MS,
 ) {
     // The blocking call runs on its own, so giving up does not have to wait for it to finish.
     private val network = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     suspend fun send(messages: List<ChatMessage>): ChatResult = try {
-        val who = credentials()
-        if (who == null) {
+        // Checked here too, so that with AI off no screen can send anything by mistake.
+        val allowed = aiOn()
+        val who = if (allowed) credentials() else null
+        if (!allowed) {
+            ChatResult.Failed(ChatFailure.AiOff)
+        } else if (who == null) {
             ChatResult.Failed(ChatFailure.NotSetUp)
         } else {
             val turns = historyToSend(messages)

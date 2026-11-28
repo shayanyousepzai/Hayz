@@ -106,5 +106,13 @@ class ChatStateTest {
         // Once set up again, the message that found the phone signed out can be sent.
         assertFalse(canRetry(ChatFailure.NotSetUp, setUp = false))
         assertTrue(canRetry(ChatFailure.NotSetUp, setUp = true))
+        assertTrue(canRetry(ChatFailure.AiOff, setUp = true))
+    }
+
+    @Test
+    fun nothingCanBeRetriedWhileAiIsOff() {
+        for (failure in listOf(ChatFailure.Unreachable, ChatFailure.Interrupted, ChatFailure.AiOff)) {
+            assertFalse("$failure", canRetry(failure, setUp = true, aiOn = false))
+        }
     }
 }

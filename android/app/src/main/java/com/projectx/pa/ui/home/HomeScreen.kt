@@ -21,6 +21,7 @@ import com.projectx.pa.connection.LinkStatus
 import com.projectx.pa.ui.cat.CatHero
 import com.projectx.pa.ui.cat.CatMood
 import com.projectx.pa.ui.cat.homeCatDp
+import com.projectx.pa.ui.common.AiOffNote
 import com.projectx.pa.ui.common.GlassButton
 import com.projectx.pa.ui.common.GradientButton
 import com.projectx.pa.ui.common.MessageBox
@@ -30,7 +31,8 @@ import com.projectx.pa.ui.common.StatusChip
 
 /**
  * Where the app opens: connection label, the cat, greeting, the other screens and the message box.
- * Until Setup is done, a "Finish setup" button stands where the message box will be.
+ * Until Setup is done, a "Finish setup" button stands where the message box will be, and while AI is
+ * off a note that nothing can be sent.
  */
 @Composable
 fun HomeScreen(
@@ -79,10 +81,11 @@ fun HomeScreen(
             }
         }
 
-        if (status == LinkStatus.SETUP_NEEDED) {
-            GradientButton(stringResource(R.string.home_finish_setup), onClick = onSetUp)
-        } else {
-            MessageBox(draft, onDraftChange, onSend, canSend = true)
+        when (status) {
+            LinkStatus.AI_OFF -> AiOffNote(onSettings)
+            LinkStatus.SETUP_NEEDED ->
+                GradientButton(stringResource(R.string.home_finish_setup), onClick = onSetUp)
+            else -> MessageBox(draft, onDraftChange, onSend, canSend = true)
         }
     }
 }

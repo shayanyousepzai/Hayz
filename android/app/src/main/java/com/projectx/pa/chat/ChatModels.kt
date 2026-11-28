@@ -34,6 +34,9 @@ sealed interface ChatFailure {
 
     /** The app closed before a reply came, or an old wait that no longer means anything. */
     data object Interrupted : ChatFailure
+
+    /** The AI switch is off, so nothing was sent. */
+    data object AiOff : ChatFailure
 }
 
 sealed interface ChatResult {

@@ -171,6 +171,7 @@ fun StatusChip(status: LinkStatus, announce: Boolean = true) {
         LinkStatus.ONLINE -> R.string.chip_online to colors.accentGlow
         LinkStatus.OFFLINE -> R.string.chip_offline to colors.error
         LinkStatus.SETUP_NEEDED -> R.string.chip_setup_needed to colors.warning
+        LinkStatus.AI_OFF -> R.string.chip_ai_off to colors.textMuted
     }
     Surface(
         // Screen readers announce a change.
@@ -223,6 +224,15 @@ fun GlassRow(content: @Composable RowScope.() -> Unit) {
         border = BorderStroke(1.dp, GlassEdge),
     ) {
         Row(content = content)
+    }
+}
+
+/** Stands where the message box would be while AI is off, because nothing can be sent. */
+@Composable
+fun AiOffNote(onSettings: () -> Unit) {
+    GlassCard {
+        Text(stringResource(R.string.ai_off_note), style = MaterialTheme.typography.bodyLarge)
+        GlassButton(stringResource(R.string.button_open_settings), onSettings, Modifier.fillMaxWidth())
     }
 }
 
