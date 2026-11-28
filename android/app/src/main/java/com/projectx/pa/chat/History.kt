@@ -1,0 +1,40 @@
+package com.projectx.pa.chat
+
+// The server's limits (docs/05-ARCHITECTURE.md §6). It counts characters, so an emoji is one,
+// although it takes two units in Kotlin text.
+
+const val MAX_MESSAGE_CHARS = 4000
+private const val MAX_TURNS = 20
+private const val MAX_TOTAL_CHARS = 12_000
+private const val MAX_BODY_BYTES = 64 * 1024
+
+// Longer than any real value, so the size check holds for whatever time and id are sent.
+private const val LONGEST_TIME = "0000-00-00T00:00:00.000000000+00:00"
+private const val LONGEST_ID = "00000000-0000-0000-0000-000000000000"
+
+fun characters(text: String): Int = text.codePointCount(0, text.length)
+
+private fun cut(text: String): String =
+    if (characters(text) <= MAX_MESSAGE_CHARS) text else text.substring(0, text.offsetByCodePoints(0, MAX_MESSAGE_CHARS))
+
+/**
+ * What to send with a message: the newest turns that fit every limit, oldest first. Messages that
+ * failed and empty replies are left out, and the newest message is always kept.
+ */
+fun historyToSend(messages: List<ChatMessage>): List<Turn> {
+    val usable = messages.filter { it.failure == null && it.text.isNotEmpty() }
+        .map { Turn(it.role, cut(it.text)) }
+        .takeLast(MAX_TURNS)
+
+    var total = 0
+    var kept = usable.takeLastWhile {
+        total += characters(it.text)
+        total <= MAX_TOTAL_CHARS
+    }
+    while (kept.size > 1 &&
+        chatRequestBody(kept, LONGEST_TIME, LONGEST_ID).toByteArray().size > MAX_BODY_BYTES
+    ) {
+        kept = kept.drop(1)
+    }
+    return kept
+}

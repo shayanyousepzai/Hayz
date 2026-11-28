@@ -2,6 +2,7 @@ package com.projectx.pa.connection
 
 import java.net.InetAddress
 import java.net.ServerSocket
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -104,6 +105,28 @@ class ServerClientTest {
 
         assertEquals(PairResult.Unreachable, ServerClient().pair("http://127.0.0.1:$unused", "ABCDEFGH"))
         assertFalse(ServerClient().unpair("http://127.0.0.1:$unused", token))
+    }
+
+    @Test
+    fun aCodeIsNeverSentTwiceByItself() {
+        // A second send would use up a try, or report a code that had just worked as wrong.
+        val connections = AtomicInteger()
+        ServerSocket(0, 5, InetAddress.getByName("127.0.0.1")).use { server ->
+            thread(isDaemon = true) {
+                runCatching {
+                    while (true) {
+                        server.accept().close()
+                        connections.incrementAndGet()
+                    }
+                }
+            }
+
+            val result = ServerClient(timeoutMs = 3_000).pair("http://127.0.0.1:${server.localPort}", "ABCDEFGH")
+            Thread.sleep(200)
+
+            assertEquals(PairResult.Unreachable, result)
+            assertEquals(1, connections.get())
+        }
     }
 
     @Test

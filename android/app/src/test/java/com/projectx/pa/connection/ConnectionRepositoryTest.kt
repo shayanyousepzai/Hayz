@@ -162,6 +162,34 @@ class ConnectionRepositoryTest {
     }
 
     @Test
+    fun theAddressAndKeyAreHandedOverOnlyWhenSetUp() {
+        assertNull(run { credentials() })
+
+        run { setUp("ABCDEFGH") }
+
+        assertEquals(Credentials("http://127.0.0.1:8000", "key-one"), run { credentials() })
+        assertFalse(run { credentials() }.toString().contains("key-one"))
+    }
+
+    @Test
+    fun aKeyTheServerRefusesIsForgotten() {
+        run { setUp("ABCDEFGH") }
+
+        run { keyRejected("key-one") }
+
+        assertNull(store.saved.sealedToken)
+    }
+
+    @Test
+    fun aRefusalOfAnOlderKeyDoesNotForgetTheNewOne() {
+        run { setUp("ABCDEFGH") }
+
+        run { keyRejected("some earlier key") }
+
+        assertEquals("sealed:eno-yek", store.saved.sealedToken)
+    }
+
+    @Test
     fun theWelcomeIsRemembered() {
         run { markWelcomed() }
 

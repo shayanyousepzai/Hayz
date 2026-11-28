@@ -160,7 +160,7 @@ If something goes wrong, your message stays on screen with one of these:
 | AI down, or no answer after 30 seconds | "The AI isn't answering." **Retry** |
 | Free limit used up | "Free limit reached. Try later." |
 | AI refuses the message | "I can't help with that one." |
-| Too many messages | "Too many messages. Try again in … " |
+| Too many messages | "Too many messages. Try again in … " **Retry** |
 | Connection key no longer works | "P.A. needs to be set up again." **Set up** |
 | Anything else | "Something went wrong." **Retry** |
 

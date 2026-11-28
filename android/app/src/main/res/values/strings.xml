@@ -15,6 +15,51 @@
     <string name="cat_bad_code">Wrong or old code</string>
     <string name="cat_unreachable">Can’t reach your server</string>
     <string name="cat_failed">That didn’t work</string>
+    <string name="cat_thinking">Thinking…</string>
+    <string name="cat_ai_not_answering">The AI isn’t answering</string>
+    <string name="cat_quota">Free limit reached</string>
+    <string name="cat_blocked">Can’t help with that</string>
+    <string name="cat_too_many">Too many messages</string>
+    <string name="cat_not_set_up">Setup needed</string>
+
+    <string name="provider_practice">PRACTICE AI</string>
+    <string name="provider_ai">AI</string>
+    <string name="you_said">You said</string>
+    <string name="pa_said">P.A. said</string>
+
+    <string name="failure_unreachable">Can’t reach P.A.’s server.</string>
+    <string name="failure_ai_not_answering">The AI isn’t answering.</string>
+    <string name="failure_quota">Free limit reached. Try later.</string>
+    <string name="failure_blocked">I can’t help with that one.</string>
+    <string name="failure_too_many">Too many messages. Try again in %1$s.</string>
+    <string name="failure_not_set_up">P.A. needs to be set up again.</string>
+    <string name="failure_other">Something went wrong.</string>
+    <string name="button_retry">Retry</string>
+    <plurals name="wait_seconds">
+        <item quantity="one">%d second</item>
+        <item quantity="other">%d seconds</item>
+    </plurals>
+    <plurals name="wait_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <plurals name="wait_hours">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
+    </plurals>
+
+    <string name="suggestion_title">Suggestion: %1$s</string>
+    <string name="suggestion_later">Phone actions come later</string>
+    <string name="tool_open_app">Open app</string>
+    <string name="tool_set_alarm">Alarm</string>
+    <string name="tool_set_timer">Timer</string>
+    <string name="tool_create_reminder">Reminder</string>
+    <string name="tool_create_note">Note</string>
+    <string name="tool_open_navigation">Directions</string>
+    <string name="tool_create_calendar_event">Calendar event</string>
+    <string name="tool_call_contact">Phone call</string>
+    <string name="tool_send_sms">Text message</string>
+    <string name="tool_whatsapp_message">WhatsApp message</string>
 
     <string name="screen_setup">Setup</string>
     <string name="setup_intro">Connect this phone to your server. You only do this once.</string>
@@ -37,11 +82,11 @@
     <string name="message_hint">Message P.A.</string>
     <string name="send">Send</string>
 
-    <string name="chat_empty_title">Chatting is not built yet</string>
-    <string name="chat_empty_hint">It arrives in a later step. Nothing you type here is sent.</string>
+    <string name="chat_empty_title">Say something</string>
+    <string name="chat_empty_hint">The practice AI repeats your message back. Chats are not saved yet.</string>
 
     <string name="history_empty_title">No chats yet</string>
-    <string name="history_empty_hint">Your chats will be listed here once chatting and saving are built.</string>
+    <string name="history_empty_hint">Your chats will be listed here once saving them is built.</string>
 
     <string name="chip_not_checked">NOT CHECKED</string>
     <string name="chip_checking">CHECKING</string>

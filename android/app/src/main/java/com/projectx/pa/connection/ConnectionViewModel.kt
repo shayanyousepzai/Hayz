@@ -66,8 +66,11 @@ class ConnectionViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
-    /** Drops a running check, whose answer may be about an old address, and asks again. */
-    private fun checkAgain() {
+    /**
+     * Drops a running check, whose answer may be out of date (an old address, or a key refused a
+     * moment ago), and asks again.
+     */
+    fun checkAgain() {
         checkJob?.cancel()
         check()
     }

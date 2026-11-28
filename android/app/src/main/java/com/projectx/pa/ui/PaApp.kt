@@ -16,6 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
+import com.projectx.pa.chat.ChatFailure
+import com.projectx.pa.chat.ChatViewModel
 import com.projectx.pa.connection.ConnectionViewModel
 import com.projectx.pa.health.HealthState
 import com.projectx.pa.ui.cat.REST_AFTER_MS
@@ -46,6 +48,7 @@ private val BackStackSaver = listSaver<BackStack, String>(
 @Composable
 fun PaApp(
     link: ConnectionViewModel,
+    chat: ChatViewModel,
     inView: Boolean,
     animationsOn: Boolean,
     timesOpened: Int,
@@ -56,14 +59,28 @@ fun PaApp(
 
     var touches by remember { mutableIntStateOf(0) }
     var resting by remember { mutableStateOf(false) }
-    // A touch, typing, changing screen or coming back to the app wakes the cat and restarts the wait.
-    LaunchedEffect(touches, draft, backStack, timesOpened) {
+    // A touch, typing, changing screen, a reply or coming back to the app wakes the cat.
+    LaunchedEffect(touches, draft, backStack, timesOpened, chat.state) {
         resting = false
         delay(REST_AFTER_MS)
         resting = true
     }
-    val mood = catMood(link.health, resting)
+    val mood = catMood(
+        link.health,
+        resting,
+        thinking = chat.state.waitingFor != null,
+        // "Setup needed" is out of date once the phone has been set up again.
+        failure = chat.state.latestFailure
+            .takeUnless { it == ChatFailure.NotSetUp && link.info?.setUp == true },
+    )
     val catMoves = inView && animationsOn
+
+    // After a message that got no reply, ask again whether the server is there and still knows us.
+    LaunchedEffect(chat.failures) {
+        if (chat.failures > 0) link.checkAgain()
+    }
+    // Sends what is typed; it stays in the box if it cannot be sent yet.
+    val sendDraft = { if (chat.send(draft)) draft = "" }
 
     val openSetup = {
         link.startSetup()
@@ -100,12 +117,26 @@ fun PaApp(
                 catMoves = catMoves,
                 draft = draft,
                 onDraftChange = { draft = it },
-                onSend = { backStack = backStack.open(Screen.CHAT) },
+                onSend = {
+                    sendDraft()
+                    backStack = backStack.open(Screen.CHAT)
+                },
                 onSetUp = openSetup,
                 onHistory = { backStack = backStack.open(Screen.HISTORY) },
                 onSettings = { backStack = backStack.open(Screen.SETTINGS) },
             )
-            Screen.CHAT -> ChatScreen(mood, catMoves, draft = draft, onDraftChange = { draft = it }, onBack = back)
+            Screen.CHAT -> ChatScreen(
+                chat = chat.state,
+                setUp = info.setUp,
+                mood = mood,
+                catMoves = catMoves,
+                draft = draft,
+                onDraftChange = { draft = it },
+                onSend = sendDraft,
+                onRetry = chat::retry,
+                onSetUp = openSetup,
+                onBack = back,
+            )
             Screen.HISTORY -> HistoryScreen(mood, catMoves, onBack = back)
             Screen.SETTINGS -> SettingsScreen(
                 status = link.status,

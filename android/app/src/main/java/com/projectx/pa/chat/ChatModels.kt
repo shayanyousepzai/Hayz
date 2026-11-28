@@ -1,0 +1,34 @@
+package com.projectx.pa.chat
+
+enum class Role { USER, ASSISTANT }
+
+/** One message as the server wants it. */
+data class Turn(val role: Role, val text: String)
+
+/** Something the AI proposes the phone could do. In this stage it is only ever shown. */
+data class Suggestion(val tool: String, val args: Map<String, String>)
+
+/** One message on the screen. [failure] is set on a message that did not get through. */
+data class ChatMessage(
+    val id: Long,
+    val role: Role,
+    val text: String,
+    val suggestions: List<Suggestion> = emptyList(),
+    val failure: ChatFailure? = null,
+)
+
+/** Why a message got no reply (docs/09-SCREEN-PLAN.md §5). */
+sealed interface ChatFailure {
+    data object Unreachable : ChatFailure
+    data object AiNotAnswering : ChatFailure
+    data object Quota : ChatFailure
+    data object Blocked : ChatFailure
+    data class TooMany(val retryAfterSeconds: Int) : ChatFailure
+    data object NotSetUp : ChatFailure
+    data object Other : ChatFailure
+}
+
+sealed interface ChatResult {
+    data class Reply(val text: String, val suggestions: List<Suggestion>, val provider: String) : ChatResult
+    data class Failed(val failure: ChatFailure) : ChatResult
+}
