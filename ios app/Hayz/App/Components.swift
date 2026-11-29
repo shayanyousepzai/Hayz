@@ -81,12 +81,15 @@ let glowRoom: CGFloat = 8
 /// The base of every screen.
 struct ScreenBase<Content: View>: View {
     @Environment(\.brand) private var brand
+    /// True where the floating bar is: the screen then runs on underneath it.
+    var underBar = false
     @ViewBuilder let content: Content
 
     var body: some View {
         VStack(spacing: 0) { content }
             .padding(.horizontal, 20)
-            .padding(.vertical, 12)
+            .padding(.top, 12)
+            .padding(.bottom, underBar ? 0 : 12)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .foregroundStyle(brand.text)
             .background(Backdrop())
@@ -469,53 +472,130 @@ struct CatHero: View {
     }
 }
 
-/// Home, History, the orb, Tools and Profile.
+/// One place in the bottom bar. The middle one talks instead of opening a screen.
+private struct BarItem {
+    let label: String
+    let icon: String
+    let chosenIcon: String
+    let screen: Screen?
+}
+
+private let barItems = [
+    BarItem(label: "Home", icon: "house", chosenIcon: "house.fill", screen: .home),
+    BarItem(label: "History", icon: "clock", chosenIcon: "clock.fill", screen: .history),
+    BarItem(label: "Talk to Hayz", icon: "mic", chosenIcon: "mic.fill", screen: nil),
+    BarItem(label: "Tools", icon: "square.grid.2x2", chosenIcon: "square.grid.2x2.fill", screen: .tools),
+    BarItem(label: "Profile", icon: "", chosenIcon: "", screen: .settings),
+]
+
+/// The screens that show the bottom bar.
+func hasBottomBar(_ screen: Screen) -> Bool { barItems.contains { $0.screen == screen } }
+
+private let barHeight: CGFloat = 62
+/// How far the bar floats above the bottom edge of the screen.
+let barLift: CGFloat = 21
+/// Room a scrolling screen leaves under its last line, so it can be scrolled clear of the bar.
+let barRoom: CGFloat = 76
+
+/// Home, History, the microphone, Tools and Profile, in a floating glass bar of icons: a soft pill
+/// marks where you are and slides along, also under your finger (the owner's reference picture).
 struct BottomBar: View {
     @Environment(\.brand) private var brand
     let model: AppModel
+    /// Where the finger is while it slides along the bar.
+    @State private var finger: CGFloat? = nil
+
+    // The first and last icons sit this far in from the ends.
+    private let end: CGFloat = 43
+    private let pill = CGSize(width: 76, height: 50)
+
+    private var chosen: Int? { barItems.firstIndex { $0.screen == model.backStack.current } }
 
     var body: some View {
-        HStack(spacing: 0) {
-            tab("house", "Home", .home)
-            tab("clock.arrow.circlepath", "History", .history)
-            Button { model.orb() } label: {
-                Image(systemName: "mic").font(.system(size: 22)).foregroundStyle(Color(argb: 0xFF1C1C1E))
-                    .frame(width: 60, height: 60)
-                    .background(Circle().fill(RadialGradient(
-                        colors: [.white, Color(argb: 0xFFF1F8FD), Color(argb: 0xFFBFDAEB)],
-                        center: .center, startRadius: 0, endRadius: 30))
-                        .opacity(orbStrength))
-                    .overlay(Circle().strokeBorder(.white.opacity(orbStrength * 0.6), lineWidth: 1))
-                    .glass(Circle())
-                    .contentShape(Circle())
+        GeometryReader { space in
+            let step = (space.size.width - end * 2) / CGFloat(barItems.count - 1)
+            let place = { (index: Int) in end + step * CGFloat(index) }
+            let nearest = { (x: CGFloat) in
+                min(max(Int(((x - end) / step).rounded()), 0), barItems.count - 1)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Talk to Hayz")
-            tab("square.grid.2x2", "Tools", .tools)
-            tab("person", "Profile", .settings)
+            let pillAt = finger.map { min(max($0, end), space.size.width - end) } ?? chosen.map(place)
+            ZStack {
+                if let pillAt {
+                    Capsule().fill(brand.text.opacity(0.11))
+                        .frame(width: pill.width, height: pill.height)
+                        .position(x: pillAt, y: barHeight / 2)
+                }
+                ForEach(barItems.indices, id: \.self) { index in
+                    let item = barItems[index]
+                    let on = finger.map { nearest($0) == index } ?? (chosen == index)
+                    icon(item, on: on)
+                        .frame(width: step, height: barHeight)
+                        .contentShape(Rectangle())
+                        .position(x: place(index), y: barHeight / 2)
+                        .accessibilityElement()
+                        .accessibilityLabel(item.label)
+                        .accessibilityAddTraits(chosen == index ? [.isButton, .isSelected] : .isButton)
+                        .accessibilityAction { press(item) }
+                }
+            }
+            .frame(width: space.size.width, height: barHeight)
+            .contentShape(Capsule())
+            .gesture(DragGesture(minimumDistance: 0)
+                // A tap moves nothing; only a slide drags the pill along.
+                .onChanged { drag in
+                    if finger != nil || abs(drag.translation.width) > 8 { finger = drag.location.x }
+                }
+                .onEnded { drag in
+                    let index = nearest(drag.location.x)
+                    let inside = drag.location.y > -30 && drag.location.y < barHeight + 30
+                    finger = nil
+                    if inside { press(barItems[index]) }
+                })
+            .animation(.spring(response: 0.35, dampingFraction: 0.78), value: chosen)
+            .animation(.interactiveSpring(), value: finger)
         }
-        .padding(.horizontal, 6).padding(.vertical, 4)
-        .glass(RoundedRectangle(cornerRadius: 30, style: .continuous))
-        .padding(.top, 8)
+        .frame(height: barHeight)
+        .barGlass()
     }
 
-    // Softer on the dark screen, where full white glares.
-    private var orbStrength: Double { brand.dark ? 0.72 : 1 }
-
-    private func tab(_ icon: String, _ label: String, _ screen: Screen) -> some View {
-        let chosen = model.backStack.current == screen
-        return Button { model.openTab(screen) } label: {
-            VStack(spacing: 2) {
-                Image(systemName: icon).font(.system(size: 20)).frame(height: 24)
-                Text(label).font(Face.labelSmall).lineLimit(1).minimumScaleFactor(0.7)
-            }
-            .foregroundStyle(chosen ? brand.text : brand.textMuted)
-            .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: 56)
-            .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(chosen ? brand.surfaceAlt : .clear))
-            .contentShape(Rectangle())
+    @ViewBuilder private func icon(_ item: BarItem, on: Bool) -> some View {
+        if item.screen == .settings {
+            // Where the reference shows your picture, Hayz shows its cat.
+            CatFace(size: 28)
+                .overlay(Circle().strokeBorder(brand.text, lineWidth: on ? 1.5 : 0).padding(-2.5))
+        } else {
+            Image(systemName: on ? item.chosenIcon : item.icon)
+                .font(.system(size: 23, weight: .medium))
+                .foregroundStyle(brand.text)
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(chosen ? .isSelected : [])
+    }
+
+    private func press(_ item: BarItem) {
+        model.wake()
+        if let screen = item.screen { model.openTab(screen) } else { model.orb() }
+    }
+}
+
+/// The small round cat of the bottom bar, without the glass around it.
+private struct CatFace: View {
+    let size: CGFloat
+
+    var body: some View {
+        picture("cat_ref_head.png").resizable().scaledToFill()
+            .frame(width: size, height: size)
+            .background(Color(argb: 0xFFCBDAE5))
+            .clipShape(Circle())
+    }
+}
+
+private extension View {
+    /// Apple's own liquid glass where the iPhone has it (iOS 26 and newer), a blur before that.
+    @ViewBuilder func barGlass() -> some View {
+        if #available(iOS 26.0, *) {
+            glassEffect(.regular.interactive(), in: Capsule())
+        } else {
+            background(.ultraThinMaterial, in: Capsule())
+                .overlay(Capsule().strokeBorder(.white.opacity(0.5), lineWidth: 1).allowsHitTesting(false))
+        }
     }
 }

@@ -34,7 +34,7 @@ struct HomeScreen: View {
     private var ready: Bool { model.status != .aiOff && model.status != .setupNeeded }
 
     var body: some View {
-        ScreenBase {
+        ScreenBase(underBar: !keyboardUp) {
             ScrollView {
                 VStack(spacing: 10) {
                     header
@@ -49,8 +49,7 @@ struct HomeScreen: View {
             .padding(.horizontal, -glowRoom)
             .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.interactively)
-            // With the keyboard open there is no room for it.
-            if !keyboardUp { BottomBar(model: model) }
+            .contentMargins(.bottom, keyboardUp ? 0 : barRoom, for: .scrollContent)
         }
     }
 
@@ -202,7 +201,7 @@ struct ToolsScreen: View {
     let model: AppModel
 
     var body: some View {
-        ScreenBase {
+        ScreenBase(underBar: true) {
             BackBar(title: "Tools") { model.back() }
             ScrollingBody {
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible())], spacing: 16) {
@@ -218,7 +217,7 @@ struct ToolsScreen: View {
                     }
                 }
             }
-            BottomBar(model: model)
+            .contentMargins(.bottom, barRoom, for: .scrollContent)
         }
     }
 }

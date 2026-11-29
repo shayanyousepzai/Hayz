@@ -95,7 +95,9 @@ enum Preview {
         model.goHome()
         await pause()
         expect(model.status == .online, "online")
+        expect(!model.voice.listening && model.backStack.current == .home, "Home stays Home, not listening")
         await picture("home-light")
+        expect(!model.voice.listening, "still not listening after the picture")
         model.draft = "Set a timer for 5 minutes"
         model.sendFromHome()
         await pause()

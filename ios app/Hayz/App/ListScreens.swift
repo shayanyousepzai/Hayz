@@ -47,7 +47,7 @@ struct HistoryScreen: View {
     var body: some View {
         let chats = model.history
         let waiting = model.chat.waitingFor != nil
-        ScreenBase {
+        ScreenBase(underBar: true) {
             BackBar(title: "History", onBack: { model.back() }) {
                 if chats?.isEmpty == false { LinkButton(title: "Delete all") { deletingAll = true } }
             }
@@ -79,8 +79,8 @@ struct HistoryScreen: View {
             } else {
                 Spacer()
             }
-            BottomBar(model: model)
         }
+        .contentMargins(.bottom, barRoom, for: .scrollContent)
         .alert("Delete this chat?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
                presenting: deleting) { chat in
             Button("Delete", role: .destructive) { model.deleteChat(chat.id) }

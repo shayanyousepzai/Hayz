@@ -36,6 +36,15 @@ struct RootView: View {
     var body: some View {
         let brand = scheme == .dark ? Brand.dark : Brand.light
         screens
+            // One bar for all four screens, so its pill can slide from one to the next.
+            .overlay(alignment: .bottom) {
+                if hasBottomBar(model.backStack.current) && !keyboardUp && !(model.voice.listening && !model.voice.confirming) {
+                    BottomBar(model: model)
+                        .padding(.horizontal, 22)
+                        .padding(.bottom, barLift)
+                        .ignoresSafeArea(.container, edges: .bottom)
+                }
+            }
             .environment(\.brand, brand)
             .tint(brand.text)
             // Screen words are English, so screens stay left to right even on an Urdu or Arabic phone.

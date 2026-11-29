@@ -15,7 +15,7 @@ struct ProfileScreen: View {
     }
 
     var body: some View {
-        ScreenBase {
+        ScreenBase(underBar: !keyboardUp) {
             ScrollingBody {
                 CatAvatar(size: 88)
                 Text("Hayz").font(Face.headlineSmall).accessibilityAddTraits(.isHeader)
@@ -47,7 +47,7 @@ struct ProfileScreen: View {
                     .disabled(model.working)
                 }
             }
-            if !keyboardUp { BottomBar(model: model) }
+            .contentMargins(.bottom, keyboardUp ? 0 : barRoom, for: .scrollContent)
         }
         .onAppear { typed = model.info.address }
         .onChange(of: model.info.address) { _, new in typed = new }

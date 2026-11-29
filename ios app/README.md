@@ -56,6 +56,7 @@ An iPhone allows less than Android does.
 | WhatsApp | The contact's number must start with its country code, such as `+91` |
 | Calendar events | Open ready in the iPhone's calendar sheet; you tap **Add** |
 | Speaking | Hayz stops listening after a short pause. Urdu listening is probably not offered by Apple; the app then says so |
+| Bottom bar | Floating glass bar with icons only, a sliding pill, and the cat for Profile, made to match the owner's reference picture (2026-11-29). Android keeps the labelled bar with the round orb. On iOS 26 and newer it is Apple's liquid glass |
 | Going back | The back button, or swipe from the left edge |
 | Turning the phone | Upright only |
 
