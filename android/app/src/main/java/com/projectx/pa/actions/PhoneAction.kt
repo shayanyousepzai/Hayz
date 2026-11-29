@@ -1,6 +1,7 @@
 package com.projectx.pa.actions
 
 import com.projectx.pa.chat.Suggestion
+import com.projectx.pa.notes.MAX_NOTE_CHARS
 import java.time.OffsetDateTime
 import java.time.format.DateTimeParseException
 
@@ -14,6 +15,9 @@ sealed interface PhoneAction {
     data class OpenApp(val name: String) : PhoneAction
     data class Directions(val destination: String) : PhoneAction
 
+    /** Kept by P.A. itself, on the phone. */
+    data class Note(val text: String) : PhoneAction
+
     /** @param startMs and [endMs] in milliseconds since 1970. */
     data class CalendarEvent(val title: String, val startMs: Long, val endMs: Long, val location: String?) : PhoneAction
 }
@@ -25,6 +29,7 @@ private val ARGUMENTS = mapOf(
     "open_app" to setOf("name"),
     "open_navigation" to setOf("destination"),
     "create_calendar_event" to setOf("title", "start", "end", "location"),
+    "create_note" to setOf("text"),
 )
 
 /** False for something this app cannot do yet, whatever its details are. */
@@ -70,6 +75,7 @@ fun phoneActionOf(suggestion: Suggestion, nowMs: Long): PhoneAction? {
         }
         "open_app" -> words("name", 60)?.let { PhoneAction.OpenApp(it) }
         "open_navigation" -> words("destination", 200)?.let { PhoneAction.Directions(it) }
+        "create_note" -> words("text", MAX_NOTE_CHARS)?.let { PhoneAction.Note(it) }
         else -> {
             val title = words("title", 200)
             val start = time("start")

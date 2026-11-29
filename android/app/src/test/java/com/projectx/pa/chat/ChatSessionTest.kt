@@ -266,6 +266,69 @@ class ChatSessionTest {
     }
 
     @Test
+    fun aSecondTapWhileTheFirstIsStillRunningDoesNothing() = runBlocking {
+        val session = suggested()
+        val gate = CompletableDeferred<Unit>()
+        var runs = 0
+        val run: suspend (Suggestion) -> ActionStatus = {
+            runs++
+            gate.await()
+            ActionStatus.DONE
+        }
+
+        val first = launch { session.answerSuggestion(2, 0, run) }
+        yield()
+        val second = launch { session.answerSuggestion(2, 0, run) }
+        yield()
+        gate.complete(Unit)
+        first.join()
+        second.join()
+
+        assertEquals(1, runs)
+        assertEquals(ActionStatus.DONE, session.state.messages.last().suggestions.single().status)
+    }
+
+    @Test
+    fun aChatCannotBeLeftWhileItsActionIsRunning() = runBlocking {
+        val session = suggested()
+        val gate = CompletableDeferred<Unit>()
+        val running = launch {
+            session.answerSuggestion(2, 0) {
+                gate.await()
+                ActionStatus.DONE
+            }
+        }
+        yield()
+
+        assertFalse(session.newChat())
+        assertFalse(session.open(99))
+
+        gate.complete(Unit)
+        running.join()
+        assertTrue(session.newChat())
+    }
+
+    @Test
+    fun anActionFinishingAfterItsChatWasDeletedBringsNothingBack() = runBlocking {
+        val session = suggested()
+        val gate = CompletableDeferred<Unit>()
+        val running = launch {
+            session.answerSuggestion(2, 0) {
+                gate.await()
+                ActionStatus.DONE
+            }
+        }
+        yield()
+        session.deleteAll()
+
+        gate.complete(Unit)
+        running.join()
+
+        assertTrue(store.chats.isEmpty())
+        assertEquals(ChatState(), session.state)
+    }
+
+    @Test
     fun aDismissedSuggestionCannotBeRunLater() = runBlocking {
         val session = suggested()
 

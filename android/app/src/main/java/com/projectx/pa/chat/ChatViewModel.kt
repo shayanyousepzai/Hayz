@@ -15,6 +15,9 @@ import com.projectx.pa.connection.ConnectionRepository
 import com.projectx.pa.connection.DataStoreConnectionStore
 import com.projectx.pa.connection.KeystoreBox
 import com.projectx.pa.connection.ServerClient
+import com.projectx.pa.notes.NoteDatabase
+import com.projectx.pa.notes.Notes
+import com.projectx.pa.notes.RoomNoteStore
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
@@ -66,7 +69,12 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         onChange = { state = it },
     )
 
-    private val runner = ActionRunner(application)
+    private val notes = Notes(
+        RoomNoteStore(NoteDatabase.of(application).notes()),
+        clock = System::currentTimeMillis,
+        onChange = {},
+    )
+    private val runner = ActionRunner(application, saveNote = notes::add)
 
     /** Suggestions older than this were made before the app was restarted, and have expired. */
     val startedAt = System.currentTimeMillis()
@@ -86,7 +94,8 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                     ActionStatus.DISMISSED
                 } else {
                     // Checked again now: a time may have passed while the card was waiting.
-                    phoneActionOf(suggestion, System.currentTimeMillis())?.let(runner::run) ?: ActionStatus.FAILED
+                    val action = phoneActionOf(suggestion, System.currentTimeMillis())
+                    if (action == null) ActionStatus.FAILED else runner.run(action)
                 }
             }
         }

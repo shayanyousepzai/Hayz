@@ -8,12 +8,15 @@ import android.provider.AlarmClock
 import android.provider.CalendarContract
 
 /**
- * Hands a checked action to the phone's own apps. [ActionStatus.DONE] means the other app took it
- * over; it is that app which then shows it.
+ * Carries out a checked action: P.A. saves notes itself, and hands the rest to the phone's own
+ * apps. For those, [ActionStatus.DONE] means the other app took it over and now shows it.
+ *
+ * @param saveNote false if the note could not be saved.
  */
-class ActionRunner(private val context: Context) {
+class ActionRunner(private val context: Context, private val saveNote: suspend (String) -> Boolean) {
 
-    fun run(action: PhoneAction): ActionStatus = when (action) {
+    suspend fun run(action: PhoneAction): ActionStatus = when (action) {
+        is PhoneAction.Note -> if (saveNote(action.text)) ActionStatus.DONE else ActionStatus.FAILED
         is PhoneAction.Timer -> start(
             Intent(AlarmClock.ACTION_SET_TIMER)
                 .putExtra(AlarmClock.EXTRA_LENGTH, action.seconds)

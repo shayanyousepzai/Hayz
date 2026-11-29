@@ -164,13 +164,17 @@ class ConnectionViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     /**
-     * Removes the chats, with [deleteChats], then the settings and the connection. Calls
-     * [onComplete] if everything went.
+     * Removes the chats, with [deleteChats], and the notes, with [deleteNotes], then the settings
+     * and the connection. Calls [onComplete] if everything went.
      */
-    fun deleteEverything(deleteChats: suspend () -> Boolean, onComplete: () -> Unit) = work {
+    fun deleteEverything(
+        deleteChats: suspend () -> Boolean,
+        deleteNotes: suspend () -> Boolean,
+        onComplete: () -> Unit,
+    ) = work {
         checkJob?.cancel()
         health = HealthState.NOT_CHECKED
-        val result = deleteAllData(deleteChats, repository::forgetEverything)
+        val result = deleteAllData(deleteChats, deleteNotes, repository::forgetEverything)
         notice = null
         addressRejected = false
         setupProgress = SetupProgress.WAITING

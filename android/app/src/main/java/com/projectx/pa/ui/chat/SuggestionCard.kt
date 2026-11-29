@@ -57,7 +57,7 @@ fun SuggestionCard(suggestion: Suggestion, live: Boolean, onAnswer: (Boolean) ->
             CardState.Expired -> Note(R.string.suggestion_expired)
             CardState.NotBuilt -> Note(R.string.suggestion_later)
             CardState.Unusable -> Note(R.string.suggestion_unusable)
-            is CardState.Answered -> Note(resultWords(state.status), announce = true)
+            is CardState.Answered -> Note(resultWords(state.status, suggestion.tool), announce = true)
         }
     }
 }
@@ -73,8 +73,9 @@ private fun Note(@StringRes words: Int, announce: Boolean = false) {
 }
 
 @StringRes
-private fun resultWords(status: ActionStatus): Int = when (status) {
-    ActionStatus.DONE -> R.string.result_done
+private fun resultWords(status: ActionStatus, tool: String): Int = when (status) {
+    // P.A. saves notes itself; everything else is another app's job.
+    ActionStatus.DONE -> if (tool == "create_note") R.string.result_note_saved else R.string.result_done
     ActionStatus.DISMISSED -> R.string.result_dismissed
     ActionStatus.NO_APP -> R.string.result_no_app
     ActionStatus.NOT_FOUND -> R.string.result_not_found

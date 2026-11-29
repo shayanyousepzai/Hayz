@@ -11,14 +11,16 @@ import java.io.IOException
  */
 data class DeletedAll(val complete: Boolean, val connection: DisconnectResult?)
 
-/** Removes the chats, then the settings and the connection. One failing does not stop the other. */
+/** Removes the chats and notes, then the settings and the connection. One failing does not stop the others. */
 suspend fun deleteAllData(
     deleteChats: suspend () -> Boolean,
+    deleteNotes: suspend () -> Boolean,
     forgetConnection: suspend () -> DisconnectResult?,
 ): DeletedAll {
     val chatsGone = deleteChats()
+    val notesGone = deleteNotes()
     return try {
-        DeletedAll(complete = chatsGone, forgetConnection())
+        DeletedAll(complete = chatsGone && notesGone, forgetConnection())
     } catch (_: IOException) {
         DeletedAll(complete = false, null)
     }

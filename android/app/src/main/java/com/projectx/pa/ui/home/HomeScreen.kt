@@ -46,6 +46,7 @@ fun HomeScreen(
     onSend: () -> Unit,
     onSetUp: () -> Unit,
     onHistory: () -> Unit,
+    onNotes: () -> Unit,
     onSettings: () -> Unit,
     voice: VoiceUi,
 ) {
@@ -78,8 +79,9 @@ fun HomeScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         GlassButton(stringResource(R.string.screen_history), onHistory, Modifier.weight(1f))
-                        GlassButton(stringResource(R.string.screen_settings), onSettings, Modifier.weight(1f))
+                        GlassButton(stringResource(R.string.screen_notes), onNotes, Modifier.weight(1f))
                     }
+                    GlassButton(stringResource(R.string.screen_settings), onSettings, Modifier.fillMaxWidth())
                 }
             }
         }

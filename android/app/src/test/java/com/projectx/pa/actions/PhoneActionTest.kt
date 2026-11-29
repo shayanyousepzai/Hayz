@@ -83,12 +83,21 @@ class PhoneActionTest {
     }
 
     @Test
+    fun aNoteNeedsSomeWords() {
+        assertEquals(PhoneAction.Note("buy milk"), action("create_note", "text" to " buy milk "))
+        assertNull(action("create_note", "text" to "  "))
+        assertNull(action("create_note", "text" to "a".repeat(2001)))
+    }
+
+    @Test
     fun theOnesNotBuiltYetCannotBeRun() {
-        for (tool in listOf("create_note", "create_reminder", "call_contact", "send_sms", "whatsapp_message")) {
+        for (tool in listOf("create_reminder", "call_contact", "send_sms", "whatsapp_message")) {
             assertNull(tool, action(tool, "name" to "Sam", "body" to "hi", "text" to "x"))
             assertEquals(tool, false, canEverRun(tool))
         }
-        for (tool in listOf("set_timer", "set_alarm", "open_app", "open_navigation", "create_calendar_event")) {
+        for (tool in listOf(
+            "set_timer", "set_alarm", "open_app", "open_navigation", "create_calendar_event", "create_note",
+        )) {
             assertEquals(tool, true, canEverRun(tool))
         }
     }

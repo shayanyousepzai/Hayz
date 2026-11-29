@@ -32,6 +32,7 @@ import com.projectx.pa.chat.asksToRemember
 import com.projectx.pa.connection.ConnectionViewModel
 import com.projectx.pa.connection.SetupProgress
 import com.projectx.pa.health.HealthState
+import com.projectx.pa.notes.NotesViewModel
 import com.projectx.pa.ui.cat.REST_AFTER_MS
 import com.projectx.pa.ui.cat.catMood
 import com.projectx.pa.ui.chat.AiNoticeDialog
@@ -41,6 +42,7 @@ import com.projectx.pa.ui.history.HistoryScreen
 import com.projectx.pa.ui.home.HomeScreen
 import com.projectx.pa.ui.navigation.BackStack
 import com.projectx.pa.ui.navigation.Screen
+import com.projectx.pa.ui.notes.NotesScreen
 import com.projectx.pa.ui.settings.ConnectionActions
 import com.projectx.pa.ui.settings.SettingsScreen
 import com.projectx.pa.ui.setup.SetupScreen
@@ -67,6 +69,7 @@ fun PaApp(
     link: ConnectionViewModel,
     chat: ChatViewModel,
     voice: VoiceViewModel,
+    notes: NotesViewModel,
     inView: Boolean,
     animationsOn: Boolean,
     timesOpened: Int,
@@ -218,6 +221,7 @@ fun PaApp(
                     chat.clearHistoryProblem()
                     backStack = backStack.open(Screen.HISTORY)
                 },
+                onNotes = { backStack = backStack.open(Screen.NOTES) },
                 onSettings = openSettings,
                 voice = voiceUi,
             )
@@ -267,6 +271,19 @@ fun PaApp(
                     onBack = back,
                 )
             }
+            Screen.NOTES -> {
+                // Read afresh each time, because a note may have been added from a chat.
+                LaunchedEffect(Unit) { notes.refresh() }
+                NotesScreen(
+                    state = notes.state,
+                    mood = mood,
+                    catMoves = catMoves,
+                    onSave = notes::save,
+                    onDelete = notes::delete,
+                    onDeleteAll = notes::deleteAll,
+                    onBack = back,
+                )
+            }
             Screen.SETTINGS -> SettingsScreen(
                 status = link.status,
                 setUp = info.setUp,
@@ -286,7 +303,7 @@ fun PaApp(
                 },
                 onDeleteAll = {
                     voice.stopSpeaking()
-                    link.deleteEverything(chat::eraseChats) { draft = "" }
+                    link.deleteEverything(chat::eraseChats, notes::eraseNotes) { draft = "" }
                 },
                 actions = ConnectionActions(
                     check = link::check,
