@@ -1,5 +1,7 @@
 package com.projectx.pa.ui
 
+import com.projectx.pa.ui.tools.ToolsScreen
+import com.projectx.pa.ui.common.BottomBar
 import com.projectx.pa.ui.voice.ListeningScreen
 import android.Manifest
 import android.app.KeyguardManager
@@ -279,6 +281,24 @@ fun PaApp(
         return
     }
 
+    // A tab starts a fresh trail from Home, so Back always leads there.
+    val openTab = { screen: Screen ->
+        if (screen == Screen.HISTORY) chat.clearHistoryProblem()
+        backStack = BackStack().open(screen)
+    }
+    // The orb in the middle of the bottom bar: talk, or whatever has to happen first.
+    val orb = {
+        when {
+            !info.setUp -> openSetup()
+            !info.aiOn -> openTab(Screen.SETTINGS)
+            else -> {
+                if (backStack.current != Screen.HOME) backStack = BackStack().open(Screen.CHAT)
+                voiceUi.onMic()
+            }
+        }
+    }
+    val bottomBar = @Composable { BottomBar(backStack.current, openTab, orb) }
+
     Box(Modifier.fillMaxSize().onAnyTouch { touches++ }) {
         // While listening, the orb takes the whole screen. A spoken yes keeps the card in view.
         if (voice.state.listening && !voice.state.confirming) {
@@ -296,13 +316,20 @@ fun PaApp(
                     backStack = backStack.open(Screen.CHAT)
                 },
                 onSetUp = openSetup,
-                onHistory = {
-                    chat.clearHistoryProblem()
-                    backStack = backStack.open(Screen.HISTORY)
-                },
                 onNotes = { backStack = backStack.open(Screen.NOTES) },
+                onTools = { openTab(Screen.TOOLS) },
                 onSettings = openSettings,
                 voice = voiceUi,
+                bottomBar = bottomBar,
+            )
+            Screen.TOOLS -> ToolsScreen(
+                onWords = {
+                    if (draft.isBlank()) draft = it
+                    backStack = BackStack()
+                },
+                onNotes = { backStack = backStack.open(Screen.NOTES) },
+                onBack = back,
+                bottomBar = bottomBar,
             )
             Screen.CHAT -> ChatScreen(
                 chat = chat.state,
@@ -321,6 +348,8 @@ fun PaApp(
                 onSetUp = openSetup,
                 onSettings = openSettings,
                 onBack = back,
+                status = link.status,
+                onHistory = { openTab(Screen.HISTORY) },
                 voice = voiceUi,
                 liveSince = chat.startedAt,
                 cardActions = { messageId, index ->
@@ -371,6 +400,7 @@ fun PaApp(
                         chat.deleteAll()
                     },
                     onBack = back,
+                    bottomBar = bottomBar,
                 )
             }
             Screen.NOTES -> {
@@ -414,7 +444,9 @@ fun PaApp(
                     saveAddress = link::changeAddress,
                     addressEdited = link::addressEdited,
                 ),
-                onBack = back,
+                language = language,
+                onLanguage = voiceUi.onLanguage,
+                bottomBar = bottomBar,
             )
             Screen.SETUP -> SetupScreen(
                 progress = link.setupProgress,

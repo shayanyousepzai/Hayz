@@ -1,5 +1,15 @@
 package com.projectx.pa.ui.chat
 
+import com.projectx.pa.ui.common.saySoon
+import com.projectx.pa.ui.common.CatAvatar
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Row
+import android.content.ClipboardManager
+import android.content.ClipData
 import com.projectx.pa.ui.common.glassEdge
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -98,7 +108,17 @@ private fun MessageItem(
         horizontalAlignment = if (mine) Alignment.End else Alignment.Start,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        if (message.text.isNotEmpty()) Bubble(message.text, mine)
+        if (message.text.isNotEmpty()) {
+            if (mine) {
+                Bubble(message.text, mine = true)
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    CatAvatar(40.dp)
+                    Bubble(message.text, mine = false)
+                }
+                if (isNewest) ReplyActions(message.text)
+            }
+        }
         for ((index, suggestion) in message.suggestions.withIndex()) {
             SuggestionCard(suggestion, live, cardActions(index))
         }
@@ -132,7 +152,7 @@ private fun Bubble(text: String, mine: Boolean) {
         shape = RoundedCornerShape(
             topStart = 22.dp,
             topEnd = 22.dp,
-            bottomStart = if (mine) 22.dp else 6.dp,
+            bottomStart = 22.dp,
             bottomEnd = if (mine) 6.dp else 22.dp,
         ),
         color = if (mine) colors.surfaceAlt else colors.surface,
@@ -170,4 +190,32 @@ private fun failureText(failure: ChatFailure): String = when (failure) {
     ChatFailure.Interrupted -> stringResource(R.string.failure_interrupted)
     ChatFailure.AiOff -> stringResource(R.string.failure_ai_off)
     ChatFailure.KeptOnPhone -> stringResource(R.string.failure_kept)
+}
+
+/** Under the newest reply. Only copying works so far; the others say so. */
+@Composable
+private fun ReplyActions(text: String) {
+    val context = LocalContext.current
+    val soon = saySoon()
+    Row(Modifier.padding(start = 48.dp)) {
+        val copy = {
+            context.getSystemService(ClipboardManager::class.java)
+                .setPrimaryClip(ClipData.newPlainText("Hayz", text))
+        }
+        for ((icon, label, action) in listOf(
+            Triple(R.drawable.ic_copy, R.string.copy, copy),
+            Triple(R.drawable.ic_thumb_up, R.string.like, soon),
+            Triple(R.drawable.ic_thumb_down, R.string.dislike, soon),
+            Triple(R.drawable.ic_refresh, R.string.again, soon),
+        )) {
+            IconButton(onClick = action) {
+                Icon(
+                    painterResource(icon),
+                    contentDescription = stringResource(label),
+                    tint = BrandTheme.colors.textMuted,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
+    }
 }

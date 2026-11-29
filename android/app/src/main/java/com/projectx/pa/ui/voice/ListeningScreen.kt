@@ -1,5 +1,13 @@
 package com.projectx.pa.ui.voice
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Box
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -7,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,7 +30,6 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.projectx.pa.R
-import com.projectx.pa.ui.common.GlassButton
 import com.projectx.pa.ui.common.ScrollingBody
 import com.projectx.pa.ui.common.SignalScreen
 import com.projectx.pa.ui.common.glassEdge
@@ -53,17 +59,25 @@ fun ListeningScreen(voice: VoiceUi) {
                 // Screen readers announce that the microphone is open.
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
-            if (state.heard.isNotEmpty()) {
-                Text(
-                    state.heard,
-                    // The words read in their own direction, for example right to left for Urdu.
-                    style = LocalTextStyle.current.copy(textDirection = TextDirection.Content),
-                    textAlign = TextAlign.Center,
-                    maxLines = 4,
-                    overflow = TextOverflow.StartEllipsis,
+            // The words as they are heard, or the invitation to speak.
+            Text(
+                state.heard.ifEmpty { stringResource(R.string.speak_now) },
+                // The words read in their own direction, for example right to left for Urdu.
+                style = MaterialTheme.typography.titleMedium.copy(textDirection = TextDirection.Content),
+                color = BrandTheme.colors.textMuted,
+                textAlign = TextAlign.Center,
+                maxLines = 4,
+                overflow = TextOverflow.StartEllipsis,
+            )
+            Box(contentAlignment = Alignment.Center) {
+                Orb(240.dp, active = true)
+                Icon(
+                    painterResource(R.drawable.ic_mic),
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(64.dp),
                 )
             }
-            Orb(200.dp, active = true)
             VoiceWave()
             state.onPhone?.let { onPhone ->
                 Text(
@@ -74,6 +88,19 @@ fun ListeningScreen(voice: VoiceUi) {
                 )
             }
         }
-        GlassButton(stringResource(R.string.listening_stop), voice.onMic, Modifier.fillMaxWidth(0.7f))
+        Button(
+            onClick = voice.onMic,
+            shape = CircleShape,
+            border = glassEdge(),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = BrandTheme.colors.surface,
+                contentColor = BrandTheme.colors.text,
+            ),
+            modifier = Modifier.heightIn(min = 52.dp),
+        ) {
+            Icon(painterResource(R.drawable.ic_stop), contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(10.dp))
+            Text(stringResource(R.string.listening_stop), style = MaterialTheme.typography.labelLarge)
+        }
     }
 }

@@ -1,5 +1,26 @@
 package com.projectx.pa.ui.settings
 
+import com.projectx.pa.voice.VoiceLanguage
+import com.projectx.pa.ui.voice.nameOf
+import com.projectx.pa.ui.voice.LanguageChoice
+import com.projectx.pa.ui.common.saySoon
+import com.projectx.pa.ui.common.glassEdge
+import com.projectx.pa.ui.common.GlassRow
+import com.projectx.pa.ui.common.CatAvatar
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -34,7 +55,6 @@ import com.projectx.pa.connection.DisconnectResult
 import com.projectx.pa.connection.LOCAL_SERVER_ADDRESS
 import com.projectx.pa.connection.LinkStatus
 import com.projectx.pa.settings.DeletedAll
-import com.projectx.pa.ui.common.BackBar
 import com.projectx.pa.ui.common.DisconnectNotice
 import com.projectx.pa.ui.common.GlassButton
 import com.projectx.pa.ui.common.GlassCard
@@ -87,7 +107,9 @@ fun SettingsScreen(
     onReadAloudChange: (Boolean) -> Unit,
     onDeleteAll: () -> Unit,
     actions: ConnectionActions,
-    onBack: () -> Unit,
+    language: VoiceLanguage,
+    onLanguage: (VoiceLanguage) -> Unit,
+    bottomBar: @Composable () -> Unit,
 ) {
     val colors = BrandTheme.colors
     val text = textFor(status)
@@ -95,10 +117,43 @@ fun SettingsScreen(
     var confirmingDelete by rememberSaveable { mutableStateOf(false) }
     var advanced by rememberSaveable { mutableStateOf(false) }
 
+    // Which line is open. Connection starts open until the phone is set up.
+    var open by rememberSaveable { mutableStateOf(if (setUp && notice == null) "" else CONNECTION) }
+    LaunchedEffect(notice) { if (notice != null && open.isEmpty()) open = CONNECTION }
+    val toggle = { line: String -> open = if (open == line) "" else line }
+    val soon = saySoon()
+    val look = saySoon(R.string.appearance_hint)
+    val version = "v" + LocalContext.current.let { it.packageManager.getPackageInfo(it.packageName, 0).versionName }
+
     SignalScreen {
-        BackBar(stringResource(R.string.screen_settings), onBack)
         ScrollingBody {
-            GlassCard {
+            CatAvatar(88.dp)
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    stringResource(R.string.app_name),
+                    style = MaterialTheme.typography.headlineSmall,
+                    modifier = Modifier.semantics { heading() },
+                )
+                Text(stringResource(R.string.companion), style = MaterialTheme.typography.bodyMedium, color = colors.textMuted)
+            }
+            GlassCard(padding = 12.dp) {
+                Line(R.drawable.ic_crown, R.string.premium_title, soon, hint = stringResource(R.string.premium_hint), tint = Color(0xFFC77B1E))
+            }
+            GlassCard(padding = 12.dp, gap = 2.dp) {
+                Line(R.drawable.ic_sun, R.string.row_appearance, look, value = stringResource(R.string.row_system))
+                Line(R.drawable.ic_wave, R.string.row_voice, { toggle(VOICE) }, value = stringResource(nameOf(language)))
+                if (open == VOICE) {
+                    Box { LanguageChoice(language, onLanguage) }
+                    VoiceCard(readAloud, enabled = !working, onReadAloudChange)
+                }
+                Line(R.drawable.ic_lock, R.string.row_privacy, { toggle(PRIVACY) }, hint = stringResource(R.string.row_privacy_hint))
+                if (open == PRIVACY) {
+                    AiCard(aiOn, enabled = !working, onAiChange)
+                    PrivacyCard(address)
+                    DeleteCard(deleted, aiOn, enabled = !working) { confirmingDelete = true }
+                }
+                Line(R.drawable.ic_settings, R.string.settings_connection, { toggle(CONNECTION) })
+                if (open == CONNECTION) GlassCard {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -138,7 +193,6 @@ fun SettingsScreen(
                         full,
                         aiOn && !working,
                     )
-                    GlassButton(stringResource(R.string.button_disconnect), { confirming = true }, full, !working)
                 } else {
                     GradientButton(
                         stringResource(R.string.button_set_up),
@@ -187,11 +241,25 @@ fun SettingsScreen(
                     )
                 }
             }
-            AiCard(aiOn, enabled = !working, onAiChange)
-            VoiceCard(readAloud, enabled = !working, onReadAloudChange)
-            PrivacyCard(address)
-            DeleteCard(deleted, aiOn, enabled = !working) { confirmingDelete = true }
+                Line(R.drawable.ic_bell, R.string.row_notifications, soon)
+                Line(R.drawable.ic_help, R.string.row_help, soon)
+                Line(R.drawable.ic_info, R.string.row_about, {}, value = version)
+            }
+            // Signing out is disconnecting this phone from your server; it asks first.
+            if (setUp) {
+                GlassRow {
+                    TextButton(
+                        onClick = { confirming = true },
+                        enabled = !working,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                    ) {
+                        Icon(painterResource(R.drawable.ic_logout), contentDescription = null, tint = colors.error)
+                        Text("  " + stringResource(R.string.log_out), color = colors.error)
+                    }
+                }
+            }
         }
+        bottomBar()
     }
 
     if (confirmingDelete) {
@@ -358,4 +426,43 @@ private fun CardTitle(@StringRes title: Int) {
         style = MaterialTheme.typography.titleMedium,
         modifier = Modifier.semantics { heading() },
     )
+}
+
+private const val VOICE = "voice"
+private const val PRIVACY = "privacy"
+private const val CONNECTION = "connection"
+
+/** One line of the list: an icon in a circle, a name, and what it is set to. The whole line can be tapped. */
+@Composable
+private fun Line(
+    @DrawableRes icon: Int,
+    @StringRes title: Int,
+    onClick: () -> Unit,
+    hint: String? = null,
+    value: String? = null,
+    tint: Color = BrandTheme.colors.text,
+) {
+    val colors = BrandTheme.colors
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = 50.dp)
+            .padding(horizontal = 4.dp, vertical = 2.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier.size(40.dp).background(colors.surface, CircleShape).border(glassEdge(), CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(painterResource(icon), contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
+        }
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
+            if (hint != null) Text(hint, style = MaterialTheme.typography.bodySmall, color = colors.textMuted)
+        }
+        if (value != null) Text(value, style = MaterialTheme.typography.bodySmall, color = colors.textMuted)
+        Icon(painterResource(R.drawable.ic_chevron), contentDescription = null, modifier = Modifier.size(16.dp))
+    }
 }

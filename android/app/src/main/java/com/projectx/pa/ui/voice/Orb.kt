@@ -40,22 +40,32 @@ private fun turning(on: Boolean, millis: Int): State<Float> = if (on) {
     remember { mutableFloatStateOf(0f) }
 }
 
-/** The glowing voice orb. It turns and breathes while [active]; its halo stays inside [size]. */
+/** The glowing voice orb: soft rings, a periwinkle heart and a bright turning rim. */
 @Composable
 fun Orb(size: Dp, active: Boolean, modifier: Modifier = Modifier) {
     val turn by turning(active, 2600)
     Canvas(modifier.size(size)) {
         val full = this.size.minDimension / 2
         val breath = sin(turn * 2 * PI).toFloat()
-        val core = full * if (active) 0.72f + 0.04f * breath else 0.84f
-        drawCircle(Brush.radialGradient(listOf(Violet.copy(alpha = 0.55f), Color.Transparent), center, full), full)
-        rotate(turn * 360f) {
-            drawCircle(Brush.sweepGradient(listOf(Blue, Violet, Pink, Cyan, Blue), center), core)
+        val core = full * (0.66f + 0.025f * breath)
+        for (ring in listOf(1f to 0.10f, 0.86f + 0.02f * breath to 0.18f)) {
+            drawCircle(Violet.copy(alpha = ring.second), full * ring.first)
+            drawCircle(Color.White.copy(alpha = 0.35f), full * ring.first - 1.dp.toPx(), style = Stroke(1.dp.toPx()))
         }
-        // A soft shine, as on glass.
-        val shine = Offset(center.x - core * 0.35f, center.y - core * 0.45f)
-        drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.45f), Color.Transparent), shine, core), core)
-        drawCircle(Color.White.copy(alpha = 0.5f), core, style = Stroke(1.dp.toPx()))
+        drawCircle(
+            Brush.radialGradient(
+                0f to Color(0xFF646BC4), 0.55f to Color(0xFF8591E6), 1f to Color(0xFFD3DBFF),
+                center = center, radius = core,
+            ),
+            core,
+        )
+        rotate(turn * 360f) {
+            drawCircle(
+                Brush.sweepGradient(listOf(Color.White, Blue, Color.White.copy(alpha = 0.6f), Pink, Color.White), center),
+                core,
+                style = Stroke(4.dp.toPx()),
+            )
+        }
     }
 }
 
