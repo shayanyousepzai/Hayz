@@ -215,3 +215,5 @@ def test_tool_definitions_describe_every_tool_and_forbid_extras():
         assert d["description"]
         assert d["parameters"]["additionalProperties"] is False
     assert defs["set_timer"]["parameters"]["properties"]["seconds"]["maximum"] == 86400
+    for tool, field in (("create_reminder", "at"), ("create_calendar_event", "start"), ("create_calendar_event", "end")):
+        assert "UTC offset" in defs[tool]["parameters"]["properties"][field]["description"]

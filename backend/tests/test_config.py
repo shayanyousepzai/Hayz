@@ -72,7 +72,7 @@ def test_gemini_without_key_is_rejected(tmp_path):
 
 
 def test_the_default_model_is_a_free_flash_model():
-    assert load_settings(env_file=None).gemini_model == "gemini-3.8-flash"
+    assert load_settings(env_file=None).gemini_model == "gemini-3.5-flash-lite"
 
 
 @pytest.mark.parametrize("model", ["", "models/x", "a b", "x:generateContent", "../v1", "X?key=1"])

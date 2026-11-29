@@ -22,6 +22,8 @@ Rules:
 9. Understand Gen Z slang and casual spelling; ask if a meaning is unclear.
 
 The user's current local time is {client_time}. Use it for words like "today" and "at 6".
+Every date and time you give a tool is ISO 8601 and must end with its UTC offset, the same one as in
+that local time. A time without an offset is thrown away.
 """
 
 
