@@ -1,5 +1,7 @@
 package com.projectx.pa.ui.common
 
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.Image
 import android.widget.Toast
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
@@ -38,10 +40,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.projectx.pa.R
-import com.projectx.pa.ui.cat.Cat
 import com.projectx.pa.ui.navigation.Screen
 import com.projectx.pa.ui.theme.BrandTheme
-import com.projectx.pa.ui.theme.MascotState
 
 /** A short message that passes by itself. */
 @Composable
@@ -62,18 +62,18 @@ fun RoundButton(@DrawableRes icon: Int, @StringRes label: Int, onClick: () -> Un
     }
 }
 
-/** The cat's face in a white circle. */
+/** The cat's face in a pale blue-grey circle. */
 @Composable
 fun CatAvatar(size: Dp, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .size(size)
             .clip(CircleShape)
-            .background(Brush.verticalGradient(listOf(Color.White, Color(0xFFD5E2EB))))
+            .background(Brush.verticalGradient(listOf(Color(0xFFDCE7EE), Color(0xFFB7CCDB))))
             .border(glassEdge(), CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        Cat(MascotState.IDLE, size * 0.8f, moving = false, smallest = 0.dp)
+        Image(painterResource(R.drawable.cat_ref_head), contentDescription = null, Modifier.fillMaxSize())
     }
 }
 

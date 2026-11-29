@@ -122,15 +122,15 @@ fun HomeScreen(
             Column {
                 // The cat peeks over the card, with a speech bubble beside it.
                 Row(
-                    modifier = Modifier.fillMaxWidth().zIndex(1f).offset(y = 22.dp).padding(start = 40.dp),
+                    modifier = Modifier.fillMaxWidth().zIndex(1f).offset(y = 6.dp).padding(start = 30.dp),
                     verticalAlignment = Alignment.Top,
                 ) {
-                    Cat(mood.pose, 134.dp, catMoves)
+                    Cat(232.dp)
                     // The cat speaks up only when it is doing something or something went wrong.
                     if (mood.pose != MascotState.IDLE) {
                         Surface(
                             modifier = Modifier
-                                .padding(start = 8.dp, top = 12.dp)
+                                .padding(top = 12.dp)
                                 .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
                             shape = RoundedCornerShape(18.dp, 18.dp, 18.dp, 4.dp),
                             color = colors.surface,
