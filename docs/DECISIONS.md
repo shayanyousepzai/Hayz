@@ -55,6 +55,7 @@
 | D-046 | 2026-11-29 | The real AI (Gemini, free tier) is switched on before Memory and the offline command router are built. Until then the phone recognises requests to remember, in all five languages, and does not send them; the app shows where messages go before the first one is sent. Changes the Block 3 order rule in 07-ROADMAP (tasks T01 to T03 before Gemini). D-013 and D-024 still hold | Owner chose "A" |
 | D-047 | 2026-11-29 | App look is "Calm": warm paper and ink, flat surfaces, no glow, gradients or glass; your messages in a soft bubble, replies as plain text; ink buttons; colour only for meaning. It follows the phone's light or dark setting. Fonts stay as D-042. Details in [branding/screen-designs/DESIGN-LOOK.md](../branding/screen-designs/DESIGN-LOOK.md). Replaces D-038 and D-043 | Owner: "redesign it from scratch… premium… human touch… remove the AI slop". **Superseded by D-048** |
 | D-048 | 2026-11-29 | App look is "Glass": see-through panes over soft light, white in light mode and black in dark mode, following the phone's setting. A glowing voice orb and a full-screen listening view, inspired by Siri and Google Assistant. Home gets suggestion tiles and a bottom bar. Fonts (D-042) and the cat are unchanged | Owner asked, with a reference picture |
+| D-049 | 2026-11-29 | The app and the assistant are called **Hayz** (was "P.A."). The package id, the project name and the cat are unchanged | Owner: "change its name to hayz" |
 
 ## Direction (finalized by D-036 on 2026-11-28; see [05-ARCHITECTURE.md](05-ARCHITECTURE.md))
 
