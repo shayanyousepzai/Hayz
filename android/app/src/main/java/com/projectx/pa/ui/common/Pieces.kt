@@ -43,9 +43,9 @@ import com.projectx.pa.ui.navigation.Screen
 import com.projectx.pa.ui.theme.BrandTheme
 import com.projectx.pa.ui.theme.MascotState
 
-/** For the parts of the design that do nothing yet: says so, instead of pretending. */
+/** A short message that passes by itself. */
 @Composable
-fun saySoon(@StringRes words: Int = R.string.coming_soon): () -> Unit {
+fun sayBriefly(@StringRes words: Int): () -> Unit {
     val context = LocalContext.current
     val text = stringResource(words)
     return { Toast.makeText(context, text, Toast.LENGTH_SHORT).show() }
@@ -62,14 +62,14 @@ fun RoundButton(@DrawableRes icon: Int, @StringRes label: Int, onClick: () -> Un
     }
 }
 
-/** The cat's face in a lavender circle. */
+/** The cat's face in a white circle. */
 @Composable
 fun CatAvatar(size: Dp, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .size(size)
             .clip(CircleShape)
-            .background(Brush.verticalGradient(listOf(Color(0xFFC9CCF5), Color(0xFFA9A6E0))))
+            .background(Brush.verticalGradient(listOf(Color.White, Color(0xFFD5E2EB))))
             .border(glassEdge(), CircleShape),
         contentAlignment = Alignment.Center,
     ) {
@@ -96,13 +96,13 @@ fun BottomBar(current: Screen, onOpen: (Screen) -> Unit, onOrb: () -> Unit) {
                 modifier = Modifier
                     .size(60.dp)
                     .clip(CircleShape)
-                    .background(Brush.linearGradient(listOf(Color(0xFFE9E4FF), Color(0xFFA9B8FF), Color(0xFFC7A6F5))))
-                    .border(2.dp, Color.White.copy(alpha = 0.8f), CircleShape)
+                    .background(Brush.radialGradient(listOf(Color.White, Color(0xFFF1F8FD), Color(0xFFBFDAEB))))
+                    .border(2.dp, Color.White, CircleShape)
                     .clickable(role = Role.Button, onClick = onOrb)
                     .semantics { contentDescription = label },
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(painterResource(R.drawable.ic_sparkle), contentDescription = null, tint = Color.White)
+                Icon(painterResource(R.drawable.ic_mic), contentDescription = null, tint = Color(0xFF1C1C1E))
             }
             Tab(R.drawable.ic_tools, R.string.screen_tools, current == Screen.TOOLS, one) { onOpen(Screen.TOOLS) }
             Tab(R.drawable.ic_person, R.string.screen_settings, current == Screen.SETTINGS, one) { onOpen(Screen.SETTINGS) }

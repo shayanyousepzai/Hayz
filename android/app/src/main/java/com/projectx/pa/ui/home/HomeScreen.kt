@@ -29,7 +29,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -52,7 +51,7 @@ import com.projectx.pa.ui.common.RoundButton
 import com.projectx.pa.ui.common.SignalScreen
 import com.projectx.pa.ui.common.StatusChip
 import com.projectx.pa.ui.common.glassEdge
-import com.projectx.pa.ui.common.saySoon
+import com.projectx.pa.ui.common.sayBriefly
 import com.projectx.pa.ui.theme.BrandTheme
 import com.projectx.pa.ui.theme.MascotState
 import com.projectx.pa.ui.voice.Composer
@@ -108,22 +107,11 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    painterResource(R.drawable.ic_sparkle),
-                    contentDescription = null,
-                    tint = colors.accent,
-                    modifier = Modifier.padding(end = 10.dp).size(30.dp),
-                )
                 Column(Modifier.weight(1f)) {
                     Text(
                         stringResource(R.string.app_name),
                         style = MaterialTheme.typography.titleLarge,
                         modifier = Modifier.semantics { heading() },
-                    )
-                    Text(
-                        stringResource(R.string.home_tagline),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.textMuted,
                     )
                 }
                 // Only speaks up when something needs attention.
@@ -138,30 +126,27 @@ fun HomeScreen(
                     verticalAlignment = Alignment.Top,
                 ) {
                     Cat(mood.pose, 134.dp, catMoves)
-                    val calm = mood.pose == MascotState.IDLE
-                    Surface(
-                        modifier = Modifier
-                            .padding(start = 8.dp, top = 12.dp)
-                            .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
-                        shape = RoundedCornerShape(18.dp, 18.dp, 18.dp, 4.dp),
-                        color = colors.surface,
-                        contentColor = colors.text,
-                        border = glassEdge(),
-                    ) {
-                        Text(
-                            stringResource(if (calm) R.string.hey_there else mood.words) + if (calm) " ✦" else "",
-                            style = MaterialTheme.typography.labelLarge,
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
-                        )
+                    // The cat speaks up only when it is doing something or something went wrong.
+                    if (mood.pose != MascotState.IDLE) {
+                        Surface(
+                            modifier = Modifier
+                                .padding(start = 8.dp, top = 12.dp)
+                                .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+                            shape = RoundedCornerShape(18.dp, 18.dp, 18.dp, 4.dp),
+                            color = colors.surface,
+                            contentColor = colors.text,
+                            border = glassEdge(),
+                        ) {
+                            Text(
+                                stringResource(mood.words),
+                                style = MaterialTheme.typography.labelLarge,
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
+                            )
+                        }
                     }
                 }
                 GlassCard(padding = 16.dp, gap = 6.dp) {
                     Text(stringResource(greeting()), style = MaterialTheme.typography.headlineMedium)
-                    Text(
-                        stringResource(R.string.home_question),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = colors.textMuted,
-                    )
                     when (status) {
                         LinkStatus.AI_OFF -> AiOffNote(onSettings)
                         LinkStatus.SETUP_NEEDED ->
@@ -216,7 +201,7 @@ private fun greeting(): Int = when (Calendar.getInstance().get(Calendar.HOUR_OF_
 private fun YourDay() {
     val colors = BrandTheme.colors
     val context = LocalContext.current
-    val missing = saySoon(R.string.day_missing)
+    val missing = sayBriefly(R.string.day_missing)
     val open = {
         try {
             context.startActivity(
@@ -255,7 +240,6 @@ private fun YourDay() {
             ) {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
                     Text(stringResource(R.string.day_title), style = MaterialTheme.typography.labelLarge)
-                    Text(stringResource(R.string.day_hint), style = MaterialTheme.typography.bodySmall, color = colors.textMuted)
                 }
             }
         }
@@ -278,11 +262,10 @@ fun IdeaTile(idea: Shortcut, onClick: () -> Unit, modifier: Modifier) {
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            val youtube = idea.icon == R.drawable.ic_video
             Icon(
                 painterResource(idea.icon),
                 contentDescription = null,
-                tint = if (youtube) Color(0xFFD0284A) else colors.accent,
+                tint = colors.accent,
             )
             Text(stringResource(idea.label), style = MaterialTheme.typography.labelLarge)
         }

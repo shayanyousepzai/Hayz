@@ -1,7 +1,6 @@
 package com.projectx.pa.ui.voice
 
 import androidx.compose.foundation.layout.Box
-import com.projectx.pa.ui.common.saySoon
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.background
 import androidx.annotation.StringRes
@@ -63,7 +62,7 @@ fun nameOf(language: VoiceLanguage): Int = when (language) {
 
 /**
  * The message box with what voice is doing above it. On Home ([home]) it is the "Ask anything" field
- * with a microphone; in Chat it has the attach and send buttons, and the microphone is in the header.
+ * with a microphone; in Chat it has the send button, and the microphone is in the header.
  *
  * @param canSend false while a reply is awaited; the microphone waits too.
  */
@@ -76,7 +75,6 @@ fun Composer(
     voice: VoiceUi,
     home: Boolean = false,
 ) {
-    val soon = saySoon()
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         VoicePanel(voice)
         if (home) {
@@ -87,11 +85,7 @@ fun Composer(
                 whenBlank = { MicButton(voice.state.listening, canSend || voice.state.listening, voice.onMic) },
             )
         } else {
-            MessageBox(draft, onDraftChange, onSend, canSend, extra = {
-                IconButton(onClick = soon) {
-                    Icon(painterResource(R.drawable.ic_attach), contentDescription = stringResource(R.string.attach))
-                }
-            })
+            MessageBox(draft, onDraftChange, onSend, canSend)
         }
     }
 }

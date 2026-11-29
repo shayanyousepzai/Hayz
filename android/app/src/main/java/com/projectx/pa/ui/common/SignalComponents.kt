@@ -303,7 +303,7 @@ fun GlassButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier
     }
 }
 
-/** The main button of a screen: solid indigo. One per screen. */
+/** The main button of a screen: solid graphite (white in dark mode). One per screen. */
 @Composable
 fun GradientButton(text: String, onClick: () -> Unit, enabled: Boolean = true) {
     val colors = BrandTheme.colors
@@ -344,8 +344,6 @@ fun MessageBox(
     modifier: Modifier = Modifier,
     @StringRes hint: Int = R.string.message_hint,
     leading: (@Composable () -> Unit)? = null,
-    // Shown before the send button.
-    extra: @Composable () -> Unit = {},
     // With nothing typed, this stands where the send button would be.
     whenBlank: (@Composable () -> Unit)? = null,
 ) {
@@ -375,7 +373,6 @@ fun MessageBox(
         ),
         trailingIcon = {
             Row(Modifier.padding(end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                extra()
                 if (whenBlank != null && text.isBlank()) {
                     whenBlank()
                 } else {
@@ -386,12 +383,12 @@ fun MessageBox(
                         modifier = Modifier
                             .size(44.dp)
                             .alpha(if (ready) 1f else 0.55f)
-                            .background(Brush.linearGradient(listOf(Color(0xFF9D98F0), Color(0xFF6C63DA))), CircleShape),
+                            .background(colors.primary, CircleShape),
                     ) {
                         Icon(
                             painterResource(R.drawable.ic_arrow_up),
                             contentDescription = stringResource(R.string.send),
-                            tint = Color.White,
+                            tint = colors.onPrimary,
                         )
                     }
                 }

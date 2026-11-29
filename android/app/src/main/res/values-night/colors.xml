@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Glass, dark. Same values as GlassDark in ui/theme/Color.kt. -->
 <resources>
-    <color name="brand_background">#030305</color>
-    <color name="brand_surface">#16161D</color>
-    <color name="brand_surface_alt">#388B7CFF</color>
-    <color name="brand_text">#F1F1F8</color>
-    <color name="brand_text_muted">#A9A9BD</color>
-    <color name="brand_primary">#B7B2FF</color>
-    <color name="brand_on_primary">#14122E</color>
-    <color name="brand_accent">#B7B2FF</color>
+    <color name="brand_background">#000000</color>
+    <color name="brand_surface">#161618</color>
+    <color name="brand_surface_alt">#26FFFFFF</color>
+    <color name="brand_text">#F4F4F5</color>
+    <color name="brand_text_muted">#A6A7AB</color>
+    <color name="brand_primary">#F4F4F5</color>
+    <color name="brand_on_primary">#141416</color>
+    <color name="brand_accent">#F4F4F5</color>
     <color name="brand_outline">#33FFFFFF</color>
     <color name="brand_success">#7CD6A2</color>
     <color name="brand_warning">#F0BE6A</color>
@@ -16,6 +16,6 @@
     <color name="brand_mascot">#0A0A0B</color>
     <color name="brand_mascot_detail">#FFFFFF</color>
     <color name="brand_mascot_mark">#E8E8EC</color>
-    <color name="brand_mascot_muted">#85849A</color>
+    <color name="brand_mascot_muted">#85868A</color>
     <color name="brand_mascot_rim">#E8E8EC</color>
 </resources>

@@ -2,22 +2,22 @@
 <!-- Glass, light. Same values as GlassLight in ui/theme/Color.kt.
      For views outside Compose (splash screen, notifications). Compose uses ui/theme/Color.kt. -->
 <resources>
-    <color name="brand_background">#E2E1EB</color>
-    <color name="brand_surface">#F9F9FE</color>
-    <color name="brand_surface_alt">#336C63E0</color>
-    <color name="brand_text">#15153A</color>
-    <color name="brand_text_muted">#505070</color>
-    <color name="brand_primary">#4A45C4</color>
+    <color name="brand_background">#EEF0F2</color>
+    <color name="brand_surface">#FFFFFF</color>
+    <color name="brand_surface_alt">#14000000</color>
+    <color name="brand_text">#141416</color>
+    <color name="brand_text_muted">#57585C</color>
+    <color name="brand_primary">#1C1C1E</color>
     <color name="brand_on_primary">#FFFFFF</color>
-    <color name="brand_accent">#4A45C4</color>
-    <color name="brand_outline">#406E6AA8</color>
+    <color name="brand_accent">#1C1C1E</color>
+    <color name="brand_outline">#33000000</color>
     <color name="brand_success">#1F7345</color>
     <color name="brand_warning">#7F5000</color>
     <color name="brand_error">#B3261E</color>
     <color name="brand_mascot">#0A0A0B</color>
     <color name="brand_mascot_detail">#FFFFFF</color>
-    <color name="brand_mascot_mark">#15153A</color>
-    <color name="brand_mascot_muted">#8A88A0</color>
+    <color name="brand_mascot_mark">#141416</color>
+    <color name="brand_mascot_muted">#8C8D91</color>
     <!-- No rim around the cat on light backgrounds, so the default is fully transparent. -->
     <color name="brand_mascot_rim">#00000000</color>
 </resources>

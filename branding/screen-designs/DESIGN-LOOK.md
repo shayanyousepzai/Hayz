@@ -1,8 +1,8 @@
 # App look: Glass (D-048)
 
 - White glass in light mode, black glass in dark mode; the phone's setting chooses.
-- Panes are see-through with a lit edge, over soft blue, violet and pink light. No real blur and no extra library.
-- The voice orb (blue, violet, pink, cyan) is the main colour. Indigo marks buttons and icons.
+- Panes are see-through with a lit edge, over soft white and pale blue-grey light. No real blur and no extra library.
+- No purple (D-051). The voice orb is white with ice blue, mint and silver; buttons and icons are graphite in light mode and white in dark mode.
 - Colours live in `android/app/src/main/java/com/projectx/pa/ui/theme/Color.kt`; shared pieces in `ui/common/SignalComponents.kt`.
 - The cat art and fonts are unchanged.
 

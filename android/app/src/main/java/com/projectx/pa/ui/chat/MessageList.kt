@@ -1,6 +1,5 @@
 package com.projectx.pa.ui.chat
 
-import com.projectx.pa.ui.common.saySoon
 import com.projectx.pa.ui.common.CatAvatar
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
@@ -192,30 +191,22 @@ private fun failureText(failure: ChatFailure): String = when (failure) {
     ChatFailure.KeptOnPhone -> stringResource(R.string.failure_kept)
 }
 
-/** Under the newest reply. Only copying works so far; the others say so. */
+/** Under the newest reply. */
 @Composable
 private fun ReplyActions(text: String) {
     val context = LocalContext.current
-    val soon = saySoon()
-    Row(Modifier.padding(start = 48.dp)) {
-        val copy = {
+    IconButton(
+        onClick = {
             context.getSystemService(ClipboardManager::class.java)
                 .setPrimaryClip(ClipData.newPlainText("Hayz", text))
-        }
-        for ((icon, label, action) in listOf(
-            Triple(R.drawable.ic_copy, R.string.copy, copy),
-            Triple(R.drawable.ic_thumb_up, R.string.like, soon),
-            Triple(R.drawable.ic_thumb_down, R.string.dislike, soon),
-            Triple(R.drawable.ic_refresh, R.string.again, soon),
-        )) {
-            IconButton(onClick = action) {
-                Icon(
-                    painterResource(icon),
-                    contentDescription = stringResource(label),
-                    tint = BrandTheme.colors.textMuted,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
-        }
+        },
+        modifier = Modifier.padding(start = 48.dp),
+    ) {
+        Icon(
+            painterResource(R.drawable.ic_copy),
+            contentDescription = stringResource(R.string.copy),
+            tint = BrandTheme.colors.textMuted,
+            modifier = Modifier.size(20.dp),
+        )
     }
 }
