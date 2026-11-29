@@ -33,7 +33,7 @@ Paper and ink. The screens stay quiet so the black cat is the one character on t
 | Muted text | `#66625C` | `#A29E97` | Captions, the cat's words, dates |
 | Primary | `#1B1A18` | `#EDEBE7` | Main button and send button |
 | On primary | `#FFFFFF` | `#161514` | Text on the main button |
-| Accent | `#3553C1` | `#9DB0FF` | Links and focus only |
+| Accent | `#3553C1` | `#9DB0FF` | Links only. A selected message box gets a darker grey edge instead |
 | Outline | `#E2DFD8` | `#353330` | Hairline edges |
 | Success | `#2D7A4B` | `#7CC89B` | Online dot |
 | Warning | `#8A5800` | `#E8B661` | Warnings |
@@ -51,3 +51,8 @@ The code copy of these is `android/app/src/main/java/com/projectx/pa/ui/theme/Co
 
 Rounded but not bubbly: cards 20 dp, list rows 18 dp, buttons and the message box fully round.
 Screen edges 20 dp. No shadows.
+
+## Screenshots
+
+Before (Signal) and after (Calm, light and dark) from the emulator are in [`screens/`](screens/).
+The chats there use the practice AI, so the replies say "Fake reply".

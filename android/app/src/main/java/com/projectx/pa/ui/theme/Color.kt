@@ -21,7 +21,7 @@ data class BrandColors(
     /** The main button and the send button. Ink in light mode, paper in dark mode. */
     val primary: Color,
     val onPrimary: Color,
-    /** Links, focus and small highlights. Never a fill behind text. */
+    /** Links and small highlights. Never a fill behind text. */
     val accent: Color,
     val outline: Color,
     val success: Color,
