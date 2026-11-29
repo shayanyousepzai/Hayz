@@ -45,7 +45,7 @@ fun MessageList(
     onRetry: (Long) -> Unit,
     onSetUp: () -> Unit,
     liveSince: Long,
-    onSuggestion: (Long, Int, Boolean) -> Unit,
+    cardActions: @Composable (Long, Int) -> CardActions,
     modifier: Modifier = Modifier,
 ) {
     val list = rememberLazyListState()
@@ -69,7 +69,7 @@ fun MessageList(
                 onRetry,
                 onSetUp,
                 live = message.createdAt >= liveSince,
-                onSuggestion = { index, yes -> onSuggestion(message.id, index, yes) },
+                cardActions = { index -> cardActions(message.id, index) },
             )
         }
     }
@@ -84,7 +84,7 @@ private fun MessageItem(
     onRetry: (Long) -> Unit,
     onSetUp: () -> Unit,
     live: Boolean,
-    onSuggestion: (Int, Boolean) -> Unit,
+    cardActions: @Composable (Int) -> CardActions,
 ) {
     val mine = message.role == Role.USER
     // Screen readers announce a new reply or a failure.
@@ -99,8 +99,8 @@ private fun MessageItem(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         if (message.text.isNotEmpty()) Bubble(message.text, mine)
-        message.suggestions.forEachIndexed { index, suggestion ->
-            SuggestionCard(suggestion, live) { yes -> onSuggestion(index, yes) }
+        for ((index, suggestion) in message.suggestions.withIndex()) {
+            SuggestionCard(suggestion, live, cardActions(index))
         }
         val failure = message.failure
         if (failure != null) {

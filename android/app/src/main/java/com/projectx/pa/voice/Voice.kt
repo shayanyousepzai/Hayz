@@ -51,6 +51,7 @@ interface Mouth {
  * @param heard the words so far, while listening.
  * @param secondTry true when nothing was heard and the phone is listening once more.
  * @param onPhone whether speech is turned into words on the phone itself; null until known.
+ * @param confirming true while the microphone waits for a yes or no.
  */
 data class VoiceState(
     val listening: Boolean = false,
@@ -59,6 +60,7 @@ data class VoiceState(
     val speaking: Boolean = false,
     val problem: VoiceProblem? = null,
     val onPhone: Boolean? = null,
+    val confirming: Boolean = false,
 )
 
 /**
@@ -87,17 +89,38 @@ class Voice(
     // True while the app is hidden: it then neither listens nor talks.
     private var away = false
 
+    // Who waits for a yes or no, while the microphone is open for one.
+    private var answerTo: ((SpokenAnswer) -> Unit)? = null
+
     fun listen(language: VoiceLanguage) {
         if (away || state.listening) return
         stopSpeaking()
+        answerTo = null
         state = VoiceState(listening = true)
         openEars(language)
+    }
+
+    /**
+     * Asks [question] aloud and then listens once for a yes or no (D-034). The microphone opens only
+     * after the question ends. Silence and doubt come back as [SpokenAnswer.UNCLEAR]. There is no
+     * answer at all if the question cannot be spoken, is stopped, or the app is left: the buttons
+     * remain for that.
+     */
+    fun confirm(question: String, language: VoiceLanguage, onAnswer: (SpokenAnswer) -> Unit) {
+        if (away) return
+        cancel()
+        say(question, language) {
+            answerTo = onAnswer
+            state = VoiceState(listening = true, confirming = true)
+            openEars(language)
+        }
     }
 
     /** Closes the microphone and throws away what was heard. */
     fun cancel() {
         if (!state.listening) return
         closeEars()
+        answerTo = null
         state = VoiceState()
     }
 
@@ -108,7 +131,9 @@ class Voice(
     }
 
     /** Reads an answer aloud, unless the microphone is open or the app is hidden. */
-    fun answer(text: String, chosen: VoiceLanguage) {
+    fun answer(text: String, chosen: VoiceLanguage) = say(text, chosen) {}
+
+    private fun say(text: String, chosen: VoiceLanguage, finished: () -> Unit) {
         if (away || state.listening) return
         val words = readable(text)
         if (words.isEmpty()) return
@@ -119,6 +144,7 @@ class Voice(
             if (round == speakRound) {
                 val problem = if (event == MouthEvent.NO_VOICE) VoiceProblem.NO_VOICE else null
                 state = VoiceState(problem = problem)
+                if (event == MouthEvent.FINISHED) finished()
             }
         }
     }
@@ -166,7 +192,9 @@ class Voice(
                 } else {
                     closeEars()
                     state = VoiceState()
-                    heard(words)
+                    val waiting = answerTo
+                    answerTo = null
+                    if (waiting != null) waiting(spokenAnswer(words)) else heard(words)
                 }
             }
             is EarEvent.Failed -> failed(event.problem, language)
@@ -176,7 +204,13 @@ class Voice(
     // Nothing heard is worth one more go (docs/02-FEATURES.md F-02).
     private fun failed(problem: VoiceProblem, language: VoiceLanguage) {
         closeEars()
-        if (problem == VoiceProblem.NOT_HEARD && !state.secondTry) {
+        val waiting = answerTo
+        if (waiting != null) {
+            // No second go at a yes: silence or trouble cancels.
+            answerTo = null
+            state = VoiceState()
+            waiting(SpokenAnswer.UNCLEAR)
+        } else if (problem == VoiceProblem.NOT_HEARD && !state.secondTry) {
             state = VoiceState(listening = true, secondTry = true)
             openEars(language)
         } else {

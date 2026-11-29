@@ -1,6 +1,7 @@
 package com.projectx.pa.ui
 
 import android.Manifest
+import android.app.KeyguardManager
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -26,6 +27,13 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import com.projectx.pa.R
+import com.projectx.pa.actions.Ask
+import com.projectx.pa.actions.PhoneAction
+import com.projectx.pa.actions.askFor
+import com.projectx.pa.actions.firstToAsk
+import com.projectx.pa.actions.phoneActionOf
 import com.projectx.pa.chat.ChatFailure
 import com.projectx.pa.chat.ChatViewModel
 import com.projectx.pa.chat.asksToRemember
@@ -36,7 +44,9 @@ import com.projectx.pa.notes.NotesViewModel
 import com.projectx.pa.ui.cat.REST_AFTER_MS
 import com.projectx.pa.ui.cat.catMood
 import com.projectx.pa.ui.chat.AiNoticeDialog
+import com.projectx.pa.ui.chat.CardActions
 import com.projectx.pa.ui.chat.ChatScreen
+import com.projectx.pa.ui.chat.spokenText
 import com.projectx.pa.ui.common.SignalScreen
 import com.projectx.pa.ui.history.HistoryScreen
 import com.projectx.pa.ui.home.HomeScreen
@@ -47,6 +57,8 @@ import com.projectx.pa.ui.settings.ConnectionActions
 import com.projectx.pa.ui.settings.SettingsScreen
 import com.projectx.pa.ui.setup.SetupScreen
 import com.projectx.pa.ui.voice.VoiceUi
+import com.projectx.pa.voice.SpokenAnswer
+import com.projectx.pa.voice.Verdict
 import com.projectx.pa.voice.VoiceLanguage
 import com.projectx.pa.voice.VoiceViewModel
 import com.projectx.pa.voice.takeSpoken
@@ -116,8 +128,7 @@ fun PaApp(
     val sendNow = {
         voice.stopSpeaking()
         val aloud = draft == spoken && link.info?.readAloud == true
-        val answerIn = language
-        val sent = chat.send(draft) { reply -> if (aloud) voice.answer(reply, answerIn) }
+        val sent = chat.send(draft) { reply -> if (aloud) voice.toRead = reply }
         if (sent) {
             draft = ""
             spoken = null
@@ -192,6 +203,70 @@ fun PaApp(
         onPhoneSettings = { openAppSettings(context) },
     )
 
+    // A call, text or contact search asks for its permission the first time it is needed.
+    var allowing by rememberSaveable { mutableStateOf<String?>(null) }
+    val askPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        val parts = allowing?.split(":") ?: return@rememberLauncherForActivityResult
+        allowing = null
+        val messageId = parts[0].toLong()
+        val index = parts[1].toInt()
+        // Refused, a call or text is still handed to the dialler or messaging app.
+        if (parts[2] == "find") chat.find(messageId, index) else chat.answerSuggestion(messageId, index, true)
+    }
+    val doIt = { messageId: Long, index: Int ->
+        val needed = when (chat.state.suggestion(messageId, index)?.tool) {
+            "call_contact" -> Manifest.permission.CALL_PHONE
+            "send_sms" -> Manifest.permission.SEND_SMS
+            else -> null
+        }
+        if (needed == null || context.checkSelfPermission(needed) == PackageManager.PERMISSION_GRANTED) {
+            chat.answerSuggestion(messageId, index, true)
+        } else {
+            allowing = "$messageId:$index:do"
+            askPermission.launch(needed)
+        }
+    }
+    // A tap on a card settles it, so any spoken question about it stops.
+    val quiet = {
+        voice.cancel()
+        voice.stopSpeaking()
+    }
+    val resources = LocalResources.current
+
+    // The answer to a spoken message is read aloud. If it needs a yes, that is asked aloud (D-034).
+    LaunchedEffect(voice.toRead) {
+        val reply = voice.toRead ?: return@LaunchedEffect
+        val now = System.currentTimeMillis()
+        val index = firstToAsk(reply.suggestions, now)
+        val suggestion = index?.let { reply.suggestions[it] }
+        val action = suggestion?.let { phoneActionOf(it, now) }
+        if (index == null || suggestion == null || action == null) {
+            voice.answer(reply.text, language)
+        } else {
+            val lookup = if (action is PhoneAction.ToContact) chat.lookUp(reply.id, index) else null
+            val ask = askFor(action, lookup)
+            val words = spokenText(ask, suggestion, resources)
+            // A yes is only heard with the phone unlocked; otherwise the buttons remain.
+            val locked = context.getSystemService(KeyguardManager::class.java).isKeyguardLocked
+            if (ask is Ask.Confirm && !locked) {
+                voice.confirm(words, language) { voice.verdict = Verdict(reply.id, index, it) }
+            } else {
+                voice.answer(words, language)
+            }
+        }
+        voice.toRead = null
+    }
+    LaunchedEffect(voice.verdict) {
+        val verdict = voice.verdict ?: return@LaunchedEffect
+        voice.verdict = null
+        if (verdict.answer == SpokenAnswer.YES) {
+            doIt(verdict.messageId, verdict.index)
+        } else {
+            chat.dismissRest(verdict.messageId)
+            voice.answer(resources.getString(R.string.say_cancelled), language)
+        }
+    }
+
     val back = { backStack = backStack.back() }
     // On Home the phone's back gesture leaves the app, as usual.
     BackHandler(enabled = backStack.canGoBack, onBack = back)
@@ -244,7 +319,30 @@ fun PaApp(
                 onBack = back,
                 voice = voiceUi,
                 liveSince = chat.startedAt,
-                onSuggestion = chat::answerSuggestion,
+                cardActions = { messageId, index ->
+                    CardActions(
+                        lookup = chat.lookupFor(messageId, index),
+                        busy = chat.isBusy(messageId, index),
+                        find = { chat.find(messageId, index) },
+                        allowContacts = {
+                            quiet()
+                            allowing = "$messageId:$index:find"
+                            askPermission.launch(Manifest.permission.READ_CONTACTS)
+                        },
+                        choose = {
+                            quiet()
+                            chat.choose(messageId, index, it)
+                        },
+                        yes = {
+                            quiet()
+                            doIt(messageId, index)
+                        },
+                        no = {
+                            quiet()
+                            chat.answerSuggestion(messageId, index, false)
+                        },
+                    )
+                },
             )
             Screen.HISTORY -> {
                 // Read when History opens, and again if a reply arrives while it is showing.

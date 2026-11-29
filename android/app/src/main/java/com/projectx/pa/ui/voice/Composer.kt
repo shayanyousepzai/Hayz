@@ -106,7 +106,13 @@ private fun VoicePanel(voice: VoiceUi) {
             Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         ) {
             Text(
-                stringResource(if (state.secondTry) R.string.voice_again else R.string.voice_listening),
+                stringResource(
+                    when {
+                        state.confirming -> R.string.voice_yes_or_no
+                        state.secondTry -> R.string.voice_again
+                        else -> R.string.voice_listening
+                    },
+                ),
                 style = MaterialTheme.typography.titleMedium,
             )
             if (state.heard.isNotEmpty()) {

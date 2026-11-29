@@ -49,7 +49,7 @@ fun ChatScreen(
     onBack: () -> Unit,
     voice: VoiceUi,
     liveSince: Long,
-    onSuggestion: (Long, Int, Boolean) -> Unit,
+    cardActions: @Composable (Long, Int) -> CardActions,
 ) {
     SignalScreen {
         BackBar(stringResource(R.string.screen_chat), onBack) {
@@ -85,7 +85,7 @@ fun ChatScreen(
                         onRetry,
                         onSetUp,
                         liveSince,
-                        onSuggestion,
+                        cardActions,
                         Modifier.weight(1f),
                     )
                 }
