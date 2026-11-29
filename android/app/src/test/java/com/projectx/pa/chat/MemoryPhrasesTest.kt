@@ -25,6 +25,8 @@ class MemoryPhrasesTest {
         "can you remember my size is M",
         "Hey P.A., could you please remember the date",
         "ok pa remember it",
+        "Hey Hayz, remember my gate code",
+        "hey haze remember the milk",
         "don't forget my sister's birthday is in May",
         "Don’t forget: bins on Monday",
         "do not forget I am allergic to nuts",

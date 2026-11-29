@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">P.A.</string>
+    <string name="app_name">Hayz</string>
 
     <string name="screen_chat">Chat</string>
     <string name="screen_history">History</string>
@@ -12,7 +12,7 @@
     <string name="note_hint">Write a note</string>
     <string name="note_too_long">Too long for one note.</string>
     <string name="notes_empty_title">No notes yet</string>
-    <string name="notes_empty_hint">Write one here, or ask P.A. to take a note. Notes stay on this phone.</string>
+    <string name="notes_empty_hint">Write one here, or ask Hayz to take a note. Notes stay on this phone.</string>
     <string name="notes_unreadable">Notes couldn’t be read.</string>
     <string name="notes_not_saved">That note couldn’t be saved. Try again.</string>
     <string name="delete_note_label">Delete note: %1$s</string>
@@ -42,14 +42,14 @@
     <string name="provider_practice">Practice AI</string>
     <string name="provider_ai">AI</string>
     <string name="you_said">You said</string>
-    <string name="pa_said">P.A. said</string>
+    <string name="pa_said">Hayz said</string>
 
-    <string name="failure_unreachable">Can’t reach P.A.’s server.</string>
+    <string name="failure_unreachable">Can’t reach Hayz’s server.</string>
     <string name="failure_ai_not_answering">The AI isn’t answering.</string>
     <string name="failure_quota">Free limit reached. Try later.</string>
     <string name="failure_blocked">I can’t help with that one.</string>
     <string name="failure_too_many">Too many messages. Try again in %1$s.</string>
-    <string name="failure_not_set_up">P.A. needs to be set up again.</string>
+    <string name="failure_not_set_up">Hayz needs to be set up again.</string>
     <string name="failure_other">Something went wrong.</string>
     <string name="failure_interrupted">No reply arrived.</string>
     <string name="button_retry">Retry</string>
@@ -69,7 +69,7 @@
     </plurals>
 
     <string name="suggestion_title">Suggestion: %1$s</string>
-    <string name="suggestion_later">P.A. can’t do this yet.</string>
+    <string name="suggestion_later">Hayz can’t do this yet.</string>
     <string name="suggestion_do">Do it</string>
     <string name="suggestion_no">No thanks</string>
     <string name="suggestion_expired">This has expired. Ask again if you still want it.</string>
@@ -79,12 +79,12 @@
     <string name="result_sent">Sent.</string>
     <string name="result_calling">Calling.</string>
     <string name="result_tap_call">Opened the dialler. Tap Call there.</string>
-    <string name="result_tap_send">Opened with the message ready. Tap Send there. P.A. can’t tell whether it was sent.</string>
+    <string name="result_tap_send">Opened with the message ready. Tap Send there. Hayz can’t tell whether it was sent.</string>
     <string name="result_unconfirmed">The phone didn’t confirm it was sent. Check your messages app.</string>
     <string name="result_no_number">WhatsApp needs this number with its country code. Add it in your contacts.</string>
     <string name="suggestion_working">Working on it…</string>
     <string name="contact_looking">Looking in your contacts…</string>
-    <string name="contact_needed">P.A. needs your contacts to find the number. They stay on this phone.</string>
+    <string name="contact_needed">Hayz needs your contacts to find the number. They stay on this phone.</string>
     <string name="contact_allow">Allow contacts</string>
     <string name="contact_nobody">Nobody by that name was found in your contacts.</string>
     <string name="contact_look_again">Look again</string>
@@ -149,7 +149,7 @@
     <string name="ai_notice_text">When the real AI is on, your computer passes your messages to Google’s Gemini AI. On the free version Google may use what you send to improve its products, and people may read it.\n\nDon’t type passwords, card or ID numbers, or anything private. Messages asking me to remember something stay on your phone, though unusual wording can slip through. If you speak, your phone’s speech service may send the sound over the internet to turn it into words. You must be 18 or older.</string>
     <string name="ai_notice_accept">I understand</string>
     <string name="ai_notice_cancel">Not now</string>
-    <string name="message_hint">Message P.A.</string>
+    <string name="message_hint">Message Hayz</string>
     <string name="send">Send</string>
     <string name="mic_label">Speak</string>
     <string name="mic_stop">Stop listening</string>
@@ -159,7 +159,7 @@
     <string name="voice_maybe_sent">The phone’s speech service may send the sound over the internet.</string>
     <string name="voice_stop_speaking">Stop speaking</string>
     <string name="voice_not_heard">I didn’t hear anything. Tap the microphone to try again.</string>
-    <string name="voice_no_permission">P.A. isn’t allowed to use the microphone. You can keep typing, or allow it in the phone’s settings.</string>
+    <string name="voice_no_permission">Hayz isn’t allowed to use the microphone. You can keep typing, or allow it in the phone’s settings.</string>
     <string name="voice_phone_settings">Open phone settings</string>
     <string name="voice_no_listener">This phone has no speech-to-text. You can keep typing.</string>
     <string name="voice_no_language">This phone can’t listen in %1$s. Choose another language, or type.</string>
@@ -176,13 +176,13 @@
     <string name="settings_voice">Read answers aloud</string>
     <string name="settings_voice_on">On. Answers to what you say are spoken.</string>
     <string name="settings_voice_off">Off. Answers are only shown.</string>
-    <string name="privacy_voice">When you speak, your phone’s speech software turns your voice into words. Where it can’t do that on the phone, it may send the sound over the internet. P.A. keeps no recording.</string>
+    <string name="privacy_voice">When you speak, your phone’s speech software turns your voice into words. Where it can’t do that on the phone, it may send the sound over the internet. Hayz keeps no recording.</string>
 
     <string name="chat_empty_title">Say something</string>
     <string name="chat_empty_hint">Don’t type anything private. Chats are saved on this phone.</string>
 
     <string name="history_empty_title">No chats yet</string>
-    <string name="history_empty_hint">What you say to P.A. is listed here.</string>
+    <string name="history_empty_hint">What you say to Hayz is listed here.</string>
     <string name="history_waiting">Waiting for a reply. Other chats can be opened once it arrives.</string>
     <string name="history_unreadable">Saved chats couldn’t be read.</string>
     <string name="history_not_opened">That chat couldn’t be opened.</string>
@@ -217,10 +217,10 @@
     <string name="privacy_local">Your messages go to your own computer. When the real AI is on, your computer passes them to Google’s Gemini AI.</string>
     <string name="privacy_address">Your messages go to the server address you set: %1$s. When the real AI is on there, it passes them to Google’s Gemini AI.</string>
     <string name="privacy_google">On Google’s free version, what you send may be used to improve its products and read by people, so don’t type anything private.</string>
-    <string name="privacy_remember">Messages asking P.A. to remember something are not sent, though unusual wording can slip through.</string>
+    <string name="privacy_remember">Messages asking Hayz to remember something are not sent, though unusual wording can slip through.</string>
     <string name="privacy_server">The server keeps no message text.</string>
     <string name="privacy_phone">Your chats and notes are saved on this phone until you delete them. They are left out of phone backups. Notes you write on the Notes screen are never sent to the AI.</string>
-    <string name="privacy_contacts">P.A. reads your contacts on this phone, only to find a number. They are never sent to the AI or your server. Calls and texts may cost money on your phone plan.</string>
+    <string name="privacy_contacts">Hayz reads your contacts on this phone, only to find a number. They are never sent to the AI or your server. Calls and texts may cost money on your phone plan.</string>
     <string name="settings_delete">Your data</string>
     <string name="delete_data_hint">Removes your chats, notes and settings, and disconnects this phone.</string>
     <string name="button_delete_all_data">Delete all data</string>
@@ -251,7 +251,7 @@
     <string name="title_not_checked">Not checked yet</string>
     <string name="title_checking">Checking…</string>
     <string name="title_online">Connected to your server</string>
-    <string name="title_offline">Can’t reach P.A.’s server</string>
+    <string name="title_offline">Can’t reach Hayz’s server</string>
 
     <string name="hint_not_checked">Press Check connection.</string>
     <string name="hint_checking">Waiting for an answer.</string>

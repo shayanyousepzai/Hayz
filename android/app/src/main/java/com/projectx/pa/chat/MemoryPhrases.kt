@@ -8,7 +8,7 @@ import java.util.Locale
 
 // "remember ..." at the start, after the usual polite or calling words.
 private val ENGLISH_AT_START = Regex(
-    """^[^\p{L}\p{N}]*(?:(?:hey|hi|ok|okay)[\s,]+)?(?:p\.?\s?a\b\.?[\s,]*)?""" +
+    """^[^\p{L}\p{N}]*(?:(?:hey|hi|ok|okay)[\s,]+)?(?:(?:hayz|haze|hays|hayes|p\.?\s?a)\b\.?[\s,]*)?""" +
         """(?:(?:please|pls|plz|kindly|just|can you|could you|will you|would you)[\s,]+)*""" +
         """(?:remember|rmbr|don'?t forget|do not forget|never forget|memori[sz]e|""" +
         """what do you remember|do you remember)\b""",
