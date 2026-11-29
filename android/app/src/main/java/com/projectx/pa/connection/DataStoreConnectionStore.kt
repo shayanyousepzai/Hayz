@@ -19,6 +19,7 @@ private val SEALED_TOKEN = stringPreferencesKey("sealed_token")
 private val WELCOMED = booleanPreferencesKey("welcomed")
 private val HAS_CONNECTED = booleanPreferencesKey("has_connected")
 private val AI_ON = booleanPreferencesKey("ai_on")
+private val AI_NOTICE_SEEN = booleanPreferencesKey("ai_notice_seen")
 
 /** Keeps [SavedConnection] on the phone. */
 class DataStoreConnectionStore(private val context: Context) : ConnectionStore {
@@ -37,6 +38,7 @@ class DataStoreConnectionStore(private val context: Context) : ConnectionStore {
             preferences[WELCOMED] = next.welcomed
             preferences[HAS_CONNECTED] = next.hasConnected
             preferences[AI_ON] = next.aiOn
+            preferences[AI_NOTICE_SEEN] = next.aiNoticeSeen
         }
     }
 
@@ -46,5 +48,6 @@ class DataStoreConnectionStore(private val context: Context) : ConnectionStore {
         welcomed = this[WELCOMED] ?: false,
         hasConnected = this[HAS_CONNECTED] ?: false,
         aiOn = this[AI_ON] ?: true,
+        aiNoticeSeen = this[AI_NOTICE_SEEN] ?: false,
     )
 }

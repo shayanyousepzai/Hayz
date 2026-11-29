@@ -40,7 +40,8 @@ fun catMood(
 ): CatMood = when {
     aiOff -> CatMood(MascotState.SLEEPING, R.string.cat_sleeping)
     thinking -> CatMood(MascotState.THINKING, R.string.cat_thinking)
-    failure != null -> CatMood(MascotState.ERROR, wordsFor(failure))
+    // A message kept on the phone is not something that went wrong.
+    failure != null && failure != ChatFailure.KeptOnPhone -> CatMood(MascotState.ERROR, wordsFor(failure))
     connection == HealthState.OFFLINE -> CatMood(MascotState.OFFLINE, R.string.cat_offline)
     resting -> CatMood(MascotState.SLEEPING, R.string.cat_sleeping)
     else -> CatMood(MascotState.IDLE, R.string.cat_ready)
@@ -54,5 +55,6 @@ private fun wordsFor(failure: ChatFailure): Int = when (failure) {
     ChatFailure.Blocked -> R.string.cat_blocked
     is ChatFailure.TooMany -> R.string.cat_too_many
     ChatFailure.NotSetUp -> R.string.cat_not_set_up
-    ChatFailure.Other, ChatFailure.Interrupted, ChatFailure.AiOff -> R.string.cat_failed
+    ChatFailure.Other, ChatFailure.Interrupted, ChatFailure.AiOff, ChatFailure.KeptOnPhone ->
+        R.string.cat_failed
 }

@@ -101,7 +101,11 @@ private fun MessageItem(
             Text(
                 failureText(failure),
                 style = MaterialTheme.typography.bodyMedium,
-                color = BrandTheme.colors.warning,
+                color = if (failure == ChatFailure.KeptOnPhone) {
+                    BrandTheme.colors.textMuted
+                } else {
+                    BrandTheme.colors.warning
+                },
             )
             if (canRetry(failure, setUp, aiOn)) {
                 TextButton(onClick = { onRetry(message.id) }) { Text(stringResource(R.string.button_retry)) }
@@ -201,6 +205,7 @@ private fun failureText(failure: ChatFailure): String = when (failure) {
     ChatFailure.Other -> stringResource(R.string.failure_other)
     ChatFailure.Interrupted -> stringResource(R.string.failure_interrupted)
     ChatFailure.AiOff -> stringResource(R.string.failure_ai_off)
+    ChatFailure.KeptOnPhone -> stringResource(R.string.failure_kept)
 }
 
 @StringRes

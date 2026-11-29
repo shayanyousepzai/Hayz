@@ -18,11 +18,13 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import com.projectx.pa.chat.ChatFailure
 import com.projectx.pa.chat.ChatViewModel
+import com.projectx.pa.chat.asksToRemember
 import com.projectx.pa.connection.ConnectionViewModel
 import com.projectx.pa.connection.SetupProgress
 import com.projectx.pa.health.HealthState
 import com.projectx.pa.ui.cat.REST_AFTER_MS
 import com.projectx.pa.ui.cat.catMood
+import com.projectx.pa.ui.chat.AiNoticeDialog
 import com.projectx.pa.ui.chat.ChatScreen
 import com.projectx.pa.ui.common.SignalScreen
 import com.projectx.pa.ui.history.HistoryScreen
@@ -84,8 +86,21 @@ fun PaApp(
     LaunchedEffect(chat.failures) {
         if (chat.failures > 0) link.checkAgain()
     }
+    // What waits for the AI notice to be accepted: the draft, a message to send again, or nothing.
+    var waitingForNotice by rememberSaveable { mutableStateOf<Long?>(null) }
+    val noticeSeen = link.info?.aiNoticeSeen == true
     // Sends what is typed; it stays in the box if it cannot be sent yet.
-    val sendDraft = { if (chat.send(draft)) draft = "" }
+    val sendNow = { if (chat.send(draft)) draft = "" }
+    // Nothing goes to the AI before the user has read what happens to it.
+    val sendDraft = {
+        // A message that stays on the phone needs no notice.
+        if (noticeSeen || asksToRemember(draft)) {
+            sendNow()
+        } else if (draft.isNotBlank()) {
+            waitingForNotice = THE_DRAFT
+        }
+    }
+    val retry = { id: Long -> if (noticeSeen) chat.retry(id) else waitingForNotice = id }
 
     val openSettings = { backStack = backStack.open(Screen.SETTINGS) }
     val openSetup = {
@@ -143,7 +158,7 @@ fun PaApp(
                 draft = draft,
                 onDraftChange = { draft = it },
                 onSend = sendDraft,
-                onRetry = chat::retry,
+                onRetry = retry,
                 onNewChat = chat::newChat,
                 onSetUp = openSetup,
                 onSettings = openSettings,
@@ -197,7 +212,21 @@ fun PaApp(
             )
         }
     }
+
+    waitingForNotice?.let { waiting ->
+        AiNoticeDialog(
+            onAccept = {
+                waitingForNotice = null
+                link.acceptAiNotice()
+                if (waiting == THE_DRAFT) sendNow() else chat.retry(waiting)
+            },
+            onDismiss = { waitingForNotice = null },
+        )
+    }
 }
+
+/** Stands for "send what is typed" among the message numbers, which start at 1. */
+private const val THE_DRAFT = 0L
 
 /** Notices every touch without taking it away from the buttons underneath. */
 private fun Modifier.onAnyTouch(action: () -> Unit) = pointerInput(Unit) {

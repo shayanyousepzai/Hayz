@@ -264,7 +264,14 @@ private fun PrivacyCard(address: String) {
         } else {
             stringResource(R.string.privacy_address, address)
         }
-        for (line in listOf(where, stringResource(R.string.privacy_server), stringResource(R.string.privacy_phone))) {
+        val lines = listOf(
+            where,
+            stringResource(R.string.privacy_google),
+            stringResource(R.string.privacy_remember),
+            stringResource(R.string.privacy_server),
+            stringResource(R.string.privacy_phone),
+        )
+        for (line in lines) {
             Text(line, style = MaterialTheme.typography.bodyLarge, color = BrandTheme.colors.textMuted)
         }
     }

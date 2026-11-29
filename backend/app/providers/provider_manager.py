@@ -22,6 +22,7 @@ from app.providers.base import (
     ProviderUnavailable,
 )
 from app.providers.fake import FakeProvider
+from app.providers.gemini import GeminiProvider
 
 log = logging.getLogger("projectx")
 
@@ -30,8 +31,8 @@ def build_provider(settings: Settings) -> Provider:
     if settings.provider == "fake":
         return FakeProvider(settings.fake_behaviour)
     if settings.provider == "gemini":
-        # Built in Part 3 of the roadmap. Until then this is a setup error, not a silent fallback.
-        raise ProviderMisconfigured("Gemini provider is not built yet")
+        # Settings refuse to load with an empty key, so there is one here.
+        return GeminiProvider(settings.gemini_api_key, settings.gemini_model, settings.provider_timeout_seconds)
     raise ProviderMisconfigured(f"Unknown provider: {settings.provider}")
 
 
@@ -66,7 +67,10 @@ class ProviderManager:
                 log.error("provider %s crashed: %s", self.provider.name, type(exc).__name__)
                 error = ProviderUnavailable("provider crashed")
 
-            log.warning("provider %s failed: %s (attempt %d)", self.provider.name, error.code, attempt + 1)
+            # The reason is our own fixed wording or a status number, never message text or a key.
+            log.warning(
+                "provider %s failed: %s (%s, attempt %d)", self.provider.name, error.code, error, attempt + 1
+            )
             if not error.retryable or attempt >= self.retries:
                 raise error
             attempt += 1

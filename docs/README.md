@@ -14,6 +14,10 @@ on an Android emulator on the computer, **not yet on a phone**. Next the owner t
 on the phone (D-045), including how Urdu, Arabic and Hindi look there. Screen reader support was
 checked by listing what each button offers a screen reader, not by listening to one.
 
+**Real AI (D-046):** the backend can answer with Google's Gemini (free tier), set in
+`backend/.env`. The app shows where messages go before the first one, and keeps requests to remember
+on the phone. Memory itself, the offline commands and voice are not built.
+
 **Choices made while building Block 1** (in the merged pull requests; not new decisions):
 pairing a new phone signs out the old one; wrong pairing guesses count against the one active code;
 the daily request limit resets at midnight UTC; when the AI suggests more than 3 actions the first 3

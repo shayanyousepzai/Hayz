@@ -71,6 +71,17 @@ def test_gemini_without_key_is_rejected(tmp_path):
         load_settings(env_file=env)
 
 
+def test_the_default_model_is_a_free_flash_model():
+    assert load_settings(env_file=None).gemini_model == "gemini-3.8-flash"
+
+
+@pytest.mark.parametrize("model", ["", "models/x", "a b", "x:generateContent", "../v1", "X?key=1"])
+def test_a_model_name_cannot_change_the_address(tmp_path, model):
+    env = write_env(tmp_path, f"PA_GEMINI_MODEL={model}\n")
+    with pytest.raises(ConfigError, match="PA_GEMINI_MODEL"):
+        load_settings(env_file=env)
+
+
 def test_inconsistent_limits_are_rejected(tmp_path):
     env = write_env(tmp_path, "PA_REQUESTS_PER_MINUTE=50\nPA_REQUESTS_PER_DAY=10\n")
     with pytest.raises(ConfigError, match="PA_REQUESTS_PER_DAY"):

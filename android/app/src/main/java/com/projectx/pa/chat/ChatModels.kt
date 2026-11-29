@@ -37,6 +37,9 @@ sealed interface ChatFailure {
 
     /** The AI switch is off, so nothing was sent. */
     data object AiOff : ChatFailure
+
+    /** A request to remember something. It stays on the phone and is never sent (D-046). */
+    data object KeptOnPhone : ChatFailure
 }
 
 sealed interface ChatResult {

@@ -54,6 +54,18 @@ class StoredChatTest {
     }
 
     @Test
+    fun aKeptMessageIsSavedAsOnePhoneOnlyAndStaysThatWay() {
+        val stored = toStored(ChatState().withNewMessage("remember this").copy(conversationId = 1))
+        assertTrue(stored.messages.single().localOnly)
+
+        // Even with the reason damaged, a phone-only message must never become sendable.
+        val damaged = stored.copy(messages = stored.messages.map { it.copy(failure = "??") })
+
+        assertEquals(ChatFailure.KeptOnPhone, fromStored(stored).messages.single().failure)
+        assertEquals(ChatFailure.KeptOnPhone, fromStored(damaged).messages.single().failure)
+    }
+
+    @Test
     fun aWaitThatWillBeOutOfDateIsNotSaved() {
         val one = ChatState(
             listOf(ChatMessage(1, Role.USER, "x", failure = ChatFailure.TooMany(48))),

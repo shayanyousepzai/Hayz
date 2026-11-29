@@ -73,6 +73,14 @@ class CatMoodTest {
     }
 
     @Test
+    fun keepingAMessageOnThePhoneIsNotAnError() {
+        assertEquals(
+            CatMood(MascotState.IDLE, R.string.cat_ready),
+            catMood(HealthState.ONLINE, resting = false, failure = ChatFailure.KeptOnPhone),
+        )
+    }
+
+    @Test
     fun theFirstSetUpExcitesTheCat() {
         assertEquals(CatMood(MascotState.EXCITED, R.string.cat_all_set), setupMood(SetupProgress.CONNECTED_FIRST))
         assertEquals(CatMood(MascotState.IDLE, R.string.cat_all_set), setupMood(SetupProgress.CONNECTED))

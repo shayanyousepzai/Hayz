@@ -19,18 +19,26 @@ data class ChatState(
 ) {
     private val nextId: Long get() = (messages.maxOfOrNull { it.id } ?: 0) + 1
 
-    /** Adds what the user wrote and starts waiting. Unchanged if it cannot be sent now. */
+    /**
+     * Adds what the user wrote and starts waiting, unless it must stay on the phone. Unchanged if it
+     * cannot be sent now.
+     */
     fun withNewMessage(typed: String, at: Long = 0): ChatState {
         val text = typed.trim()
         if (waitingFor != null || text.isEmpty() || !fitsInOneMessage(text)) return this
-        val message = ChatMessage(nextId, Role.USER, text, createdAt = at)
-        return copy(messages = messages + message, waitingFor = message.id, latestFailure = null)
+        val kept = if (asksToRemember(text)) ChatFailure.KeptOnPhone else null
+        val message = ChatMessage(nextId, Role.USER, text, createdAt = at, failure = kept)
+        return copy(
+            messages = messages + message,
+            waitingFor = if (kept == null) message.id else null,
+            latestFailure = kept,
+        )
     }
 
     /** Sends a failed message again, as the newest one. */
     fun retrying(id: Long, at: Long = 0): ChatState {
         val failed = messages.find { it.id == id && it.failure != null }
-        if (waitingFor != null || failed == null) return this
+        if (waitingFor != null || failed == null || failed.failure == ChatFailure.KeptOnPhone) return this
         val again = failed.copy(failure = null, createdAt = at)
         return copy(messages = messages - failed + again, waitingFor = id, latestFailure = null)
     }
@@ -55,7 +63,7 @@ data class ChatState(
 
 /** Whether a Retry button can help with this failure. Never while AI is off. */
 fun canRetry(failure: ChatFailure, setUp: Boolean, aiOn: Boolean = true): Boolean = aiOn && when (failure) {
-    ChatFailure.Quota, ChatFailure.Blocked -> false
+    ChatFailure.Quota, ChatFailure.Blocked, ChatFailure.KeptOnPhone -> false
     ChatFailure.NotSetUp -> setUp
     ChatFailure.Unreachable, ChatFailure.AiNotAnswering, ChatFailure.Other, ChatFailure.Interrupted,
     ChatFailure.AiOff, is ChatFailure.TooMany,

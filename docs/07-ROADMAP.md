@@ -110,6 +110,8 @@ T07 errors and retry · T08 provider switching tests (fake and Gemini) · T09 sp
 T10 text to speech · T11 AI test set · T12 language choice and per-language voice checks · T13 wake
 phrase and assistant choice, only if the phone test passed (D-040).
 **Order rule:** T01–T03 finish before real Gemini is switched on, so "remember …" is never sent to it.
+**Changed by D-046:** Gemini is switched on first. T03 (privacy notice), T04 (Gemini connection) and
+the part of T01 that keeps "remember …" on the phone are done; the rest of T01, and T02, still to come.
 Proposed AI actions are not executed until Block 4.
 **Accepted when:** FR-01 to FR-04, FR-10, FR-19, FR-21 and NFR-06 pass and the AI test set passes.
 

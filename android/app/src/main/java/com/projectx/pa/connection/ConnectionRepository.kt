@@ -12,6 +12,8 @@ data class SavedConnection(
     val hasConnected: Boolean = false,
     /** The user's switch. While false the app sends nothing at all over the network. */
     val aiOn: Boolean = true,
+    /** True once the user has read what happens to messages sent to the AI (NFR-06). */
+    val aiNoticeSeen: Boolean = false,
 )
 
 interface ConnectionStore {
@@ -32,6 +34,7 @@ data class ConnectionInfo(
     val setUp: Boolean,
     val welcomed: Boolean,
     val aiOn: Boolean = true,
+    val aiNoticeSeen: Boolean = false,
 )
 
 /** What a request to the server needs. [token] is the secret: never log or show it. */
@@ -77,10 +80,13 @@ class ConnectionRepository(
             setUp = openToken(saved) != null,
             welcomed = saved.welcomed,
             aiOn = saved.aiOn,
+            aiNoticeSeen = saved.aiNoticeSeen,
         )
     }
 
     suspend fun aiOn(): Boolean = store.read().aiOn
+
+    suspend fun acceptAiNotice() = store.update { it.copy(aiNoticeSeen = true) }
 
     suspend fun setAi(on: Boolean) = store.update { it.copy(aiOn = on) }
 

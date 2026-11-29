@@ -52,6 +52,7 @@
 | D-043 | 2026-11-29 | The screens stage is dark only. Light mode is made later, before release | Owner: "yes to all" |
 | D-044 | 2026-11-29 | The cat moves using the frames and timings in `branding/mascot/`, and stays still when the phone's animations are off | Owner: "yes to all" |
 | D-045 | 2026-11-29 | The owner tests on the phone once the app is complete, not after each build step. Until then each step is checked on the computer with tests and builds, and nothing is reported as working on a phone. Changes the phone check after each step in 09-SCREEN-PLAN (D-039) and the per-task check in D-008. The wake phrase phone test (D-040) is not changed | Owner: "we can test on phone once the app is complete" |
+| D-046 | 2026-11-29 | The real AI (Gemini, free tier) is switched on before Memory and the offline command router are built. Until then the phone recognises requests to remember, in all five languages, and does not send them; the app shows where messages go before the first one is sent. Changes the Block 3 order rule in 07-ROADMAP (tasks T01 to T03 before Gemini). D-013 and D-024 still hold | Owner chose "A" |
 
 ## Direction (finalized by D-036 on 2026-11-28; see [05-ARCHITECTURE.md](05-ARCHITECTURE.md))
 
