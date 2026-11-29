@@ -88,7 +88,7 @@ private fun CatWords(mood: CatMood, style: TextStyle) {
  * because the words next to it say the same thing.
  */
 @Composable
-private fun Cat(pose: MascotState, size: Dp, moving: Boolean) {
+fun Cat(pose: MascotState, size: Dp, moving: Boolean, smallest: Dp = MASCOT_MIN_ANIMATED_DP.dp) {
     val colors = BrandTheme.colors
     val art = catArt(pose)
     // Back to front, as the brand says. Light backgrounds have no rim.
@@ -114,7 +114,7 @@ private fun Cat(pose: MascotState, size: Dp, moving: Boolean) {
     val shown = if (moving) frame else pose.restFrame
 
     val density = LocalDensity.current
-    val side = with(density) { catPixelSize(size.toPx(), MASCOT_MIN_ANIMATED_DP.dp.toPx()) }
+    val side = with(density) { catPixelSize(size.toPx(), smallest.toPx()) }
     val area = with(density) { side.toDp() }
 
     Canvas(Modifier.size(area)) {

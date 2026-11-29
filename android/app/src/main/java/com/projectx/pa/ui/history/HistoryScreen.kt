@@ -1,5 +1,6 @@
 package com.projectx.pa.ui.history
 
+import androidx.compose.foundation.layout.Spacer
 import android.text.BidiFormatter
 import android.text.format.DateUtils
 import androidx.annotation.StringRes
@@ -63,6 +64,7 @@ fun HistoryScreen(
     onDelete: (Long) -> Unit,
     onDeleteAll: () -> Unit,
     onBack: () -> Unit,
+    bottomBar: @Composable () -> Unit,
 ) {
     // Which question is on screen. Kept when the phone turns.
     var deleting by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -77,7 +79,7 @@ fun HistoryScreen(
         if (problem != null) Note(wordsFor(problem), warning = true)
         if (waiting && !chats.isNullOrEmpty()) Note(R.string.history_waiting, warning = false)
         when {
-            chats == null -> Unit
+            chats == null -> Spacer(Modifier.weight(1f))
             chats.isEmpty() -> ScrollingBody {
                 CatHero(mood, catMoves, size = 132.dp)
                 EmptyNote(stringResource(R.string.history_empty_title), stringResource(R.string.history_empty_hint))
@@ -97,6 +99,7 @@ fun HistoryScreen(
                 }
             }
         }
+        bottomBar()
     }
 
     val asked = chats?.find { it.id == deleting }

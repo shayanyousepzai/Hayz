@@ -1,5 +1,7 @@
 package com.projectx.pa.ui.common
 
+import androidx.compose.ui.draw.alpha
+import androidx.annotation.StringRes
 import com.projectx.pa.ui.theme.BrandColors
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
@@ -48,6 +50,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.projectx.pa.R
 import com.projectx.pa.chat.counterFor
@@ -222,7 +225,12 @@ fun StatusChip(status: LinkStatus, announce: Boolean = true) {
 
 /** A pane of glass holding a few things. */
 @Composable
-fun GlassCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+fun GlassCard(
+    modifier: Modifier = Modifier,
+    padding: Dp = 20.dp,
+    gap: Dp = 12.dp,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(26.dp),
@@ -231,8 +239,8 @@ fun GlassCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.()
         border = glassEdge(),
     ) {
         Column(
-            modifier = Modifier.padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(padding),
+            verticalArrangement = Arrangement.spacedBy(gap),
             content = content,
         )
     }
@@ -334,6 +342,12 @@ fun MessageBox(
     onSend: () -> Unit,
     canSend: Boolean,
     modifier: Modifier = Modifier,
+    @StringRes hint: Int = R.string.message_hint,
+    leading: (@Composable () -> Unit)? = null,
+    // Shown before the send button.
+    extra: @Composable () -> Unit = {},
+    // With nothing typed, this stands where the send button would be.
+    whenBlank: (@Composable () -> Unit)? = null,
 ) {
     val colors = BrandTheme.colors
     val counter = counterFor(text)
@@ -344,7 +358,8 @@ fun MessageBox(
         modifier = modifier.fillMaxWidth(),
         // What is typed reads in its own direction, for example right to left for Urdu.
         textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Content),
-        placeholder = { Text(stringResource(R.string.message_hint)) },
+        placeholder = { Text(stringResource(hint)) },
+        leadingIcon = leading,
         maxLines = 4,
         isError = !fits,
         supportingText = counter?.let { { Text(it) } },
@@ -359,19 +374,27 @@ fun MessageBox(
             unfocusedPlaceholderColor = colors.textMuted,
         ),
         trailingIcon = {
-            // A filled round button once there is something to send, like other chat apps.
-            IconButton(
-                onClick = onSend,
-                enabled = canSend && fits && text.isNotBlank(),
-                modifier = Modifier.padding(end = 4.dp),
-                colors = IconButtonDefaults.iconButtonColors(
-                    containerColor = colors.primary,
-                    contentColor = colors.onPrimary,
-                    disabledContainerColor = colors.surfaceAlt,
-                    disabledContentColor = colors.textMuted,
-                ),
-            ) {
-                Icon(painterResource(R.drawable.ic_send), contentDescription = stringResource(R.string.send))
+            Row(Modifier.padding(end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                extra()
+                if (whenBlank != null && text.isBlank()) {
+                    whenBlank()
+                } else {
+                    val ready = canSend && fits && text.isNotBlank()
+                    IconButton(
+                        onClick = onSend,
+                        enabled = ready,
+                        modifier = Modifier
+                            .size(44.dp)
+                            .alpha(if (ready) 1f else 0.55f)
+                            .background(Brush.linearGradient(listOf(Color(0xFF9D98F0), Color(0xFF6C63DA))), CircleShape),
+                    ) {
+                        Icon(
+                            painterResource(R.drawable.ic_arrow_up),
+                            contentDescription = stringResource(R.string.send),
+                            tint = Color.White,
+                        )
+                    }
+                }
             }
         },
     )

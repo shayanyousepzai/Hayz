@@ -56,6 +56,7 @@
 | D-047 | 2026-11-29 | App look is "Calm": warm paper and ink, flat surfaces, no glow, gradients or glass; your messages in a soft bubble, replies as plain text; ink buttons; colour only for meaning. It follows the phone's light or dark setting. Fonts stay as D-042. Details in [branding/screen-designs/DESIGN-LOOK.md](../branding/screen-designs/DESIGN-LOOK.md). Replaces D-038 and D-043 | Owner: "redesign it from scratch… premium… human touch… remove the AI slop". **Superseded by D-048** |
 | D-048 | 2026-11-29 | App look is "Glass": see-through panes over soft light, white in light mode and black in dark mode, following the phone's setting. A glowing voice orb and a full-screen listening view, inspired by Siri and Google Assistant. Home gets suggestion tiles and a bottom bar. Fonts (D-042) and the cat are unchanged | Owner asked, with a reference picture |
 | D-049 | 2026-11-29 | The app and the assistant are called **Hayz** (was "P.A."). The package id, the project name and the cat are unchanged | Owner: "change its name to hayz" |
+| D-050 | 2026-11-29 | The screens follow the owner's reference picture: Home, Chat, Listening and Profile, with a bottom bar (Home, History, orb, Tools, Profile). Parts with no feature behind them (premium, notifications, help, attach, rate and redo an answer) say "Coming soon". "Your Day" opens the calendar app; nothing reads the calendar | Owner: "just make it exactly like the reference" |
 
 ## Direction (finalized by D-036 on 2026-11-28; see [05-ARCHITECTURE.md](05-ARCHITECTURE.md))
 

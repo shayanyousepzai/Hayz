@@ -1,16 +1,13 @@
 package com.projectx.pa.ui.voice
 
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.draw.alpha
+import androidx.compose.foundation.layout.Box
+import com.projectx.pa.ui.common.saySoon
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.background
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -56,7 +53,7 @@ class VoiceUi(
 )
 
 @StringRes
-private fun nameOf(language: VoiceLanguage): Int = when (language) {
+fun nameOf(language: VoiceLanguage): Int = when (language) {
     VoiceLanguage.ENGLISH -> R.string.language_english
     VoiceLanguage.HINDI -> R.string.language_hindi
     VoiceLanguage.HINGLISH -> R.string.language_hinglish
@@ -65,12 +62,11 @@ private fun nameOf(language: VoiceLanguage): Int = when (language) {
 }
 
 /**
- * The bottom of Home and Chat: what voice is doing, the language choice, the message box and the
- * microphone.
+ * The message box with what voice is doing above it. On Home ([home]) it is the "Ask anything" field
+ * with a microphone; in Chat it has the attach and send buttons, and the microphone is in the header.
  *
  * @param canSend false while a reply is awaited; the microphone waits too.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun Composer(
     draft: String,
@@ -78,19 +74,24 @@ fun Composer(
     onSend: () -> Unit,
     canSend: Boolean,
     voice: VoiceUi,
+    home: Boolean = false,
 ) {
+    val soon = saySoon()
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         VoicePanel(voice)
-        // With the keyboard open there is no room to spare, and typing needs no spoken language.
-        if (!WindowInsets.isImeVisible) {
-            Box(Modifier.align(Alignment.End)) { LanguageChoice(voice.language, voice.onLanguage) }
-        }
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            MessageBox(draft, onDraftChange, onSend, canSend, Modifier.weight(1f))
-            MicButton(voice.state.listening, enabled = canSend || voice.state.listening, voice.onMic)
+        if (home) {
+            MessageBox(
+                draft, onDraftChange, onSend, canSend,
+                hint = R.string.ask_hint,
+                leading = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
+                whenBlank = { MicButton(voice.state.listening, canSend || voice.state.listening, voice.onMic) },
+            )
+        } else {
+            MessageBox(draft, onDraftChange, onSend, canSend, extra = {
+                IconButton(onClick = soon) {
+                    Icon(painterResource(R.drawable.ic_attach), contentDescription = stringResource(R.string.attach))
+                }
+            })
         }
     }
 }
@@ -169,7 +170,7 @@ private fun messageFor(problem: VoiceProblem): Int = when (problem) {
 
 /** Which language you will speak. */
 @Composable
-private fun LanguageChoice(chosen: VoiceLanguage, onChoose: (VoiceLanguage) -> Unit) {
+fun LanguageChoice(chosen: VoiceLanguage, onChoose: (VoiceLanguage) -> Unit) {
     var open by remember { mutableStateOf(false) }
     val name = stringResource(nameOf(chosen))
     val label = stringResource(R.string.voice_language_label, name)
@@ -189,17 +190,17 @@ private fun LanguageChoice(chosen: VoiceLanguage, onChoose: (VoiceLanguage) -> U
     }
 }
 
-/** Opens the microphone, or closes it while it is open: a small glowing orb. */
+/** Opens the microphone, or closes it while it is open. */
 @Composable
 private fun MicButton(listening: Boolean, enabled: Boolean, onClick: () -> Unit) {
-    Box(contentAlignment = Alignment.Center) {
-        Orb(56.dp, listening, Modifier.alpha(if (enabled) 1f else 0.4f))
-        IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(56.dp)) {
-            Icon(
-                painterResource(R.drawable.ic_mic),
-                contentDescription = stringResource(if (listening) R.string.mic_stop else R.string.mic_label),
-                tint = Color.White,
-            )
-        }
+    IconButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.size(44.dp).background(BrandTheme.colors.surfaceAlt, CircleShape),
+    ) {
+        Icon(
+            painterResource(R.drawable.ic_mic),
+            contentDescription = stringResource(if (listening) R.string.mic_stop else R.string.mic_label),
+        )
     }
 }
