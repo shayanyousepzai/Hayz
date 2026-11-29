@@ -302,6 +302,7 @@ private fun PrivacyCard(address: String) {
             stringResource(R.string.privacy_google),
             stringResource(R.string.privacy_remember),
             stringResource(R.string.privacy_voice),
+            stringResource(R.string.privacy_contacts),
             stringResource(R.string.privacy_server),
             stringResource(R.string.privacy_phone),
         )

@@ -3,6 +3,7 @@ package com.projectx.pa.chat
 import android.app.Application
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
@@ -15,6 +16,9 @@ import com.projectx.pa.connection.ConnectionRepository
 import com.projectx.pa.connection.DataStoreConnectionStore
 import com.projectx.pa.connection.KeystoreBox
 import com.projectx.pa.connection.ServerClient
+import com.projectx.pa.contacts.Contact
+import com.projectx.pa.contacts.Lookup
+import com.projectx.pa.contacts.PhoneContacts
 import com.projectx.pa.notes.NoteDatabase
 import com.projectx.pa.notes.Notes
 import com.projectx.pa.notes.RoomNoteStore
@@ -23,6 +27,9 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.UUID
 import kotlinx.coroutines.launch
+
+/** Which suggestion card: when its message was said, the message, and its place under it. */
+private data class CardPlace(val saidAt: Long, val messageId: Long, val index: Int)
 
 /** What History could not do. */
 enum class HistoryProblem { UNREADABLE, NOT_OPENED, NOT_DELETED }
@@ -86,8 +93,39 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { session.load() }
     }
 
+    private val contacts = PhoneContacts(application)
+
+    // Who each call or message card may be for, and the cards being carried out.
+    private val lookups = mutableStateMapOf<CardPlace, Lookup>()
+    private val busy = mutableStateMapOf<CardPlace, Boolean>()
+
+    // Message numbers repeat from chat to chat; with the time it was said, a card is told apart.
+    private fun place(messageId: Long, index: Int) =
+        CardPlace(state.messages.find { it.id == messageId }?.createdAt ?: 0, messageId, index)
+
+    fun lookupFor(messageId: Long, index: Int): Lookup? = lookups[place(messageId, index)]
+
+    fun isBusy(messageId: Long, index: Int): Boolean = busy[place(messageId, index)] == true
+
+    /** Looks up who a card is for. Null if there is no such card. */
+    suspend fun lookUp(messageId: Long, index: Int): Lookup? {
+        val where = place(messageId, index)
+        val name = state.suggestion(messageId, index)?.args?.get("name") ?: return null
+        return contacts.find(name).also { lookups[where] = it }
+    }
+
+    fun find(messageId: Long, index: Int) {
+        viewModelScope.launch { lookUp(messageId, index) }
+    }
+
+    /** You picked one of several people or numbers. */
+    fun choose(messageId: Long, index: Int, contact: Contact) {
+        lookups[place(messageId, index)] = Lookup.Found(listOf(contact))
+    }
+
     /** Your answer to a suggestion: yes does it, once. */
     fun answerSuggestion(messageId: Long, index: Int, yes: Boolean) {
+        val where = place(messageId, index)
         viewModelScope.launch {
             session.answerSuggestion(messageId, index) { suggestion ->
                 if (!yes) {
@@ -95,10 +133,25 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                 } else {
                     // Checked again now: a time may have passed while the card was waiting.
                     val action = phoneActionOf(suggestion, System.currentTimeMillis())
-                    if (action == null) ActionStatus.FAILED else runner.run(action)
+                    if (action == null) {
+                        ActionStatus.FAILED
+                    } else {
+                        busy[where] = true
+                        try {
+                            runner.run(action, (lookups[where] as? Lookup.Found)?.contacts?.singleOrNull())
+                        } finally {
+                            busy -= where
+                        }
+                    }
                 }
             }
         }
+    }
+
+    /** A spoken "no" stops everything the same reply asked for (docs/01-PRD.md FR-18). */
+    fun dismissRest(messageId: Long) {
+        val count = state.messages.find { it.id == messageId }?.suggestions?.size ?: 0
+        for (index in 0 until count) answerSuggestion(messageId, index, yes = false)
     }
 
     /** Opens the app or map a reply just asked for. Only the first one, so two never fight. */
@@ -109,10 +162,10 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /**
-     * False if nothing was sent, so the caller keeps what was typed. [onReply] gets the words of the
-     * reply, if one comes.
+     * False if nothing was sent, so the caller keeps what was typed. [onReply] gets the reply, if one
+     * comes.
      */
-    fun send(typed: String, onReply: (String) -> Unit = {}): Boolean = start(session.send(typed), onReply)
+    fun send(typed: String, onReply: (ChatMessage) -> Unit = {}): Boolean = start(session.send(typed), onReply)
 
     fun retry(id: Long) {
         start(session.retry(id))
@@ -174,12 +227,12 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private fun start(next: ChatState?, onReply: (String) -> Unit = {}): Boolean {
+    private fun start(next: ChatState?, onReply: (ChatMessage) -> Unit = {}): Boolean {
         if (next == null) return false
         viewModelScope.launch {
             when (val result = session.deliver(next)) {
                 is ChatResult.Reply -> {
-                    onReply(result.text)
+                    state.messages.lastOrNull()?.let(onReply)
                     openAtOnce()
                 }
                 is ChatResult.Failed -> failures++

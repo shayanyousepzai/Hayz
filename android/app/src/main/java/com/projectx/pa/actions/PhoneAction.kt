@@ -5,8 +5,14 @@ import com.projectx.pa.notes.MAX_NOTE_CHARS
 import java.time.OffsetDateTime
 import java.time.format.DateTimeParseException
 
-/** What became of a suggestion. [WAITING] until you answer. */
-enum class ActionStatus { WAITING, DONE, DISMISSED, NO_APP, NOT_FOUND, SEVERAL, FAILED }
+/**
+ * What became of a suggestion. [WAITING] until you answer. [HANDED]: another app is ready and you
+ * press the last button there. [UNCONFIRMED]: sent off, but the phone never said how it went.
+ * [NO_NUMBER]: the number lacks what WhatsApp needs.
+ */
+enum class ActionStatus {
+    WAITING, DONE, HANDED, UNCONFIRMED, DISMISSED, NO_APP, NOT_FOUND, SEVERAL, NO_NUMBER, FAILED
+}
 
 /** Something the phone can do, with every detail already checked. */
 sealed interface PhoneAction {
@@ -17,6 +23,15 @@ sealed interface PhoneAction {
 
     /** Kept by P.A. itself, on the phone. */
     data class Note(val text: String) : PhoneAction
+
+    /** Something for another person. The phone finds their number itself. */
+    sealed interface ToContact : PhoneAction {
+        val name: String
+    }
+
+    data class Call(override val name: String) : ToContact
+    data class TextMessage(override val name: String, val body: String) : ToContact
+    data class WhatsApp(override val name: String, val body: String) : ToContact
 
     /** @param startMs and [endMs] in milliseconds since 1970. */
     data class CalendarEvent(val title: String, val startMs: Long, val endMs: Long, val location: String?) : PhoneAction
@@ -30,6 +45,9 @@ private val ARGUMENTS = mapOf(
     "open_navigation" to setOf("destination"),
     "create_calendar_event" to setOf("title", "start", "end", "location"),
     "create_note" to setOf("text"),
+    "call_contact" to setOf("name"),
+    "send_sms" to setOf("name", "body"),
+    "whatsapp_message" to setOf("name", "body"),
 )
 
 /** False for something this app cannot do yet, whatever its details are. */
@@ -76,6 +94,19 @@ fun phoneActionOf(suggestion: Suggestion, nowMs: Long): PhoneAction? {
         "open_app" -> words("name", 60)?.let { PhoneAction.OpenApp(it) }
         "open_navigation" -> words("destination", 200)?.let { PhoneAction.Directions(it) }
         "create_note" -> words("text", MAX_NOTE_CHARS)?.let { PhoneAction.Note(it) }
+        "call_contact" -> words("name", 80)?.let { PhoneAction.Call(it) }
+        "send_sms", "whatsapp_message" -> {
+            val sms = suggestion.tool == "send_sms"
+            val name = words("name", 80)
+            val body = words("body", if (sms) 500 else 1_000)
+            if (name == null || body == null) {
+                null
+            } else if (sms) {
+                PhoneAction.TextMessage(name, body)
+            } else {
+                PhoneAction.WhatsApp(name, body)
+            }
+        }
         else -> {
             val title = words("title", 200)
             val start = time("start")
