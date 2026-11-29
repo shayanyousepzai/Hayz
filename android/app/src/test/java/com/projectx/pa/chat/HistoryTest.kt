@@ -3,6 +3,7 @@ package com.projectx.pa.chat
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.projectx.pa.actions.ActionStatus
 
 class HistoryTest {
 
@@ -26,6 +27,21 @@ class HistoryTest {
         )
 
         assertEquals(listOf("kept", "last"), sent.map { it.text })
+    }
+
+    @Test
+    fun aReplyThatWasOnlyACardIsSentAsAShortNoteWithoutItsDetailsOrOutcome() {
+        val card = reply("").copy(
+            suggestions = listOf(
+                Suggestion("create_note", mapOf("text" to "private words"), ActionStatus.DISMISSED),
+                Suggestion("set_timer", mapOf("seconds" to "60")),
+            ),
+        )
+
+        val sent = historyToSend(listOf(user("take a note"), card, user("set an alarm")))
+
+        assertEquals(listOf(Role.USER, Role.ASSISTANT, Role.USER), sent.map { it.role })
+        assertEquals("[Card shown for: create_note, set_timer. That request is dealt with.]", sent[1].text)
     }
 
     @Test
