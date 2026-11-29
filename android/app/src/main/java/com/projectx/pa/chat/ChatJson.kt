@@ -1,9 +1,11 @@
 package com.projectx.pa.chat
 
+import com.projectx.pa.actions.ActionStatus
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
@@ -54,15 +56,27 @@ fun parseReply(body: String): ChatResult.Reply? {
     val text = root["reply"].string() ?: return null
     val provider = root["provider"].string() ?: return null
     val actions = root["actions"] as? JsonArray ?: return null
-    return ChatResult.Reply(text, suggestionsIn(actions), provider)
+    return ChatResult.Reply(text, suggestionsIn(actions, saved = false), provider)
 }
 
-/** The suggestions in a list of actions: known tools only, three at most. */
-private fun suggestionsIn(actions: JsonArray): List<Suggestion> = actions.mapNotNull { action ->
+/**
+ * The suggestions in a list of actions: known tools only, three at most.
+ *
+ * @param saved true for the phone's own saved chats. Only there is "status" believed: the server
+ *   cannot say something was already done.
+ */
+private fun suggestionsIn(actions: JsonArray, saved: Boolean): List<Suggestion> = actions.mapNotNull { action ->
     val fields = action as? JsonObject ?: return@mapNotNull null
     val tool = fields["tool"].string()?.takeIf { it in KNOWN_TOOLS } ?: return@mapNotNull null
     val args = fields["args"] as? JsonObject ?: return@mapNotNull null
-    Suggestion(tool, args.mapValues { (_, value) -> (value as? JsonPrimitive)?.content ?: value.toString() })
+    val status = fields["status"].string()?.takeIf { saved }
+        ?.let { name -> ActionStatus.entries.find { it.name == name } }
+    Suggestion(
+        tool,
+        args.filterValues { it !is JsonNull }
+            .mapValues { (_, value) -> (value as? JsonPrimitive)?.content ?: value.toString() },
+        status ?: ActionStatus.WAITING,
+    )
 }.take(MAX_SUGGESTIONS)
 
 /** Suggestions as the text kept with a saved message. */
@@ -71,13 +85,14 @@ fun suggestionsToText(suggestions: List<Suggestion>): String = buildJsonArray {
         addJsonObject {
             put("tool", suggestion.tool)
             putJsonObject("args") { for ((name, value) in suggestion.args) put(name, value) }
+            put("status", suggestion.status.name)
         }
     }
 }.toString()
 
 /** Reads them back. Anything damaged is left out rather than stopping the chat from opening. */
 fun suggestionsFromText(saved: String): List<Suggestion> = (parseElement(saved) as? JsonArray)
-    ?.let(::suggestionsIn)
+    ?.let { suggestionsIn(it, saved = true) }
     .orEmpty()
 
 /** Why the server refused, from its status and error code. */

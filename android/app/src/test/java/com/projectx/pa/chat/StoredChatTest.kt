@@ -78,6 +78,16 @@ class StoredChatTest {
     }
 
     @Test
+    fun aDetailTheServerLeftEmptyIsNotShownAsTheWordNull() {
+        val reply = parseReply(
+            """{"reply":"","provider":"x","actions":[
+               {"tool":"set_timer","args":{"seconds":60,"label":null}}]}""",
+        )
+
+        assertEquals(mapOf("seconds" to "60"), reply!!.suggestions.single().args)
+    }
+
+    @Test
     fun theServerCannotMarkASuggestionAsAlreadyDone() {
         val reply = parseReply(
             """{"reply":"","provider":"x","actions":[

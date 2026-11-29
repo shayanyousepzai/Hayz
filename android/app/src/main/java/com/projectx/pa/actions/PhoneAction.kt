@@ -1,0 +1,86 @@
+package com.projectx.pa.actions
+
+import com.projectx.pa.chat.Suggestion
+import java.time.OffsetDateTime
+import java.time.format.DateTimeParseException
+
+/** What became of a suggestion. [WAITING] until you answer. */
+enum class ActionStatus { WAITING, DONE, DISMISSED, NO_APP, NOT_FOUND, SEVERAL, FAILED }
+
+/** Something the phone can do, with every detail already checked. */
+sealed interface PhoneAction {
+    data class Timer(val seconds: Int, val label: String?) : PhoneAction
+    data class Alarm(val hour: Int, val minute: Int, val label: String?) : PhoneAction
+    data class OpenApp(val name: String) : PhoneAction
+    data class Directions(val destination: String) : PhoneAction
+
+    /** @param startMs and [endMs] in milliseconds since 1970. */
+    data class CalendarEvent(val title: String, val startMs: Long, val endMs: Long, val location: String?) : PhoneAction
+}
+
+// The details each tool may carry (docs/03-AI-AND-MEMORY.md §3). Anything else is refused.
+private val ARGUMENTS = mapOf(
+    "set_timer" to setOf("seconds", "label"),
+    "set_alarm" to setOf("hour", "minute", "label"),
+    "open_app" to setOf("name"),
+    "open_navigation" to setOf("destination"),
+    "create_calendar_event" to setOf("title", "start", "end", "location"),
+)
+
+/** False for something this app cannot do yet, whatever its details are. */
+fun canEverRun(tool: String): Boolean = tool in ARGUMENTS
+
+/**
+ * The action a suggestion asks for, or null if it cannot be run: not built yet, a detail missing,
+ * extra or out of range, or a time that has passed. The phone checks again even though the server
+ * already has.
+ */
+fun phoneActionOf(suggestion: Suggestion, nowMs: Long): PhoneAction? {
+    val allowed = ARGUMENTS[suggestion.tool] ?: return null
+    val args = suggestion.args
+    if (!allowed.containsAll(args.keys)) return null
+
+    fun whole(name: String, range: IntRange): Int? = args[name]?.toIntOrNull()?.takeIf { it in range }
+
+    fun words(name: String, max: Int): String? = args[name]?.trim()
+        ?.takeIf { it.isNotEmpty() && it.codePointCount(0, it.length) <= max }
+
+    // A detail that may be left out must still be a good one if it is there.
+    fun badOptional(name: String, max: Int) = name in args && words(name, max) == null
+
+    fun time(name: String): Long? = try {
+        args[name]?.let { OffsetDateTime.parse(it).toInstant().toEpochMilli() }
+    } catch (_: DateTimeParseException) {
+        null
+    }
+
+    return when (suggestion.tool) {
+        "set_timer" -> {
+            val seconds = whole("seconds", 1..86_400)
+            if (seconds == null || badOptional("label", 80)) null else PhoneAction.Timer(seconds, words("label", 80))
+        }
+        "set_alarm" -> {
+            val hour = whole("hour", 0..23)
+            val minute = whole("minute", 0..59)
+            if (hour == null || minute == null || badOptional("label", 80)) {
+                null
+            } else {
+                PhoneAction.Alarm(hour, minute, words("label", 80))
+            }
+        }
+        "open_app" -> words("name", 60)?.let { PhoneAction.OpenApp(it) }
+        "open_navigation" -> words("destination", 200)?.let { PhoneAction.Directions(it) }
+        else -> {
+            val title = words("title", 200)
+            val start = time("start")
+            val end = time("end")
+            if (title == null || start == null || end == null || start <= nowMs || end <= start ||
+                badOptional("location", 200)
+            ) {
+                null
+            } else {
+                PhoneAction.CalendarEvent(title, start, end, words("location", 200))
+            }
+        }
+    }
+}

@@ -1,5 +1,6 @@
 package com.projectx.pa.chat
 
+import com.projectx.pa.actions.ActionStatus
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -91,6 +92,17 @@ class ChatSession(
         state = state.answered(id, result, clock())
         save()
         return result
+    }
+
+    /**
+     * Answers a suggestion once: [run] does it, or turns it down, and says what happened. Nothing
+     * happens if it was already answered.
+     */
+    suspend fun answerSuggestion(messageId: Long, index: Int, run: (Suggestion) -> ActionStatus) {
+        val waiting = state.suggestion(messageId, index)?.takeIf { it.status == ActionStatus.WAITING } ?: return
+        // Recorded on screen before anything is saved, so a second tap finds it answered.
+        state = state.answeredSuggestion(messageId, index, run(waiting))
+        save()
     }
 
     /** Starts an empty chat; the old one stays saved. Not while a reply is awaited. */

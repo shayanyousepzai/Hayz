@@ -1,12 +1,18 @@
 package com.projectx.pa.chat
 
+import com.projectx.pa.actions.ActionStatus
+
 enum class Role { USER, ASSISTANT }
 
 /** One message as the server wants it. */
 data class Turn(val role: Role, val text: String)
 
-/** Something the AI proposes the phone could do. In this stage it is only ever shown. */
-data class Suggestion(val tool: String, val args: Map<String, String>)
+/** Something the AI proposes the phone could do. Nothing runs without the phone checking it again. */
+data class Suggestion(
+    val tool: String,
+    val args: Map<String, String>,
+    val status: ActionStatus = ActionStatus.WAITING,
+)
 
 /**
  * One message on the screen. [failure] is set on a message that did not get through.
