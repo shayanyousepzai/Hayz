@@ -13,6 +13,9 @@ enum class VoiceProblem {
 
 /** What happens while the phone listens. */
 sealed interface EarEvent {
+    /** The microphone is open. [onPhone] is false when the sound may be sent to the maker's servers. */
+    data class Ready(val onPhone: Boolean) : EarEvent
+
     /** The words so far. They may still change. */
     data class Partial(val text: String) : EarEvent
 
@@ -47,6 +50,7 @@ interface Mouth {
  *
  * @param heard the words so far, while listening.
  * @param secondTry true when nothing was heard and the phone is listening once more.
+ * @param onPhone whether speech is turned into words on the phone itself; null until known.
  */
 data class VoiceState(
     val listening: Boolean = false,
@@ -54,6 +58,7 @@ data class VoiceState(
     val secondTry: Boolean = false,
     val speaking: Boolean = false,
     val problem: VoiceProblem? = null,
+    val onPhone: Boolean? = null,
 )
 
 /**
@@ -152,6 +157,7 @@ class Voice(
 
     private fun on(event: EarEvent, language: VoiceLanguage) {
         when (event) {
+            is EarEvent.Ready -> state = state.copy(onPhone = event.onPhone)
             is EarEvent.Partial -> state = state.copy(heard = event.text)
             is EarEvent.Heard -> {
                 val words = event.text.trim()

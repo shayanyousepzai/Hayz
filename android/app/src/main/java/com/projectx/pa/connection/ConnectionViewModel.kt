@@ -10,6 +10,7 @@ import com.projectx.pa.health.HealthClient
 import com.projectx.pa.health.HealthState
 import com.projectx.pa.settings.DeletedAll
 import com.projectx.pa.settings.deleteAllData
+import com.projectx.pa.voice.VoiceLanguage
 import java.io.IOException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -141,6 +142,16 @@ class ConnectionViewModel(application: Application) : AndroidViewModel(applicati
                 // Not remembered, so it is asked again next time.
             }
         }
+    }
+
+    fun setVoiceLanguage(language: VoiceLanguage) = work {
+        repository.setVoiceLanguage(language)
+        info = repository.info()
+    }
+
+    fun setReadAloud(on: Boolean) = work {
+        repository.setReadAloud(on)
+        info = repository.info()
     }
 
     fun setAi(on: Boolean) = work {

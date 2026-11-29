@@ -67,6 +67,16 @@ class VoiceTest {
     }
 
     @Test
+    fun theScreenSaysWhetherSpeechStaysOnThePhone() {
+        voice.listen(VoiceLanguage.ENGLISH)
+        assertNull(voice.state.onPhone)
+
+        ears.report(EarEvent.Ready(onPhone = false))
+
+        assertEquals(false, voice.state.onPhone)
+    }
+
+    @Test
     fun whatWasHeardIsHandedOnOnceAndTheMicrophoneCloses() {
         voice.listen(VoiceLanguage.ENGLISH)
 
