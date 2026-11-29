@@ -1,5 +1,11 @@
 package com.projectx.pa.ui.common
 
+import com.projectx.pa.ui.theme.BrandColors
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.foundation.border
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
@@ -50,15 +56,38 @@ import com.projectx.pa.connection.DisconnectResult
 import com.projectx.pa.connection.LinkStatus
 import com.projectx.pa.ui.theme.BrandTheme
 
-// Pieces of the calm look shared by the screens (branding/screen-designs/DESIGN-LOOK.md).
-// Flat paper and ink: no glow, no gradients, no glass. Names are kept from the earlier look so the
-// screens did not need to change; GlassCard is now a plain card and GradientButton a solid one.
+// Pieces of the glass look shared by the screens (branding/screen-designs/DESIGN-LOOK.md).
 
-/** The base of every screen: plain paper (or ink in dark mode), clear of bars and keyboard. */
+/** The edge of a glass pane: lit at the top left, shaded towards the bottom right. */
+@Composable
+fun glassEdge(): BorderStroke {
+    val colors = BrandTheme.colors
+    return BorderStroke(1.dp, Brush.linearGradient(listOf(colors.edge, colors.edgeFaint, colors.edge)))
+}
+
+/** Soft light behind the glass, which is what makes the panes look see-through. */
+private fun Modifier.backdrop(colors: BrandColors) = drawBehind {
+    drawRect(colors.background)
+    val spots = listOf(
+        Offset(size.width * 0.9f, size.height * 0.08f),
+        Offset(0f, size.height * 0.45f),
+        Offset(size.width * 0.85f, size.height * 0.85f),
+    )
+    spots.forEachIndexed { index, spot ->
+        val radius = size.maxDimension * 0.42f
+        drawCircle(Brush.radialGradient(listOf(colors.glows[index], Color.Transparent), spot, radius), radius, spot)
+    }
+}
+
+/** The base of every screen: the soft light, clear of bars and keyboard. */
 @Composable
 fun SignalScreen(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val colors = BrandTheme.colors
-    Surface(modifier = modifier.fillMaxSize(), color = colors.background, contentColor = colors.text) {
+    Surface(
+        modifier = modifier.fillMaxSize().backdrop(colors),
+        color = Color.Transparent,
+        contentColor = colors.text,
+    ) {
         Column(
             modifier = Modifier
                 .safeDrawingPadding()
@@ -98,7 +127,10 @@ fun BackBar(title: String, onBack: () -> Unit, trailing: @Composable () -> Unit 
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = onBack) {
+        IconButton(
+            onClick = onBack,
+            modifier = Modifier.background(BrandTheme.colors.surface, CircleShape).border(glassEdge(), CircleShape),
+        ) {
             Icon(painterResource(R.drawable.ic_back), contentDescription = stringResource(R.string.back))
         }
         FlowRow(
@@ -126,8 +158,9 @@ fun BackBar(title: String, onBack: () -> Unit, trailing: @Composable () -> Unit 
 fun Tag(text: String) {
     Surface(
         shape = CircleShape,
-        color = BrandTheme.colors.surfaceAlt,
+        color = BrandTheme.colors.surface,
         contentColor = BrandTheme.colors.textMuted,
+        border = glassEdge(),
     ) {
         Text(
             text,
@@ -172,8 +205,9 @@ fun StatusChip(status: LinkStatus, announce: Boolean = true) {
             Modifier
         },
         shape = CircleShape,
-        color = colors.surfaceAlt,
+        color = colors.surface,
         contentColor = colors.textMuted,
+        border = glassEdge(),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
@@ -186,15 +220,15 @@ fun StatusChip(status: LinkStatus, announce: Boolean = true) {
     }
 }
 
-/** A plain card: white paper with a hairline edge (a step lighter than the background in dark mode). */
+/** A pane of glass holding a few things. */
 @Composable
 fun GlassCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(26.dp),
         color = BrandTheme.colors.surface,
         contentColor = BrandTheme.colors.text,
-        border = BorderStroke(1.dp, BrandTheme.colors.outline),
+        border = glassEdge(),
     ) {
         Column(
             modifier = Modifier.padding(20.dp),
@@ -204,15 +238,15 @@ fun GlassCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.()
     }
 }
 
-/** A plain card laid out sideways, for a line in a list. It has no padding of its own. */
+/** A pane of glass laid out sideways, for a line in a list. It has no padding of its own. */
 @Composable
 fun GlassRow(content: @Composable RowScope.() -> Unit) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(24.dp),
         color = BrandTheme.colors.surface,
         contentColor = BrandTheme.colors.text,
-        border = BorderStroke(1.dp, BrandTheme.colors.outline),
+        border = glassEdge(),
     ) {
         Row(content = content)
     }
@@ -254,14 +288,14 @@ fun GlassButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier
             disabledContainerColor = colors.surface,
             disabledContentColor = colors.textMuted,
         ),
-        border = BorderStroke(1.dp, colors.outline),
+        border = glassEdge(),
         elevation = null,
     ) {
         Text(text, style = MaterialTheme.typography.labelLarge)
     }
 }
 
-/** The main button of a screen: solid ink (paper in dark mode). One per screen. */
+/** The main button of a screen: solid indigo. One per screen. */
 @Composable
 fun GradientButton(text: String, onClick: () -> Unit, enabled: Boolean = true) {
     val colors = BrandTheme.colors
@@ -314,12 +348,12 @@ fun MessageBox(
         maxLines = 4,
         isError = !fits,
         supportingText = counter?.let { { Text(it) } },
-        shape = RoundedCornerShape(26.dp),
+        shape = RoundedCornerShape(28.dp),
         colors = OutlinedTextFieldDefaults.colors(
             focusedContainerColor = colors.surface,
             unfocusedContainerColor = colors.surface,
-            focusedBorderColor = colors.textMuted,
-            unfocusedBorderColor = colors.outline,
+            focusedBorderColor = colors.accent,
+            unfocusedBorderColor = colors.edgeFaint,
             cursorColor = colors.text,
             focusedPlaceholderColor = colors.textMuted,
             unfocusedPlaceholderColor = colors.textMuted,

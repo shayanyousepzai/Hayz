@@ -1,7 +1,8 @@
 package com.projectx.pa.ui.voice
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.alpha
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -189,25 +189,17 @@ private fun LanguageChoice(chosen: VoiceLanguage, onChoose: (VoiceLanguage) -> U
     }
 }
 
-/** Opens the microphone, or closes it while it is open. Solid while it is open. */
+/** Opens the microphone, or closes it while it is open: a small glowing orb. */
 @Composable
 private fun MicButton(listening: Boolean, enabled: Boolean, onClick: () -> Unit) {
-    val colors = BrandTheme.colors
-    IconButton(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = Modifier
-            .size(56.dp)
-            .background(if (listening) colors.primary else colors.surfaceAlt, CircleShape),
-    ) {
-        Icon(
-            painterResource(R.drawable.ic_mic),
-            contentDescription = stringResource(if (listening) R.string.mic_stop else R.string.mic_label),
-            tint = when {
-                listening -> colors.onPrimary
-                enabled -> colors.text
-                else -> colors.textMuted
-            },
-        )
+    Box(contentAlignment = Alignment.Center) {
+        Orb(56.dp, listening, Modifier.alpha(if (enabled) 1f else 0.4f))
+        IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(56.dp)) {
+            Icon(
+                painterResource(R.drawable.ic_mic),
+                contentDescription = stringResource(if (listening) R.string.mic_stop else R.string.mic_label),
+                tint = Color.White,
+            )
+        }
     }
 }

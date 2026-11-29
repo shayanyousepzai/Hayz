@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Paper while the app opens in light mode; values-night/window.xml has the dark one. -->
-    <color name="brand_window">#F7F6F3</color>
+    <!-- Background while the app opens in light mode; values-night/window.xml has the dark one. -->
+    <color name="brand_window">#ECEDF7</color>
 </resources>

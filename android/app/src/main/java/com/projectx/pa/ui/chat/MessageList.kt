@@ -1,5 +1,6 @@
 package com.projectx.pa.ui.chat
 
+import com.projectx.pa.ui.common.glassEdge
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -18,7 +19,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -122,24 +122,27 @@ private fun MessageItem(
     }
 }
 
-/**
- * Your messages sit in a soft rounded bubble on the right. Replies are plain text on the page, the way
- * people read a note, with no bubble at all (branding/screen-designs/DESIGN-LOOK.md).
- */
+/** Both sides speak in glass bubbles; yours are tinted and sit on the right. */
 @Composable
 private fun Bubble(text: String, mine: Boolean) {
     val colors = BrandTheme.colors
     val speaker = stringResource(if (mine) R.string.you_said else R.string.pa_said)
     Surface(
         modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = speaker },
-        shape = RoundedCornerShape(20.dp),
-        color = if (mine) colors.surfaceAlt else Color.Transparent,
+        shape = RoundedCornerShape(
+            topStart = 22.dp,
+            topEnd = 22.dp,
+            bottomStart = if (mine) 22.dp else 6.dp,
+            bottomEnd = if (mine) 6.dp else 22.dp,
+        ),
+        color = if (mine) colors.surfaceAlt else colors.surface,
         contentColor = colors.text,
+        border = glassEdge(),
     ) {
         SelectionContainer {
             Text(
                 text,
-                modifier = if (mine) Modifier.padding(horizontal = 16.dp, vertical = 10.dp) else Modifier,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 11.dp),
                 // Each message reads in its own direction, for example right to left for Urdu.
                 style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content),
             )

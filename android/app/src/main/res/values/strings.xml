@@ -132,7 +132,19 @@
     <string name="setup_connected_hint">Your phone is connected.</string>
     <string name="home_finish_setup">Finish setup</string>
 
-    <string name="home_greeting">Hello. What’s up?</string>
+    <string name="home_tagline">Your assistant</string>
+    <string name="greeting_morning">Good morning!</string>
+    <string name="greeting_afternoon">Good afternoon!</string>
+    <string name="greeting_evening">Good evening!</string>
+    <string name="try_timer">Set a timer</string>
+    <string name="try_timer_words">Set a timer for 5 minutes</string>
+    <string name="try_note">Take a note</string>
+    <string name="try_note_words">"Take a note: "</string>
+    <string name="try_directions">Get directions</string>
+    <string name="try_directions_words">"Directions to "</string>
+    <string name="try_app">Open an app</string>
+    <string name="try_app_words">Open YouTube</string>
+    <string name="listening_stop">Tap to stop</string>
     <string name="ai_notice_title">Before you chat</string>
     <string name="ai_notice_text">When the real AI is on, your computer passes your messages to Google’s Gemini AI. On the free version Google may use what you send to improve its products, and people may read it.\n\nDon’t type passwords, card or ID numbers, or anything private. Messages asking me to remember something stay on your phone, though unusual wording can slip through. If you speak, your phone’s speech service may send the sound over the internet to turn it into words. You must be 18 or older.</string>
     <string name="ai_notice_accept">I understand</string>
