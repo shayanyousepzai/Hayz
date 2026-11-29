@@ -77,6 +77,9 @@ class ChatResponse(BaseModel):
     provider: str
 
 
+# Shown instead of a blank answer, when the AI gave no words and none of its actions passed the check.
+NOTHING_USABLE = "I couldn't turn that into an action. Please say it again with the day and time."
+
 _STATUS = {"provider_unavailable": 503, "provider_quota": 503, "provider_blocked": 422}
 
 
@@ -127,7 +130,7 @@ async def chat(
         (time.monotonic() - started) * 1000,
     )
     return ChatResponse(
-        reply=result.text,
+        reply=result.text or ("" if checked.actions else NOTHING_USABLE),
         actions=[ActionOut(id=a.id, tool=a.tool, args=a.args) for a in checked.actions],
         provider=result.provider,
     )

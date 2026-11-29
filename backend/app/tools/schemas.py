@@ -26,7 +26,12 @@ def _iso_text_only(value: Any) -> Any:
 
 
 # ISO 8601 text with an offset, e.g. "2026-11-28T18:00:00+05:30". Numbers and naive times are refused.
-IsoTime = Annotated[AwareDatetime, BeforeValidator(_iso_text_only)]
+# The description reaches the AI, which otherwise tends to leave the offset off.
+IsoTime = Annotated[
+    AwareDatetime,
+    BeforeValidator(_iso_text_only),
+    Field(description="ISO 8601 with the UTC offset, for example 2026-11-28T18:00:00+05:30"),
+]
 
 
 class ToolArgs(BaseModel):

@@ -158,7 +158,7 @@ git status
 3. Stop the server (**Ctrl+C**) and start it again.
 
 On the free tier Google may use what you send to improve its products, and people may read it. The
-model is `PA_GEMINI_MODEL` (default `gemini-3.8-flash`). If replies fail, the server window says why,
+model is `PA_GEMINI_MODEL` (default `gemini-3.5-flash-lite`, the quickest when tried). If replies fail, the server window says why,
 for example `HTTP 403` for a key that is not accepted. Set `PA_PROVIDER=fake` to go back.
 
 ### The pretend AI

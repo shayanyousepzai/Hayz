@@ -86,6 +86,46 @@ def test_bad_suggestions_from_the_ai_are_dropped(client, token, monkeypatch):
     assert [a["args"]["seconds"] for a in data["actions"]] == [10, 20, 30]
 
 
+def answering(monkeypatch, text, *calls):
+    async def fake_generate(self, messages, tools, context):
+        return ProviderResult(text=text, tool_calls=list(calls), provider="fake")
+
+    monkeypatch.setattr(provider_manager.ProviderManager, "generate", fake_generate)
+
+
+NO_OFFSET = ToolCall("create_reminder", {"text": "call home", "at": "2099-01-01T18:00:00"})
+
+
+def test_an_answer_with_nothing_usable_is_explained_not_left_blank(client, token, monkeypatch):
+    answering(monkeypatch, "", NO_OFFSET)
+    data = send(client, token, body("remind me")).json()
+    assert data["actions"] == []
+    assert data["reply"] == "I couldn't turn that into an action. Please say it again with the day and time."
+
+
+def test_the_ai_s_own_words_are_kept_when_its_action_is_dropped(client, token, monkeypatch):
+    answering(monkeypatch, "Which day?", NO_OFFSET)
+    assert send(client, token, body("remind me")).json()["reply"] == "Which day?"
+
+
+def test_an_action_needs_no_words(client, token, monkeypatch):
+    answering(monkeypatch, "", ToolCall("set_timer", {"seconds": 60}))
+    data = send(client, token, body("timer")).json()
+    assert data["reply"] == "" and [a["tool"] for a in data["actions"]] == ["set_timer"]
+
+
+def test_the_ai_is_told_that_times_need_the_phone_s_offset(client, token, monkeypatch):
+    seen = {}
+
+    async def spy(self, messages, tools, context):
+        seen.update(context=context)
+        return ProviderResult(text="ok", tool_calls=[], provider="fake")
+
+    monkeypatch.setattr(provider_manager.ProviderManager, "generate", spy)
+    send(client, token, body("hi", client_time="2026-11-28T17:00:00+05:30"))
+    assert "end with its UTC offset" in seen["context"].instructions
+
+
 def test_ai_receives_tools_instructions_and_trimmed_context(client, token, monkeypatch):
     seen = {}
 
