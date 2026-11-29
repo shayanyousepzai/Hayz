@@ -9,7 +9,7 @@ import androidx.compose.foundation.selection.selectable
 import com.projectx.pa.voice.VoiceLanguage
 import com.projectx.pa.ui.voice.nameOf
 import com.projectx.pa.ui.voice.LanguageChoice
-import com.projectx.pa.ui.common.glassEdge
+import com.projectx.pa.ui.common.glass
 import com.projectx.pa.ui.common.GlassRow
 import com.projectx.pa.ui.common.CatAvatar
 import androidx.compose.ui.res.painterResource
@@ -23,8 +23,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.border
-import androidx.compose.foundation.background
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
@@ -477,7 +475,7 @@ private fun Line(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            Modifier.size(40.dp).background(colors.surface, CircleShape).border(glassEdge(), CircleShape),
+            Modifier.size(40.dp).glass(CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             Icon(painterResource(icon), contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))

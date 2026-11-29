@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Box
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
@@ -32,7 +30,7 @@ import androidx.compose.ui.unit.dp
 import com.projectx.pa.R
 import com.projectx.pa.ui.common.ScrollingBody
 import com.projectx.pa.ui.common.SignalScreen
-import com.projectx.pa.ui.common.glassEdge
+import com.projectx.pa.ui.common.glass
 import com.projectx.pa.ui.theme.BrandTheme
 
 /** The whole screen while the microphone is open for a message. */
@@ -46,8 +44,7 @@ fun ListeningScreen(voice: VoiceUi) {
             onClick = voice.onMic,
             modifier = Modifier
                 .align(Alignment.End)
-                .background(BrandTheme.colors.surface, CircleShape)
-                .border(glassEdge(), CircleShape),
+                .glass(CircleShape),
         ) {
             Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.mic_stop))
         }
@@ -91,12 +88,11 @@ fun ListeningScreen(voice: VoiceUi) {
         Button(
             onClick = voice.onMic,
             shape = CircleShape,
-            border = glassEdge(),
             colors = ButtonDefaults.buttonColors(
-                containerColor = BrandTheme.colors.surface,
+                containerColor = Color.Transparent,
                 contentColor = BrandTheme.colors.text,
             ),
-            modifier = Modifier.heightIn(min = 52.dp),
+            modifier = Modifier.heightIn(min = 52.dp).glass(CircleShape),
         ) {
             Icon(painterResource(R.drawable.ic_stop), contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(10.dp))

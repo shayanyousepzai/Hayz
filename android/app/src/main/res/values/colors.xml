@@ -2,7 +2,7 @@
 <!-- Glass, light. Same values as GlassLight in ui/theme/Color.kt.
      For views outside Compose (splash screen, notifications). Compose uses ui/theme/Color.kt. -->
 <resources>
-    <color name="brand_background">#EEF0F2</color>
+    <color name="brand_background">#D7DEE7</color>
     <color name="brand_surface">#FFFFFF</color>
     <color name="brand_surface_alt">#14000000</color>
     <color name="brand_text">#141416</color>
