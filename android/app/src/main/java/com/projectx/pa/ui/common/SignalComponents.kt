@@ -34,9 +34,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -51,32 +48,21 @@ import com.projectx.pa.chat.counterFor
 import com.projectx.pa.chat.fitsInOneMessage
 import com.projectx.pa.connection.DisconnectResult
 import com.projectx.pa.connection.LinkStatus
-import com.projectx.pa.ui.theme.BrandTextStyles
 import com.projectx.pa.ui.theme.BrandTheme
 
-// Pieces of the Signal look shared by the screens (branding/screen-designs/DESIGN-LOOK.md).
+// Pieces of the calm look shared by the screens (branding/screen-designs/DESIGN-LOOK.md).
+// Flat paper and ink: no glow, no gradients, no glass. Names are kept from the earlier look so the
+// screens did not need to change; GlassCard is now a plain card and GradientButton a solid one.
 
-private val GlassFill = Color.White.copy(alpha = 0.05f)
-private val GlassEdge = Color.White.copy(alpha = 0.12f)
-
-/** The base of every screen: deep ink with a faint blue glow at the top, clear of bars and keyboard. */
+/** The base of every screen: plain paper (or ink in dark mode), clear of bars and keyboard. */
 @Composable
 fun SignalScreen(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val colors = BrandTheme.colors
     Surface(modifier = modifier.fillMaxSize(), color = colors.background, contentColor = colors.text) {
         Column(
             modifier = Modifier
-                .drawBehind {
-                    drawRect(
-                        Brush.radialGradient(
-                            colors = listOf(colors.primary.copy(alpha = 0.22f), Color.Transparent),
-                            center = center.copy(y = 0f),
-                            radius = size.width,
-                        ),
-                    )
-                }
                 .safeDrawingPadding()
-                .padding(horizontal = 24.dp, vertical = 16.dp),
+                .padding(horizontal = 20.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             content = content,
         )
@@ -135,16 +121,19 @@ fun BackBar(title: String, onBack: () -> Unit, trailing: @Composable () -> Unit 
     }
 }
 
-/** A small capital label in a glass pill, for example PRACTICE AI. */
+/** A small quiet label, for example "Practice AI". */
 @Composable
 fun Tag(text: String) {
     Surface(
         shape = CircleShape,
-        color = GlassFill,
-        contentColor = BrandTheme.colors.accentGlow,
-        border = BorderStroke(1.dp, GlassEdge),
+        color = BrandTheme.colors.surfaceAlt,
+        contentColor = BrandTheme.colors.textMuted,
     ) {
-        Text(text, style = BrandTextStyles.mono, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
+        Text(
+            text,
+            style = MaterialTheme.typography.labelMedium,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+        )
     }
 }
 
@@ -170,7 +159,7 @@ fun StatusChip(status: LinkStatus, announce: Boolean = true) {
     val (label, dot) = when (status) {
         LinkStatus.NOT_CHECKED -> R.string.chip_not_checked to colors.textMuted
         LinkStatus.CHECKING -> R.string.chip_checking to colors.warning
-        LinkStatus.ONLINE -> R.string.chip_online to colors.accentGlow
+        LinkStatus.ONLINE -> R.string.chip_online to colors.success
         LinkStatus.OFFLINE -> R.string.chip_offline to colors.error
         LinkStatus.SETUP_NEEDED -> R.string.chip_setup_needed to colors.warning
         LinkStatus.AI_OFF -> R.string.chip_ai_off to colors.textMuted
@@ -183,29 +172,29 @@ fun StatusChip(status: LinkStatus, announce: Boolean = true) {
             Modifier
         },
         shape = CircleShape,
-        color = GlassFill,
-        contentColor = colors.text,
-        border = BorderStroke(1.dp, GlassEdge),
+        color = colors.surfaceAlt,
+        contentColor = colors.textMuted,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.size(8.dp).background(dot, CircleShape))
-            Text(stringResource(label), style = BrandTextStyles.mono)
+            Box(Modifier.size(7.dp).background(dot, CircleShape))
+            Text(stringResource(label), style = MaterialTheme.typography.labelMedium)
         }
     }
 }
 
+/** A plain card: white paper with a hairline edge (a step lighter than the background in dark mode). */
 @Composable
 fun GlassCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        color = GlassFill,
+        color = BrandTheme.colors.surface,
         contentColor = BrandTheme.colors.text,
-        border = BorderStroke(1.dp, GlassEdge),
+        border = BorderStroke(1.dp, BrandTheme.colors.outline),
     ) {
         Column(
             modifier = Modifier.padding(20.dp),
@@ -215,15 +204,15 @@ fun GlassCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.()
     }
 }
 
-/** A glass card laid out sideways, for a line in a list. It has no padding of its own. */
+/** A plain card laid out sideways, for a line in a list. It has no padding of its own. */
 @Composable
 fun GlassRow(content: @Composable RowScope.() -> Unit) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        color = GlassFill,
+        shape = RoundedCornerShape(18.dp),
+        color = BrandTheme.colors.surface,
         contentColor = BrandTheme.colors.text,
-        border = BorderStroke(1.dp, GlassEdge),
+        border = BorderStroke(1.dp, BrandTheme.colors.outline),
     ) {
         Row(content = content)
     }
@@ -253,42 +242,45 @@ fun DisconnectNotice(result: DisconnectResult) {
 /** A quiet button, for moving between screens and for second choices. */
 @Composable
 fun GlassButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+    val colors = BrandTheme.colors
     Button(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.heightIn(min = 56.dp),
-        shape = RoundedCornerShape(16.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = GlassFill, contentColor = BrandTheme.colors.text),
-        border = BorderStroke(1.dp, GlassEdge),
+        modifier = modifier.heightIn(min = 52.dp),
+        shape = CircleShape,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = colors.surface,
+            contentColor = colors.text,
+            disabledContainerColor = colors.surface,
+            disabledContentColor = colors.textMuted,
+        ),
+        border = BorderStroke(1.dp, colors.outline),
+        elevation = null,
     ) {
-        Text(text, style = MaterialTheme.typography.titleMedium)
+        Text(text, style = MaterialTheme.typography.labelLarge)
     }
 }
 
-/** The main button of a screen: a diagonal gradient from glow to accent. */
+/** The main button of a screen: solid ink (paper in dark mode). One per screen. */
 @Composable
 fun GradientButton(text: String, onClick: () -> Unit, enabled: Boolean = true) {
     val colors = BrandTheme.colors
-    val gradient = Brush.linearGradient(listOf(colors.accentGlow, colors.primary))
     Button(
         onClick = onClick,
         enabled = enabled,
         shape = CircleShape,
         colors = ButtonDefaults.buttonColors(
-            containerColor = Color.Transparent,
+            containerColor = colors.primary,
             contentColor = colors.onPrimary,
-            disabledContainerColor = Color.Transparent,
+            disabledContainerColor = colors.surfaceAlt,
             disabledContentColor = colors.textMuted,
         ),
+        elevation = null,
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .background(
-                brush = if (enabled) gradient else Brush.linearGradient(listOf(colors.surface, colors.surface)),
-                shape = CircleShape,
-            ),
+            .heightIn(min = 52.dp),
     ) {
-        Text(text, style = MaterialTheme.typography.titleMedium)
+        Text(text, style = MaterialTheme.typography.labelLarge)
     }
 }
 
@@ -322,21 +314,27 @@ fun MessageBox(
         maxLines = 4,
         isError = !fits,
         supportingText = counter?.let { { Text(it) } },
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(26.dp),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = GlassFill,
-            unfocusedContainerColor = GlassFill,
-            unfocusedBorderColor = GlassEdge,
+            focusedContainerColor = colors.surface,
+            unfocusedContainerColor = colors.surface,
+            focusedBorderColor = colors.textMuted,
+            unfocusedBorderColor = colors.outline,
+            cursorColor = colors.text,
             focusedPlaceholderColor = colors.textMuted,
             unfocusedPlaceholderColor = colors.textMuted,
         ),
         trailingIcon = {
+            // A filled round button once there is something to send, like other chat apps.
             IconButton(
                 onClick = onSend,
                 enabled = canSend && fits && text.isNotBlank(),
+                modifier = Modifier.padding(end = 4.dp),
                 colors = IconButtonDefaults.iconButtonColors(
-                    contentColor = colors.accentGlow,
-                    disabledContentColor = colors.textMuted.copy(alpha = 0.5f),
+                    containerColor = colors.primary,
+                    contentColor = colors.onPrimary,
+                    disabledContainerColor = colors.surfaceAlt,
+                    disabledContentColor = colors.textMuted,
                 ),
             ) {
                 Icon(painterResource(R.drawable.ic_send), contentDescription = stringResource(R.string.send))

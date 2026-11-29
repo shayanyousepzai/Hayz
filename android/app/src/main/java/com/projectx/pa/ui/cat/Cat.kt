@@ -17,13 +17,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.stringResource
@@ -36,22 +33,21 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import com.projectx.pa.ui.theme.BrandTextStyles
 import com.projectx.pa.ui.theme.BrandTheme
 import com.projectx.pa.ui.theme.MASCOT_FRAME_PX
 import com.projectx.pa.ui.theme.MASCOT_MIN_ANIMATED_DP
 import com.projectx.pa.ui.theme.MascotState
 import kotlinx.coroutines.delay
 
-/** The large cat in its light halo, with its words underneath. */
+/** The large cat on its own, with its words underneath. No halo or rings: the cat is enough. */
 @Composable
 fun CatHero(mood: CatMood, moving: Boolean, size: Dp = 176.dp) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Cat(mood.pose, size, moving, rings = true)
-        CatWords(mood, BrandTextStyles.mono)
+        Cat(mood.pose, size, moving)
+        CatWords(mood, MaterialTheme.typography.bodyMedium)
     }
 }
 
@@ -63,15 +59,15 @@ fun CatRow(mood: CatMood, moving: Boolean) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Cat(mood.pose, MASCOT_MIN_ANIMATED_DP.dp, moving, rings = false)
-        CatWords(mood, MaterialTheme.typography.titleMedium)
+        Cat(mood.pose, MASCOT_MIN_ANIMATED_DP.dp, moving)
+        CatWords(mood, MaterialTheme.typography.bodyLarge)
     }
 }
 
 /** The cat's words alone, for when there is no room to draw it. */
 @Composable
 fun CatSays(mood: CatMood) {
-    CatWords(mood, MaterialTheme.typography.titleMedium)
+    CatWords(mood, MaterialTheme.typography.bodyLarge)
 }
 
 @Composable
@@ -92,7 +88,7 @@ private fun CatWords(mood: CatMood, style: TextStyle) {
  * because the words next to it say the same thing.
  */
 @Composable
-private fun Cat(pose: MascotState, size: Dp, moving: Boolean, rings: Boolean) {
+private fun Cat(pose: MascotState, size: Dp, moving: Boolean) {
     val colors = BrandTheme.colors
     val art = catArt(pose)
     // Back to front, as the brand says. Light backgrounds have no rim.
@@ -119,27 +115,9 @@ private fun Cat(pose: MascotState, size: Dp, moving: Boolean, rings: Boolean) {
 
     val density = LocalDensity.current
     val side = with(density) { catPixelSize(size.toPx(), MASCOT_MIN_ANIMATED_DP.dp.toPx()) }
-    val area = with(density) { (side * if (rings) 1.7f else 1.3f).toDp() }
+    val area = with(density) { side.toDp() }
 
     Canvas(Modifier.size(area)) {
-        // Signal look: a soft blue light behind the cat, never on it.
-        drawCircle(
-            Brush.radialGradient(
-                listOf(colors.primary.copy(alpha = 0.55f), Color.Transparent),
-                center = center,
-                radius = side * 0.65f,
-            ),
-            radius = side * 0.65f,
-        )
-        if (rings) {
-            val line = 1.dp.toPx()
-            drawCircle(colors.primary.copy(alpha = 0.55f), radius = side * 0.68f, style = Stroke(line))
-            drawCircle(
-                colors.primary.copy(alpha = 0.22f),
-                radius = side * 0.83f,
-                style = Stroke(line, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx()))),
-            )
-        }
         val topLeft = Offset((this.size.width - side) / 2, (this.size.height - side) / 2)
         for ((image, tint) in layers) {
             drawImage(

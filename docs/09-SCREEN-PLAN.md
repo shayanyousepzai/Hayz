@@ -119,9 +119,9 @@ The back button always returns to the screen you came from. There is no bar of t
 
 ## 5. What each screen shows
 
-The look is **Signal** ([design note](../branding/screen-designs/DESIGN-LOOK.md),
-[preview](../branding/screen-designs/premium-look-preview.html)): deep dark background, electric blue
-and cyan glow, glass-like cards, the black cat in a light halo. The sketches below show layout only.
+The look is **Calm** ([design note](../branding/screen-designs/DESIGN-LOOK.md), D-047, replacing
+Signal): warm paper and ink, flat cards, no glow, and the black cat on its own. It follows the phone's
+light or dark setting. The sketches below show layout only.
 
 ### Home
 ```

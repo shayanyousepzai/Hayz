@@ -1,8 +1,6 @@
 package com.projectx.pa.ui.chat
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -21,7 +19,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -42,7 +39,6 @@ import com.projectx.pa.chat.canRetry
 import com.projectx.pa.chat.detailsOf
 import com.projectx.pa.chat.waitFor
 import com.projectx.pa.ui.common.GlassCard
-import com.projectx.pa.ui.theme.BrandTextStyles
 import com.projectx.pa.ui.theme.BrandTheme
 
 /** The conversation, newest at the bottom, staying there as messages arrive. */
@@ -89,10 +85,10 @@ private fun MessageItem(
         modifier = Modifier
             .fillMaxWidth()
             // Space on the other side shows at a glance who is speaking.
-            .padding(start = if (mine) 48.dp else 0.dp, end = if (mine) 0.dp else 48.dp)
+            .padding(start = if (mine) 56.dp else 0.dp, end = if (mine) 0.dp else 24.dp)
             .then(if (announce) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier),
         horizontalAlignment = if (mine) Alignment.End else Alignment.Start,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         if (message.text.isNotEmpty()) Bubble(message.text, mine)
         for (suggestion in message.suggestions) SuggestionCard(suggestion)
@@ -116,34 +112,24 @@ private fun MessageItem(
     }
 }
 
-/** Your messages in the blue gradient, replies in glass (branding/screen-designs/DESIGN-LOOK.md). */
+/**
+ * Your messages sit in a soft rounded bubble on the right. Replies are plain text on the page, the way
+ * people read a note, with no bubble at all (branding/screen-designs/DESIGN-LOOK.md).
+ */
 @Composable
 private fun Bubble(text: String, mine: Boolean) {
     val colors = BrandTheme.colors
-    val shape = RoundedCornerShape(
-        topStart = 16.dp,
-        topEnd = 16.dp,
-        bottomStart = if (mine) 16.dp else 5.dp,
-        bottomEnd = if (mine) 5.dp else 16.dp,
-    )
     val speaker = stringResource(if (mine) R.string.you_said else R.string.pa_said)
     Surface(
         modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = speaker },
-        shape = shape,
-        color = if (mine) Color.Transparent else Color.White.copy(alpha = 0.06f),
-        contentColor = if (mine) colors.onPrimary else colors.text,
-        border = if (mine) null else BorderStroke(1.dp, Color.White.copy(alpha = 0.12f)),
+        shape = RoundedCornerShape(20.dp),
+        color = if (mine) colors.surfaceAlt else Color.Transparent,
+        contentColor = colors.text,
     ) {
-        SelectionContainer(
-            if (mine) {
-                Modifier.background(Brush.linearGradient(listOf(colors.accentGlow, colors.primary)))
-            } else {
-                Modifier
-            },
-        ) {
+        SelectionContainer {
             Text(
                 text,
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                modifier = if (mine) Modifier.padding(horizontal = 16.dp, vertical = 10.dp) else Modifier,
                 // Each message reads in its own direction, for example right to left for Urdu.
                 style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content),
             )
@@ -168,7 +154,7 @@ private fun SuggestionCard(suggestion: Suggestion) {
         }
         Text(
             stringResource(R.string.suggestion_later),
-            style = BrandTextStyles.mono,
+            style = MaterialTheme.typography.bodySmall,
             color = BrandTheme.colors.textMuted,
         )
     }
