@@ -1,37 +1,53 @@
-# App look: Signal (decided, D-038)
+# App look: Calm (decided, D-047)
 
-Dark-first, glowing and techy. The black cat is never changed (D-006); it sits inside a light halo.
-Preview: open `premium-look-preview.html` in a browser (home, chat, and the spoken-yes call check).
+Replaces the Signal glow look (D-038). The owner found it "AI slop" and asked for something
+premium, beautiful and human, like the apps of the big AI assistants, without being fancy.
 
-## Colours (dark)
+## The idea in one line
 
-| Role | Value | Use |
-|---|---|---|
-| Background | `#07080C` | Screen base, with a faint blue glow at the top and a fine grid |
-| Accent | `#7C9CFF` | Buttons, own chat bubbles, rings |
-| Glow | `#38E1FF` | Highlights, status dots, small labels, mic button |
-| On accent | `#0A1445` | Text on accent buttons |
-| Text | `#EEF0F6` | Main text |
-| Muted text | `#8D93A6` | Captions and mono labels |
-| Warning | `#FFC15C` | "Needs your yes" states |
-| Glass | white at 5-10% with a 1px white 10-15% edge | Cards, assistant bubbles, tiles |
+Paper and ink. The screens stay quiet so the black cat is the one character on them.
 
-Buttons and the mic use a diagonal gradient from glow to accent. The glow around them is the accent at about 55-70%.
+## Rules
 
-## Type
+1. **Flat.** No glow, no gradients, no glass, no rings or halos, no background grid.
+2. **Ink buttons.** The main button is solid ink on paper (paper on ink in dark mode). One per screen.
+   Quiet buttons are white with a hairline edge.
+3. **Colour means something.** Green dot for online, amber for warnings, red for errors, blue for links.
+   Never decoration.
+4. **Chat reads like a note.** Your messages sit in a soft grey bubble on the right. Replies are plain
+   text on the page, with no bubble.
+5. **Plain words, normal case.** "Online", "Practice AI". No capitals-in-a-pill labels, no code font
+   for labels. The code font is only for the Setup command and code.
+6. **Follows the phone.** Light when the phone is light, dark when it is dark.
+7. **The cat is never changed** (D-006). It stands on the page with nothing behind it; in dark mode
+   it keeps its pale outline so it can be seen.
 
-Space Grotesk for titles, IBM Plex Sans for text, IBM Plex Mono for small capital labels such as `ONLINE` or `PHONE CALL`.
-This follows type set A in `branding/typography`, decided in D-042 together with Silkscreen for tiny
-status words.
+## Colours
 
-## Screens in the preview
+| Role | Light | Dark | Use |
+|---|---|---|---|
+| Background | `#F7F6F3` | `#161514` | Every screen. Warm, never pure white or pure black |
+| Surface | `#FFFFFF` | `#1F1E1C` | Cards, the message box, quiet buttons |
+| Surface alt | `#EFEDE8` | `#2A2926` | Your chat bubbles, labels, the microphone button |
+| Text | `#1B1A18` | `#EDEBE7` | Main text |
+| Muted text | `#66625C` | `#A29E97` | Captions, the cat's words, dates |
+| Primary | `#1B1A18` | `#EDEBE7` | Main button and send button |
+| On primary | `#FFFFFF` | `#161514` | Text on the main button |
+| Accent | `#3553C1` | `#9DB0FF` | Links and focus only |
+| Outline | `#E2DFD8` | `#353330` | Hairline edges |
+| Success | `#2D7A4B` | `#7CC89B` | Online dot |
+| Warning | `#8A5800` | `#E8B661` | Warnings |
+| Error | `#B3261E` | `#F2958C` | Errors |
 
-1. **Home:** cat with halo and rings, live voice wave, quick actions (timer, call, message, notes), big mic button.
-2. **Chat:** gradient bubbles for the owner, glass bubbles for the assistant, small mono status tags.
-3. **Call check:** name, number ending, and the "say yes or tap" buttons required by D-034.
+The code copy of these is `android/app/src/main/java/com/projectx/pa/ui/theme/Color.kt`.
 
-## Not decided yet
+## Type (fonts as D-042)
 
-- Light mode design: made later, before release (D-043). The older Ink & Signal light values in `colour-system/tokens.json` are a starting point.
-- Spoken voice (Q-07). The cat's movement is decided (D-044).
-- The older palettes in `tokens.json` stay as proposals; this note refines the dark side of Ink & Signal.
+- **IBM Plex Sans** for almost everything: titles (semi-bold), text, buttons, labels.
+- **Space Grotesk**, medium weight, only for the big greeting and empty-screen titles.
+- **IBM Plex Mono** only for the Setup command and code.
+
+## Shapes
+
+Rounded but not bubbly: cards 20 dp, list rows 18 dp, buttons and the message box fully round.
+Screen edges 20 dp. No shadows.

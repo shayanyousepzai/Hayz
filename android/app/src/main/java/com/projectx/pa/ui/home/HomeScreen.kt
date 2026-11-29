@@ -21,8 +21,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -85,7 +83,7 @@ fun HomeScreen(
                     if (catSize > 0.dp) CatHero(mood, catMoves, catSize)
                     Text(
                         stringResource(R.string.home_greeting),
-                        style = MaterialTheme.typography.headlineSmall,
+                        style = MaterialTheme.typography.headlineMedium,
                         textAlign = TextAlign.Center,
                     )
                     Row(
@@ -128,7 +126,7 @@ fun HomeScreen(
     }
 }
 
-/** Voice is not built yet, so the button is dimmed and says so when tapped. */
+/** Voice is not built yet, so the button is quiet and says so when tapped. */
 @Composable
 private fun MicButton(onClick: () -> Unit) {
     val colors = BrandTheme.colors
@@ -136,13 +134,12 @@ private fun MicButton(onClick: () -> Unit) {
         onClick = onClick,
         modifier = Modifier
             .size(56.dp)
-            .alpha(0.4f)
-            .background(Brush.linearGradient(listOf(colors.accentGlow, colors.primary)), CircleShape),
+            .background(colors.surfaceAlt, CircleShape),
     ) {
         Icon(
             painterResource(R.drawable.ic_mic),
             contentDescription = stringResource(R.string.mic_label),
-            tint = colors.onPrimary,
+            tint = colors.textMuted,
         )
     }
 }
