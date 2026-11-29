@@ -1,5 +1,7 @@
 package com.projectx.pa.chat
 
+import com.projectx.pa.actions.ActionStatus
+
 /**
  * The chat on the screen.
  *
@@ -34,6 +36,25 @@ data class ChatState(
             latestFailure = kept,
         )
     }
+
+    /** The suggestion at [index] under a message, or null if there is none. */
+    fun suggestion(messageId: Long, index: Int): Suggestion? =
+        messages.find { it.id == messageId }?.suggestions?.getOrNull(index)
+
+    /** Records what became of one suggestion. */
+    fun answeredSuggestion(messageId: Long, index: Int, status: ActionStatus): ChatState = copy(
+        messages = messages.map { message ->
+            if (message.id != messageId) {
+                message
+            } else {
+                message.copy(
+                    suggestions = message.suggestions.mapIndexed { i, suggestion ->
+                        if (i == index) suggestion.copy(status = status) else suggestion
+                    },
+                )
+            }
+        },
+    )
 
     /** Sends a failed message again, as the newest one. */
     fun retrying(id: Long, at: Long = 0): ChatState {

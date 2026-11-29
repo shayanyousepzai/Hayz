@@ -22,8 +22,11 @@ private fun cut(text: String): String =
  * failed and empty replies are left out, and the newest message is always kept.
  */
 fun historyToSend(messages: List<ChatMessage>): List<Turn> {
-    val usable = messages.filter { it.failure == null && it.text.isNotEmpty() }
-        .map { Turn(it.role, cut(it.text)) }
+    val usable = messages.filter { it.failure == null }
+        .mapNotNull { message ->
+            val text = message.text.ifEmpty { cardNote(message) }
+            if (text.isEmpty()) null else Turn(message.role, cut(text))
+        }
         .takeLast(MAX_TURNS)
 
     var total = 0
@@ -38,3 +41,14 @@ fun historyToSend(messages: List<ChatMessage>): List<Turn> {
     }
     return kept
 }
+
+/**
+ * Stands for a reply that was only a card. Without it the AI sees its earlier requests unanswered and
+ * proposes them again. It carries no details and not what became of them (D-026).
+ */
+private fun cardNote(message: ChatMessage): String =
+    if (message.suggestions.isEmpty()) {
+        ""
+    } else {
+        "[Card shown for: ${message.suggestions.joinToString { it.tool }}. That request is dealt with.]"
+    }

@@ -12,12 +12,17 @@ class DeleteAllDataTest {
 
     private fun delete(
         chatsGo: Boolean = true,
+        notesGo: Boolean = true,
         connection: () -> DisconnectResult? = { DisconnectResult.SERVER_TOLD },
     ) = runBlocking {
         deleteAllData(
             deleteChats = {
                 done += "chats"
                 chatsGo
+            },
+            deleteNotes = {
+                done += "notes"
+                notesGo
             },
             forgetConnection = {
                 done += "connection"
@@ -27,9 +32,15 @@ class DeleteAllDataTest {
     }
 
     @Test
-    fun itRemovesTheChatsAndTheConnection() {
+    fun itRemovesTheChatsTheNotesAndTheConnection() {
         assertEquals(DeletedAll(complete = true, DisconnectResult.SERVER_TOLD), delete())
-        assertEquals(listOf("chats", "connection"), done)
+        assertEquals(listOf("chats", "notes", "connection"), done)
+    }
+
+    @Test
+    fun notesThatWillNotGoAreReported() {
+        assertEquals(DeletedAll(complete = false, DisconnectResult.SERVER_TOLD), delete(notesGo = false))
+        assertEquals(listOf("chats", "notes", "connection"), done)
     }
 
     @Test
@@ -42,7 +53,7 @@ class DeleteAllDataTest {
     @Test
     fun chatsThatWillNotGoStillLeaveTheConnectionForgottenAndAreReported() {
         assertEquals(DeletedAll(complete = false, DisconnectResult.SERVER_TOLD), delete(chatsGo = false))
-        assertEquals(listOf("chats", "connection"), done)
+        assertEquals(listOf("chats", "notes", "connection"), done)
     }
 
     @Test

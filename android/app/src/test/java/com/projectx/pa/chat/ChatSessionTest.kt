@@ -11,6 +11,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.projectx.pa.actions.ActionStatus
 
 class ChatSessionTest {
 
@@ -236,6 +237,116 @@ class ChatSessionTest {
         assertEquals(listOf("remember my locker is 14"), store.texts(1))
         assertTrue(store.chats.getValue(1).messages.single().localOnly)
         assertNull(session.state.waitingFor)
+    }
+
+    private suspend fun suggested(): ChatSession {
+        answer = ChatResult.Reply("", listOf(Suggestion("set_timer", mapOf("seconds" to "60"))), "fake")
+        return session().apply {
+            load()
+            say("timer")
+        }
+    }
+
+    @Test
+    fun aSuggestionRunsOnlyOnceAndTheResultIsSaved() = runBlocking {
+        val session = suggested()
+        val ran = mutableListOf<Suggestion>()
+        val run = { s: Suggestion ->
+            ran += s
+            ActionStatus.DONE
+        }
+
+        session.answerSuggestion(2, 0, run)
+        session.answerSuggestion(2, 0, run)
+
+        assertEquals(1, ran.size)
+        assertEquals(ActionStatus.DONE, session.state.messages.last().suggestions.single().status)
+        val reopened = session().apply { load() }
+        assertEquals(ActionStatus.DONE, reopened.state.messages.last().suggestions.single().status)
+    }
+
+    @Test
+    fun aSecondTapWhileTheFirstIsStillRunningDoesNothing() = runBlocking {
+        val session = suggested()
+        val gate = CompletableDeferred<Unit>()
+        var runs = 0
+        val run: suspend (Suggestion) -> ActionStatus = {
+            runs++
+            gate.await()
+            ActionStatus.DONE
+        }
+
+        val first = launch { session.answerSuggestion(2, 0, run) }
+        yield()
+        val second = launch { session.answerSuggestion(2, 0, run) }
+        yield()
+        gate.complete(Unit)
+        first.join()
+        second.join()
+
+        assertEquals(1, runs)
+        assertEquals(ActionStatus.DONE, session.state.messages.last().suggestions.single().status)
+    }
+
+    @Test
+    fun aChatCannotBeLeftWhileItsActionIsRunning() = runBlocking {
+        val session = suggested()
+        val gate = CompletableDeferred<Unit>()
+        val running = launch {
+            session.answerSuggestion(2, 0) {
+                gate.await()
+                ActionStatus.DONE
+            }
+        }
+        yield()
+
+        assertFalse(session.newChat())
+        assertFalse(session.open(99))
+
+        gate.complete(Unit)
+        running.join()
+        assertTrue(session.newChat())
+    }
+
+    @Test
+    fun anActionFinishingAfterItsChatWasDeletedBringsNothingBack() = runBlocking {
+        val session = suggested()
+        val gate = CompletableDeferred<Unit>()
+        val running = launch {
+            session.answerSuggestion(2, 0) {
+                gate.await()
+                ActionStatus.DONE
+            }
+        }
+        yield()
+        session.deleteAll()
+
+        gate.complete(Unit)
+        running.join()
+
+        assertTrue(store.chats.isEmpty())
+        assertEquals(ChatState(), session.state)
+    }
+
+    @Test
+    fun aDismissedSuggestionCannotBeRunLater() = runBlocking {
+        val session = suggested()
+
+        session.answerSuggestion(2, 0) { ActionStatus.DISMISSED }
+        session.answerSuggestion(2, 0) { throw AssertionError("ran after being dismissed") }
+
+        assertEquals(ActionStatus.DISMISSED, session.state.messages.last().suggestions.single().status)
+    }
+
+    @Test
+    fun answeringASuggestionThatIsNotThereDoesNothing() = runBlocking {
+        val session = suggested()
+        val before = session.state
+
+        session.answerSuggestion(2, 5) { throw AssertionError("ran") }
+        session.answerSuggestion(99, 0) { throw AssertionError("ran") }
+
+        assertEquals(before, session.state)
     }
 
     @Test

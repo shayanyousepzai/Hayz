@@ -5,6 +5,21 @@
     <string name="screen_chat">Chat</string>
     <string name="screen_history">History</string>
     <string name="screen_settings">Settings</string>
+    <string name="screen_notes">Notes</string>
+    <string name="button_new_note">New note</string>
+    <string name="button_save">Save</string>
+    <string name="note_change">Change note</string>
+    <string name="note_hint">Write a note</string>
+    <string name="note_too_long">Too long for one note.</string>
+    <string name="notes_empty_title">No notes yet</string>
+    <string name="notes_empty_hint">Write one here, or ask P.A. to take a note. Notes stay on this phone.</string>
+    <string name="notes_unreadable">Notes couldn’t be read.</string>
+    <string name="notes_not_saved">That note couldn’t be saved. Try again.</string>
+    <string name="delete_note_label">Delete note: %1$s</string>
+    <string name="delete_note_question">Delete this note?</string>
+    <string name="delete_note_warning">It will be removed from this phone. This can’t be undone.</string>
+    <string name="delete_notes_question">Delete all notes?</string>
+    <string name="delete_notes_warning">Every note will be removed from this phone. This can’t be undone.</string>
     <string name="back">Back</string>
 
     <string name="cat_ready">Ready</string>
@@ -54,7 +69,18 @@
     </plurals>
 
     <string name="suggestion_title">Suggestion: %1$s</string>
-    <string name="suggestion_later">Phone actions come later</string>
+    <string name="suggestion_later">P.A. can’t do this yet.</string>
+    <string name="suggestion_do">Do it</string>
+    <string name="suggestion_no">No thanks</string>
+    <string name="suggestion_expired">This has expired. Ask again if you still want it.</string>
+    <string name="suggestion_unusable">This can’t be done: a detail is missing or its time has passed.</string>
+    <string name="result_done">Handed to your phone. Check the app that opened.</string>
+    <string name="result_note_saved">Saved in your notes.</string>
+    <string name="result_dismissed">You said no. Nothing was done.</string>
+    <string name="result_no_app">No app on this phone can do that.</string>
+    <string name="result_not_found">No app with that name was found.</string>
+    <string name="result_several">More than one app matches. Ask again with its full name.</string>
+    <string name="result_failed">That didn’t work.</string>
     <string name="tool_open_app">Open app</string>
     <string name="tool_set_alarm">Alarm</string>
     <string name="tool_set_timer">Timer</string>
@@ -158,12 +184,12 @@
     <string name="privacy_google">On Google’s free version, what you send may be used to improve its products and read by people, so don’t type anything private.</string>
     <string name="privacy_remember">Messages asking P.A. to remember something are not sent, though unusual wording can slip through.</string>
     <string name="privacy_server">The server keeps no message text.</string>
-    <string name="privacy_phone">Your chats are saved on this phone until you delete them. They are left out of phone backups.</string>
+    <string name="privacy_phone">Your chats and notes are saved on this phone until you delete them. They are left out of phone backups. Notes you write on the Notes screen are never sent to the AI.</string>
     <string name="settings_delete">Your data</string>
-    <string name="delete_data_hint">Removes your chats and settings, and disconnects this phone.</string>
+    <string name="delete_data_hint">Removes your chats, notes and settings, and disconnects this phone.</string>
     <string name="button_delete_all_data">Delete all data</string>
     <string name="delete_data_question">Delete all data?</string>
-    <string name="delete_data_warning">Every saved chat and your settings will be removed, and this phone will be disconnected. This can’t be undone.</string>
+    <string name="delete_data_warning">Every saved chat, every note and your settings will be removed, and this phone will be disconnected. This can’t be undone.</string>
     <string name="button_delete_everything">Delete everything</string>
     <string name="delete_data_done">All data deleted.</string>
     <string name="delete_data_failed">Not everything could be deleted. Try again.</string>

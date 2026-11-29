@@ -1,6 +1,5 @@
 package com.projectx.pa.ui.chat
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -31,14 +30,10 @@ import androidx.compose.ui.unit.dp
 import com.projectx.pa.R
 import com.projectx.pa.chat.ChatFailure
 import com.projectx.pa.chat.ChatMessage
-import com.projectx.pa.chat.Detail
 import com.projectx.pa.chat.Role
-import com.projectx.pa.chat.Suggestion
 import com.projectx.pa.chat.WaitUnit
 import com.projectx.pa.chat.canRetry
-import com.projectx.pa.chat.detailsOf
 import com.projectx.pa.chat.waitFor
-import com.projectx.pa.ui.common.GlassCard
 import com.projectx.pa.ui.theme.BrandTheme
 
 /** The conversation, newest at the bottom, staying there as messages arrive. */
@@ -49,6 +44,8 @@ fun MessageList(
     aiOn: Boolean,
     onRetry: (Long) -> Unit,
     onSetUp: () -> Unit,
+    liveSince: Long,
+    onSuggestion: (Long, Int, Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val list = rememberLazyListState()
@@ -64,7 +61,16 @@ fun MessageList(
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.Bottom),
     ) {
         items(messages.asReversed(), key = { it.id }) { message ->
-            MessageItem(message, isNewest = message.id == newest?.id, setUp, aiOn, onRetry, onSetUp)
+            MessageItem(
+                message,
+                isNewest = message.id == newest?.id,
+                setUp,
+                aiOn,
+                onRetry,
+                onSetUp,
+                live = message.createdAt >= liveSince,
+                onSuggestion = { index, yes -> onSuggestion(message.id, index, yes) },
+            )
         }
     }
 }
@@ -77,6 +83,8 @@ private fun MessageItem(
     aiOn: Boolean,
     onRetry: (Long) -> Unit,
     onSetUp: () -> Unit,
+    live: Boolean,
+    onSuggestion: (Int, Boolean) -> Unit,
 ) {
     val mine = message.role == Role.USER
     // Screen readers announce a new reply or a failure.
@@ -91,7 +99,9 @@ private fun MessageItem(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         if (message.text.isNotEmpty()) Bubble(message.text, mine)
-        for (suggestion in message.suggestions) SuggestionCard(suggestion)
+        message.suggestions.forEachIndexed { index, suggestion ->
+            SuggestionCard(suggestion, live) { yes -> onSuggestion(index, yes) }
+        }
         val failure = message.failure
         if (failure != null) {
             Text(
@@ -137,41 +147,6 @@ private fun Bubble(text: String, mine: Boolean) {
     }
 }
 
-/** What the AI proposes. There is deliberately no Yes button: the app cannot do it yet. */
-@Composable
-private fun SuggestionCard(suggestion: Suggestion) {
-    GlassCard {
-        Text(
-            stringResource(R.string.suggestion_title, stringResource(toolName(suggestion.tool))),
-            style = MaterialTheme.typography.titleMedium,
-        )
-        for (detail in detailsOf(suggestion)) {
-            Text(
-                words(detail),
-                modifier = Modifier.fillMaxWidth(),
-                style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content),
-            )
-        }
-        Text(
-            stringResource(R.string.suggestion_later),
-            style = MaterialTheme.typography.bodySmall,
-            color = BrandTheme.colors.textMuted,
-        )
-    }
-}
-
-@Composable
-private fun words(detail: Detail): String = when (detail) {
-    is Detail.Words -> detail.text
-    is Detail.Duration -> listOf(
-        R.plurals.wait_hours to detail.hours,
-        R.plurals.wait_minutes to detail.minutes,
-        R.plurals.wait_seconds to detail.seconds,
-    ).filter { it.second > 0 }
-        .map { (plural, amount) -> pluralStringResource(plural, amount, amount) }
-        .joinToString(" ")
-}
-
 @Composable
 private fun failureText(failure: ChatFailure): String = when (failure) {
     ChatFailure.Unreachable -> stringResource(R.string.failure_unreachable)
@@ -192,19 +167,4 @@ private fun failureText(failure: ChatFailure): String = when (failure) {
     ChatFailure.Interrupted -> stringResource(R.string.failure_interrupted)
     ChatFailure.AiOff -> stringResource(R.string.failure_ai_off)
     ChatFailure.KeptOnPhone -> stringResource(R.string.failure_kept)
-}
-
-@StringRes
-private fun toolName(tool: String): Int = when (tool) {
-    "open_app" -> R.string.tool_open_app
-    "set_alarm" -> R.string.tool_set_alarm
-    "set_timer" -> R.string.tool_set_timer
-    "create_reminder" -> R.string.tool_create_reminder
-    "create_note" -> R.string.tool_create_note
-    "open_navigation" -> R.string.tool_open_navigation
-    "create_calendar_event" -> R.string.tool_create_calendar_event
-    "call_contact" -> R.string.tool_call_contact
-    "send_sms" -> R.string.tool_send_sms
-    // Only the ten known tools get this far (chat/ChatJson.kt), so this is the last one.
-    else -> R.string.tool_whatsapp_message
 }

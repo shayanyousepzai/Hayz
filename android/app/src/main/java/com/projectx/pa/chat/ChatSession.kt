@@ -1,5 +1,6 @@
 package com.projectx.pa.chat
 
+import com.projectx.pa.actions.ActionStatus
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -54,6 +55,9 @@ class ChatSession(
     private val deleted = HashSet<Int>()
     private val storage = Mutex()
 
+    // The suggestions being carried out right now, as message and place under it.
+    private val running = HashSet<Pair<Long, Int>>()
+
     /** Brings back the latest chat. Nothing can be sent before this has finished. */
     suspend fun load() {
         if (loaded) return
@@ -93,9 +97,29 @@ class ChatSession(
         return result
     }
 
-    /** Starts an empty chat; the old one stays saved. Not while a reply is awaited. */
+    /**
+     * Answers a suggestion once: [run] does it, or turns it down, and says what happened. Nothing
+     * happens if it was already answered or is being carried out.
+     */
+    suspend fun answerSuggestion(messageId: Long, index: Int, run: suspend (Suggestion) -> ActionStatus) {
+        val waiting = state.suggestion(messageId, index)?.takeIf { it.status == ActionStatus.WAITING } ?: return
+        val place = messageId to index
+        if (!running.add(place)) return
+        val shown = chat
+        try {
+            val status = run(waiting)
+            // The chat was deleted meanwhile, so there is nothing left to note it on.
+            if (shown != chat) return
+            state = state.answeredSuggestion(messageId, index, status)
+        } finally {
+            running -= place
+        }
+        save()
+    }
+
+    /** Starts an empty chat; the old one stays saved. Not while a reply or an action is awaited. */
     fun newChat(): Boolean {
-        if (!loaded || state.waitingFor != null || state.messages.isEmpty()) return false
+        if (!loaded || state.waitingFor != null || running.isNotEmpty() || state.messages.isEmpty()) return false
         chat++
         state = ChatState()
         return true
@@ -114,7 +138,7 @@ class ChatSession(
         if (id == state.conversationId) return true
         return storage.withLock {
             val saved = attempt { store.chat(id) }
-            if (saved == null || state.waitingFor != null) {
+            if (saved == null || state.waitingFor != null || running.isNotEmpty()) {
                 false
             } else {
                 chat++

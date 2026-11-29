@@ -48,6 +48,8 @@ fun ChatScreen(
     onSettings: () -> Unit,
     onBack: () -> Unit,
     voice: VoiceUi,
+    liveSince: Long,
+    onSuggestion: (Long, Int, Boolean) -> Unit,
 ) {
     SignalScreen {
         BackBar(stringResource(R.string.screen_chat), onBack) {
@@ -76,7 +78,16 @@ fun ChatScreen(
                         )
                     }
                 } else {
-                    MessageList(chat.messages, setUp, aiOn, onRetry, onSetUp, Modifier.weight(1f))
+                    MessageList(
+                        chat.messages,
+                        setUp,
+                        aiOn,
+                        onRetry,
+                        onSetUp,
+                        liveSince,
+                        onSuggestion,
+                        Modifier.weight(1f),
+                    )
                 }
             }
         }

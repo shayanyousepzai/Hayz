@@ -7,10 +7,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.projectx.pa.actions.ActionRunner
+import com.projectx.pa.actions.ActionStatus
+import com.projectx.pa.actions.phoneActionOf
+import com.projectx.pa.actions.runsAtOnce
 import com.projectx.pa.connection.ConnectionRepository
 import com.projectx.pa.connection.DataStoreConnectionStore
 import com.projectx.pa.connection.KeystoreBox
 import com.projectx.pa.connection.ServerClient
+import com.projectx.pa.notes.NoteDatabase
+import com.projectx.pa.notes.Notes
+import com.projectx.pa.notes.RoomNoteStore
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
@@ -62,8 +69,43 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         onChange = { state = it },
     )
 
+    private val notes = Notes(
+        RoomNoteStore(NoteDatabase.of(application).notes()),
+        clock = System::currentTimeMillis,
+        onChange = {},
+    )
+    private val runner = ActionRunner(application, saveNote = notes::add)
+
+    /** Suggestions older than this were made before the app was restarted, and have expired. */
+    val startedAt = System.currentTimeMillis()
+
+    /** True while the app can be seen. Nothing is opened from behind another app. */
+    var inView = false
+
     init {
         viewModelScope.launch { session.load() }
+    }
+
+    /** Your answer to a suggestion: yes does it, once. */
+    fun answerSuggestion(messageId: Long, index: Int, yes: Boolean) {
+        viewModelScope.launch {
+            session.answerSuggestion(messageId, index) { suggestion ->
+                if (!yes) {
+                    ActionStatus.DISMISSED
+                } else {
+                    // Checked again now: a time may have passed while the card was waiting.
+                    val action = phoneActionOf(suggestion, System.currentTimeMillis())
+                    if (action == null) ActionStatus.FAILED else runner.run(action)
+                }
+            }
+        }
+    }
+
+    /** Opens the app or map a reply just asked for. Only the first one, so two never fight. */
+    private fun openAtOnce() {
+        val reply = state.messages.lastOrNull() ?: return
+        val index = reply.suggestions.indexOfFirst { runsAtOnce(it.tool) }
+        if (inView && index >= 0) answerSuggestion(reply.id, index, yes = true)
     }
 
     /**
@@ -136,7 +178,10 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         if (next == null) return false
         viewModelScope.launch {
             when (val result = session.deliver(next)) {
-                is ChatResult.Reply -> onReply(result.text)
+                is ChatResult.Reply -> {
+                    onReply(result.text)
+                    openAtOnce()
+                }
                 is ChatResult.Failed -> failures++
                 null -> Unit
             }

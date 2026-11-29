@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.projectx.pa.actions.ActionStatus
 
 class StoredChatTest {
 
@@ -63,6 +64,37 @@ class StoredChatTest {
 
         assertEquals(ChatFailure.KeptOnPhone, fromStored(stored).messages.single().failure)
         assertEquals(ChatFailure.KeptOnPhone, fromStored(damaged).messages.single().failure)
+    }
+
+    @Test
+    fun whatHappenedToASuggestionIsSaved() {
+        val timer = Suggestion("set_timer", mapOf("seconds" to "60"))
+        for (status in ActionStatus.entries) {
+            val reply = ChatMessage(2, Role.ASSISTANT, "", listOf(timer.copy(status = status)))
+            val chat = ChatState(listOf(reply), conversationId = 1)
+
+            assertEquals(status, fromStored(toStored(chat)).messages.single().suggestions.single().status)
+        }
+    }
+
+    @Test
+    fun aDetailTheServerLeftEmptyIsNotShownAsTheWordNull() {
+        val reply = parseReply(
+            """{"reply":"","provider":"x","actions":[
+               {"tool":"set_timer","args":{"seconds":60,"label":null}}]}""",
+        )
+
+        assertEquals(mapOf("seconds" to "60"), reply!!.suggestions.single().args)
+    }
+
+    @Test
+    fun theServerCannotMarkASuggestionAsAlreadyDone() {
+        val reply = parseReply(
+            """{"reply":"","provider":"x","actions":[
+               {"tool":"set_timer","args":{"seconds":60},"status":"DONE"}]}""",
+        )
+
+        assertEquals(ActionStatus.WAITING, reply!!.suggestions.single().status)
     }
 
     @Test
