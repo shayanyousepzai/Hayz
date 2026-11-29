@@ -24,11 +24,12 @@ import com.projectx.pa.ui.cat.MIN_ROOM_FOR_CAT_DP
 import com.projectx.pa.ui.common.AiOffNote
 import com.projectx.pa.ui.common.BackBar
 import com.projectx.pa.ui.common.EmptyNote
-import com.projectx.pa.ui.common.MessageBox
 import com.projectx.pa.ui.common.ScrollingBody
 import com.projectx.pa.ui.common.SignalScreen
 import com.projectx.pa.ui.common.Tag
 import com.projectx.pa.ui.theme.BrandTheme
+import com.projectx.pa.ui.voice.Composer
+import com.projectx.pa.ui.voice.VoiceUi
 
 /** The current chat: the cat, the messages and the message box. */
 @Composable
@@ -46,6 +47,7 @@ fun ChatScreen(
     onSetUp: () -> Unit,
     onSettings: () -> Unit,
     onBack: () -> Unit,
+    voice: VoiceUi,
 ) {
     SignalScreen {
         BackBar(stringResource(R.string.screen_chat), onBack) {
@@ -91,13 +93,8 @@ fun ChatScreen(
             )
         }
         if (aiOn) {
-            MessageBox(
-                draft,
-                onDraftChange,
-                onSend,
-                // One message at a time: wait for the reply first.
-                canSend = chat.waitingFor == null,
-            )
+            // One message at a time: wait for the reply first.
+            Composer(draft, onDraftChange, onSend, canSend = chat.waitingFor == null, voice)
         } else {
             AiOffNote(onSettings)
         }

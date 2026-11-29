@@ -16,10 +16,12 @@ import com.projectx.pa.chat.ChatViewModel
 import com.projectx.pa.connection.ConnectionViewModel
 import com.projectx.pa.ui.PaApp
 import com.projectx.pa.ui.theme.PaTheme
+import com.projectx.pa.voice.VoiceViewModel
 
 class MainActivity : ComponentActivity() {
     private val link: ConnectionViewModel by viewModels()
     private val chat: ChatViewModel by viewModels()
+    private val voice: VoiceViewModel by viewModels()
 
     private var inView by mutableStateOf(false)
     private var animationsOn by mutableStateOf(true)
@@ -37,6 +39,7 @@ class MainActivity : ComponentActivity() {
                 PaApp(
                     link = link,
                     chat = chat,
+                    voice = voice,
                     inView = inView,
                     animationsOn = animationsOn,
                     timesOpened = timesOpened,
@@ -49,10 +52,13 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         inView = true
+        voice.comeBack()
     }
 
     override fun onStop() {
         inView = false
+        // Hidden, the app neither listens nor talks. Turning the phone is not hiding it.
+        if (!isChangingConfigurations) voice.leave()
         super.onStop()
     }
 

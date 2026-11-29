@@ -66,8 +66,11 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { session.load() }
     }
 
-    /** False if nothing was sent, so the caller keeps what was typed. */
-    fun send(typed: String): Boolean = start(session.send(typed))
+    /**
+     * False if nothing was sent, so the caller keeps what was typed. [onReply] gets the words of the
+     * reply, if one comes.
+     */
+    fun send(typed: String, onReply: (String) -> Unit = {}): Boolean = start(session.send(typed), onReply)
 
     fun retry(id: Long) {
         start(session.retry(id))
@@ -129,10 +132,14 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private fun start(next: ChatState?): Boolean {
+    private fun start(next: ChatState?, onReply: (String) -> Unit = {}): Boolean {
         if (next == null) return false
         viewModelScope.launch {
-            if (session.deliver(next) is ChatResult.Failed) failures++
+            when (val result = session.deliver(next)) {
+                is ChatResult.Reply -> onReply(result.text)
+                is ChatResult.Failed -> failures++
+                null -> Unit
+            }
         }
         return true
     }
