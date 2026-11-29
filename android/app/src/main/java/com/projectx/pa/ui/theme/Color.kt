@@ -4,21 +4,25 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-// "Signal" palette (chosen final 2026-11-28): dark-first, electric blue with cyan glow.
-// Light mode is a derived fallback. Source of truth: branding/colour-system/tokens.json.
-// Contrast results for every pair: branding/colour-system/contrast.md.
+// "Calm" look (D-039, replaces the Signal glow look): warm paper and ink, flat surfaces, no glow.
+// The app follows the phone's light or dark setting. Buttons are ink on paper (paper on ink in dark
+// mode), so the black-and-white cat is the only character on screen. Colour is kept for meaning:
+// online, warnings, errors and links. Details: branding/screen-designs/DESIGN-LOOK.md.
 
 /** Every colour the brand defines, including the ones Material 3 has no slot for. */
 @Immutable
 data class BrandColors(
     val background: Color,
     val surface: Color,
+    /** A step away from the background: your chat bubbles, quiet buttons, the code box. */
+    val surfaceAlt: Color,
     val text: Color,
     val textMuted: Color,
+    /** The main button and the send button. Ink in light mode, paper in dark mode. */
     val primary: Color,
     val onPrimary: Color,
-    /** Cyan glow used for halos, rings and highlights. Decoration, not body text. */
-    val accentGlow: Color,
+    /** Links and small highlights. Never a fill behind text. */
+    val accent: Color,
     val outline: Color,
     val success: Color,
     val warning: Color,
@@ -31,42 +35,44 @@ data class BrandColors(
     val mascotMuted: Color,
 )
 
-val SignalLight = BrandColors(
-    background = Color(0xFFF6F6F6),
+val CalmLight = BrandColors(
+    background = Color(0xFFF7F6F3),
     surface = Color(0xFFFFFFFF),
-    text = Color(0xFF0A0A0B),
-    textMuted = Color(0xFF55555E),
-    primary = Color(0xFF2B50D8),
+    surfaceAlt = Color(0xFFEFEDE8),
+    text = Color(0xFF1B1A18),
+    textMuted = Color(0xFF66625C),
+    primary = Color(0xFF1B1A18),
     onPrimary = Color(0xFFFFFFFF),
-    accentGlow = Color(0xFF006B8F),
-    outline = Color(0xFFC9C9D0),
-    success = Color(0xFF17703F),
-    warning = Color(0xFF855000),
-    error = Color(0xFFB3213A),
+    accent = Color(0xFF3553C1),
+    outline = Color(0xFFE2DFD8),
+    success = Color(0xFF2D7A4B),
+    warning = Color(0xFF8A5800),
+    error = Color(0xFFB3261E),
     mascot = Color(0xFF0A0A0B),
     mascotDetail = Color(0xFFFFFFFF),
     mascotRim = null,
-    mascotMark = Color(0xFF0A0A0B),
-    mascotMuted = Color(0xFF85858F),
+    mascotMark = Color(0xFF1B1A18),
+    mascotMuted = Color(0xFF8C8880),
 )
 
-val SignalDark = BrandColors(
-    background = Color(0xFF07080C),
-    surface = Color(0xFF11131A),
-    text = Color(0xFFEEF0F6),
-    textMuted = Color(0xFF8D93A6),
-    primary = Color(0xFF7C9CFF),
-    onPrimary = Color(0xFF0A1445),
-    accentGlow = Color(0xFF38E1FF),
-    outline = Color(0xFF5A6280),
-    success = Color(0xFF6FD99A),
-    warning = Color(0xFFFFC15C),
-    error = Color(0xFFFF8590),
+val CalmDark = BrandColors(
+    background = Color(0xFF161514),
+    surface = Color(0xFF1F1E1C),
+    surfaceAlt = Color(0xFF2A2926),
+    text = Color(0xFFEDEBE7),
+    textMuted = Color(0xFFA29E97),
+    primary = Color(0xFFEDEBE7),
+    onPrimary = Color(0xFF161514),
+    accent = Color(0xFF9DB0FF),
+    outline = Color(0xFF353330),
+    success = Color(0xFF7CC89B),
+    warning = Color(0xFFE8B661),
+    error = Color(0xFFF2958C),
     mascot = Color(0xFF0A0A0B),
     mascotDetail = Color(0xFFFFFFFF),
     mascotRim = Color(0xFFE8E8EC),
     mascotMark = Color(0xFFE8E8EC),
-    mascotMuted = Color(0xFF85858F),
+    mascotMuted = Color(0xFF85827C),
 )
 
-val LocalBrandColors = staticCompositionLocalOf { SignalLight }
+val LocalBrandColors = staticCompositionLocalOf { CalmLight }

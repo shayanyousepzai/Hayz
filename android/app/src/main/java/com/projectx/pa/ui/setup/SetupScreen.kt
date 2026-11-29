@@ -124,7 +124,7 @@ fun SetupScreen(
                                 Text(
                                     stringResource(R.string.setup_command),
                                     style = BrandTextStyles.mono,
-                                    color = colors.accentGlow,
+                                    color = colors.text,
                                 )
                             }
                             Text(stringResource(R.string.setup_step_code), style = MaterialTheme.typography.bodyMedium)

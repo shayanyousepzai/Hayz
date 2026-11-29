@@ -24,7 +24,7 @@
     <string name="cat_too_many">Too many messages</string>
     <string name="cat_not_set_up">Setup needed</string>
 
-    <string name="provider_practice">PRACTICE AI</string>
+    <string name="provider_practice">Practice AI</string>
     <string name="provider_ai">AI</string>
     <string name="you_said">You said</string>
     <string name="pa_said">P.A. said</string>
@@ -111,12 +111,12 @@
     <string name="delete_all_question">Delete all chats?</string>
     <string name="delete_all_warning">Every saved chat will be removed from this phone. This can’t be undone.</string>
 
-    <string name="chip_not_checked">NOT CHECKED</string>
-    <string name="chip_checking">CHECKING</string>
-    <string name="chip_online">ONLINE</string>
-    <string name="chip_offline">OFFLINE</string>
-    <string name="chip_setup_needed">SETUP NEEDED</string>
-    <string name="chip_ai_off">AI OFF</string>
+    <string name="chip_not_checked">Not checked</string>
+    <string name="chip_checking">Checking…</string>
+    <string name="chip_online">Online</string>
+    <string name="chip_offline">Offline</string>
+    <string name="chip_setup_needed">Setup needed</string>
+    <string name="chip_ai_off">AI off</string>
     <string name="title_ai_off">AI is off</string>
     <string name="hint_ai_off">Nothing is sent from this phone. Turn AI on to use your server.</string>
     <string name="ai_off_note">AI is off. Nothing is sent from this phone.</string>

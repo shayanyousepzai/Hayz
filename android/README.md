@@ -121,7 +121,7 @@ With `JAVA_HOME` set as above, this runs on the laptop and needs no phone:
 | `app/src/main/java/com/projectx/pa/MainActivity.kt` | Starts the app |
 | `.../pa/ui/PaApp.kt` | Which screen is showing, and how they connect |
 | `.../pa/ui/home/`, `chat/`, `history/`, `settings/`, `setup/` | One folder per screen |
-| `.../pa/ui/common/` | Pieces of the Signal look that the screens share |
+| `.../pa/ui/common/` | Pieces of the calm look that the screens share |
 | `.../pa/ui/cat/` | Draws the cat and decides its mood |
 | `.../pa/ui/navigation/` | Remembers which screens you opened, for going back |
 | `.../pa/chat/` | Sends messages, keeps the current chat and saves chats on the phone |
@@ -139,7 +139,7 @@ Source of truth is `branding/`. Nothing here is a redesign. Do not edit the cat 
 
 | Path | What it is |
 |------|-----------|
-| `app/src/main/java/com/projectx/pa/ui/theme/Color.kt` | "Signal" colours (dark-first) |
+| `app/src/main/java/com/projectx/pa/ui/theme/Color.kt` | "Calm" colours, light and dark |
 | `.../ui/theme/Type.kt` | Space Grotesk and IBM Plex type scale |
 | `.../ui/theme/Theme.kt` | `PaTheme { }`: wrap every screen in it |
 | `.../ui/theme/MascotState.kt` | The ten cat states and their timings |

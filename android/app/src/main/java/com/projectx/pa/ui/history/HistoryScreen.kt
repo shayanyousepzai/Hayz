@@ -42,7 +42,6 @@ import com.projectx.pa.ui.common.EmptyNote
 import com.projectx.pa.ui.common.GlassRow
 import com.projectx.pa.ui.common.ScrollingBody
 import com.projectx.pa.ui.common.SignalScreen
-import com.projectx.pa.ui.theme.BrandTextStyles
 import com.projectx.pa.ui.theme.BrandTheme
 
 /**
@@ -162,7 +161,7 @@ private fun ChatLine(chat: ChatSummary, canOpen: Boolean, onOpen: () -> Unit, on
             Text(
                 date,
                 // Written in the phone's own language.
-                style = BrandTextStyles.mono.copy(textDirection = TextDirection.Content),
+                style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Content),
                 color = colors.textMuted,
             )
         }
