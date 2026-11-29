@@ -14,6 +14,7 @@ from app.providers.base import (
     ProviderResult,
     ProviderUnavailable,
 )
+from app.providers import provider_manager
 from app.providers.fake import FakeProvider
 from app.providers.gemini import GeminiProvider
 from app.providers.provider_manager import ProviderManager, build_provider
@@ -59,6 +60,23 @@ def test_flaky_succeeds_on_the_retry():
     manager = manager_for("flaky")
     assert run(manager).text.startswith("Fake reply")
     assert manager.provider.calls == 2
+
+
+def test_a_retry_waits_a_moment_first(monkeypatch):
+    waits = []
+
+    async def pretend_sleep(seconds):
+        waits.append(seconds)
+
+    monkeypatch.setattr(provider_manager.asyncio, "sleep", pretend_sleep)
+    manager = ProviderManager(FakeProvider("flaky"), timeout_seconds=1, retries=1, retry_pause_seconds=1.5)
+    assert run(manager).text.startswith("Fake reply")
+    assert waits == [1.5]
+
+
+def test_the_running_server_pauses_before_retrying():
+    manager = provider_manager.get_provider_manager(load_settings(env_file=None))
+    assert 0 < manager.retry_pause_seconds <= 3
 
 
 def test_retry_can_be_turned_off():

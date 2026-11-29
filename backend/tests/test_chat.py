@@ -124,6 +124,7 @@ def test_the_ai_is_told_that_times_need_the_phone_s_offset(client, token, monkey
     monkeypatch.setattr(provider_manager.ProviderManager, "generate", spy)
     send(client, token, body("hi", client_time="2026-11-28T17:00:00+05:30"))
     assert "end with its UTC offset" in seen["context"].instructions
+    assert "Never guess" in seen["context"].instructions
 
 
 def test_ai_receives_tools_instructions_and_trimmed_context(client, token, monkeypatch):
