@@ -1,6 +1,15 @@
 package com.projectx.pa.ui
 
+import android.Manifest
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.Settings
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -16,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import com.projectx.pa.chat.ChatFailure
 import com.projectx.pa.chat.ChatViewModel
 import com.projectx.pa.chat.asksToRemember
@@ -34,6 +44,10 @@ import com.projectx.pa.ui.navigation.Screen
 import com.projectx.pa.ui.settings.ConnectionActions
 import com.projectx.pa.ui.settings.SettingsScreen
 import com.projectx.pa.ui.setup.SetupScreen
+import com.projectx.pa.ui.voice.VoiceUi
+import com.projectx.pa.voice.VoiceLanguage
+import com.projectx.pa.voice.VoiceViewModel
+import com.projectx.pa.voice.takeSpoken
 import kotlinx.coroutines.delay
 
 private val BackStackSaver = listSaver<BackStack, String>(
@@ -52,6 +66,7 @@ private val BackStackSaver = listSaver<BackStack, String>(
 fun PaApp(
     link: ConnectionViewModel,
     chat: ChatViewModel,
+    voice: VoiceViewModel,
     inView: Boolean,
     animationsOn: Boolean,
     timesOpened: Int,
@@ -63,7 +78,7 @@ fun PaApp(
     var touches by remember { mutableIntStateOf(0) }
     var resting by remember { mutableStateOf(false) }
     // A touch, typing, changing screen, a reply or coming back to the app wakes the cat.
-    LaunchedEffect(touches, draft, backStack, timesOpened, chat.state) {
+    LaunchedEffect(touches, draft, backStack, timesOpened, chat.state, voice.state) {
         resting = false
         delay(REST_AFTER_MS)
         resting = true
@@ -79,6 +94,8 @@ fun PaApp(
                 (it == ChatFailure.AiOff && link.info?.aiOn == true)
         },
         aiOff = link.info?.aiOn == false,
+        listening = voice.state.listening,
+        speaking = voice.state.speaking,
     )
     val catMoves = inView && animationsOn
 
@@ -89,8 +106,20 @@ fun PaApp(
     // What waits for the AI notice to be accepted: the draft, a message to send again, or nothing.
     var waitingForNotice by rememberSaveable { mutableStateOf<Long?>(null) }
     val noticeSeen = link.info?.aiNoticeSeen == true
+    val language = link.info?.voiceLanguage ?: VoiceLanguage.ENGLISH
+    // Words that came from the microphone, so that their answer is read aloud.
+    var spoken by rememberSaveable { mutableStateOf<String?>(null) }
     // Sends what is typed; it stays in the box if it cannot be sent yet.
-    val sendNow = { if (chat.send(draft)) draft = "" }
+    val sendNow = {
+        voice.stopSpeaking()
+        val aloud = draft == spoken && link.info?.readAloud == true
+        val answerIn = language
+        val sent = chat.send(draft) { reply -> if (aloud) voice.answer(reply, answerIn) }
+        if (sent) {
+            draft = ""
+            spoken = null
+        }
+    }
     // Nothing goes to the AI before the user has read what happens to it.
     val sendDraft = {
         // A message that stays on the phone needs no notice.
@@ -119,6 +148,47 @@ fun PaApp(
         if (backStack.current == Screen.HOME) link.clearNotice()
     }
 
+    // Words just heard go into the message box, and are sent if nothing else was being typed.
+    LaunchedEffect(voice.heard) {
+        val words = voice.heard ?: return@LaunchedEffect
+        voice.taken()
+        val next = takeSpoken(draft, words)
+        draft = next.draft
+        if (next.send) {
+            spoken = next.draft
+            sendDraft()
+            backStack = backStack.open(Screen.CHAT)
+        }
+    }
+    // The microphone closes on leaving Home and Chat, and an old voice problem is forgotten.
+    LaunchedEffect(backStack.current) {
+        if (backStack.current != Screen.HOME && backStack.current != Screen.CHAT) voice.cancel()
+        voice.clearProblem()
+    }
+    val context = LocalContext.current
+    val askForMicrophone = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        if (it) voice.listen(language) else voice.refused()
+    }
+    val voiceUi = VoiceUi(
+        state = voice.state,
+        language = language,
+        onMic = {
+            val allowed = context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) ==
+                PackageManager.PERMISSION_GRANTED
+            when {
+                voice.state.listening -> voice.cancel()
+                allowed -> voice.listen(language)
+                else -> askForMicrophone.launch(Manifest.permission.RECORD_AUDIO)
+            }
+        },
+        onStopSpeaking = voice::stopSpeaking,
+        onLanguage = {
+            voice.clearProblem()
+            link.setVoiceLanguage(it)
+        },
+        onPhoneSettings = { openAppSettings(context) },
+    )
+
     val back = { backStack = backStack.back() }
     // On Home the phone's back gesture leaves the app, as usual.
     BackHandler(enabled = backStack.canGoBack, onBack = back)
@@ -137,6 +207,7 @@ fun PaApp(
                 mood = mood,
                 catMoves = catMoves,
                 draft = draft,
+                canSend = chat.state.waitingFor == null,
                 onDraftChange = { draft = it },
                 onSend = {
                     sendDraft()
@@ -148,6 +219,7 @@ fun PaApp(
                     backStack = backStack.open(Screen.HISTORY)
                 },
                 onSettings = openSettings,
+                voice = voiceUi,
             )
             Screen.CHAT -> ChatScreen(
                 chat = chat.state,
@@ -159,10 +231,14 @@ fun PaApp(
                 onDraftChange = { draft = it },
                 onSend = sendDraft,
                 onRetry = retry,
-                onNewChat = chat::newChat,
+                onNewChat = {
+                    voice.stopSpeaking()
+                    chat.newChat()
+                },
                 onSetUp = openSetup,
                 onSettings = openSettings,
                 onBack = back,
+                voice = voiceUi,
             )
             Screen.HISTORY -> {
                 // Read when History opens, and again if a reply arrives while it is showing.
@@ -174,9 +250,18 @@ fun PaApp(
                     problem = chat.historyProblem,
                     mood = mood,
                     catMoves = catMoves,
-                    onOpen = { id -> chat.open(id) { backStack = backStack.open(Screen.CHAT) } },
-                    onDelete = chat::delete,
-                    onDeleteAll = chat::deleteAll,
+                    onOpen = { id ->
+                        voice.stopSpeaking()
+                        chat.open(id) { backStack = backStack.open(Screen.CHAT) }
+                    },
+                    onDelete = { id ->
+                        voice.stopSpeaking()
+                        chat.delete(id)
+                    },
+                    onDeleteAll = {
+                        voice.stopSpeaking()
+                        chat.deleteAll()
+                    },
                     onBack = back,
                 )
             }
@@ -192,7 +277,15 @@ fun PaApp(
                 addressRejected = link.addressRejected,
                 deleted = link.deleted,
                 onAiChange = link::setAi,
-                onDeleteAll = { link.deleteEverything(chat::eraseChats) { draft = "" } },
+                readAloud = info.readAloud,
+                onReadAloudChange = {
+                    if (!it) voice.stopSpeaking()
+                    link.setReadAloud(it)
+                },
+                onDeleteAll = {
+                    voice.stopSpeaking()
+                    link.deleteEverything(chat::eraseChats) { draft = "" }
+                },
                 actions = ConnectionActions(
                     check = link::check,
                     setUp = openSetup,
@@ -222,6 +315,16 @@ fun PaApp(
             },
             onDismiss = { waitingForNotice = null },
         )
+    }
+}
+
+/** Opens the phone's page for this app, where the microphone can be allowed. */
+private fun openAppSettings(context: Context) {
+    val page = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+    try {
+        context.startActivity(page)
+    } catch (_: ActivityNotFoundException) {
+        // A phone without that page: the words on screen still say what to do.
     }
 }
 

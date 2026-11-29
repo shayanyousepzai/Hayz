@@ -83,6 +83,8 @@ fun SettingsScreen(
     addressRejected: Boolean,
     deleted: DeletedAll?,
     onAiChange: (Boolean) -> Unit,
+    readAloud: Boolean,
+    onReadAloudChange: (Boolean) -> Unit,
     onDeleteAll: () -> Unit,
     actions: ConnectionActions,
     onBack: () -> Unit,
@@ -186,6 +188,7 @@ fun SettingsScreen(
                 }
             }
             AiCard(aiOn, enabled = !working, onAiChange)
+            VoiceCard(readAloud, enabled = !working, onReadAloudChange)
             PrivacyCard(address)
             DeleteCard(deleted, aiOn, enabled = !working) { confirmingDelete = true }
         }
@@ -230,26 +233,56 @@ fun SettingsScreen(
     }
 }
 
-/** The AI switch. The whole line can be tapped. */
+/** The AI switch. */
 @Composable
 private fun AiCard(aiOn: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
+    SwitchCard(
+        R.string.settings_ai,
+        if (aiOn) R.string.settings_ai_on else R.string.settings_ai_off,
+        aiOn,
+        enabled,
+        onChange,
+    )
+}
+
+/** Whether answers to spoken messages are read aloud. */
+@Composable
+private fun VoiceCard(readAloud: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
+    SwitchCard(
+        R.string.settings_voice,
+        if (readAloud) R.string.settings_voice_on else R.string.settings_voice_off,
+        readAloud,
+        enabled,
+        onChange,
+    )
+}
+
+/** A card with one switch. The whole line can be tapped. */
+@Composable
+private fun SwitchCard(
+    @StringRes title: Int,
+    @StringRes hint: Int,
+    on: Boolean,
+    enabled: Boolean,
+    onChange: (Boolean) -> Unit,
+) {
     GlassCard {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .toggleable(value = aiOn, enabled = enabled, role = Role.Switch, onValueChange = onChange),
+                .toggleable(value = on, enabled = enabled, role = Role.Switch, onValueChange = onChange),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(stringResource(R.string.settings_ai), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
                 Text(
-                    stringResource(if (aiOn) R.string.settings_ai_on else R.string.settings_ai_off),
+                    stringResource(hint),
                     style = MaterialTheme.typography.bodyLarge,
                     color = BrandTheme.colors.textMuted,
                 )
             }
-            Switch(checked = aiOn, onCheckedChange = null, enabled = enabled)
+            Switch(checked = on, onCheckedChange = null, enabled = enabled)
         }
     }
 }
@@ -268,6 +301,7 @@ private fun PrivacyCard(address: String) {
             where,
             stringResource(R.string.privacy_google),
             stringResource(R.string.privacy_remember),
+            stringResource(R.string.privacy_voice),
             stringResource(R.string.privacy_server),
             stringResource(R.string.privacy_phone),
         )

@@ -20,6 +20,8 @@ private val WELCOMED = booleanPreferencesKey("welcomed")
 private val HAS_CONNECTED = booleanPreferencesKey("has_connected")
 private val AI_ON = booleanPreferencesKey("ai_on")
 private val AI_NOTICE_SEEN = booleanPreferencesKey("ai_notice_seen")
+private val VOICE_LANGUAGE = stringPreferencesKey("voice_language")
+private val READ_ALOUD = booleanPreferencesKey("read_aloud")
 
 /** Keeps [SavedConnection] on the phone. */
 class DataStoreConnectionStore(private val context: Context) : ConnectionStore {
@@ -39,6 +41,9 @@ class DataStoreConnectionStore(private val context: Context) : ConnectionStore {
             preferences[HAS_CONNECTED] = next.hasConnected
             preferences[AI_ON] = next.aiOn
             preferences[AI_NOTICE_SEEN] = next.aiNoticeSeen
+            val language = next.voiceLanguage
+            if (language == null) preferences.remove(VOICE_LANGUAGE) else preferences[VOICE_LANGUAGE] = language
+            preferences[READ_ALOUD] = next.readAloud
         }
     }
 
@@ -49,5 +54,7 @@ class DataStoreConnectionStore(private val context: Context) : ConnectionStore {
         hasConnected = this[HAS_CONNECTED] ?: false,
         aiOn = this[AI_ON] ?: true,
         aiNoticeSeen = this[AI_NOTICE_SEEN] ?: false,
+        voiceLanguage = this[VOICE_LANGUAGE],
+        readAloud = this[READ_ALOUD] ?: true,
     )
 }

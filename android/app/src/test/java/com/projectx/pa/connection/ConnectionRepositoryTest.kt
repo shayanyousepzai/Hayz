@@ -7,6 +7,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.projectx.pa.voice.VoiceLanguage
 
 class ConnectionRepositoryTest {
 
@@ -224,6 +225,36 @@ class ConnectionRepositoryTest {
         run { forgetEverything() }
 
         assertFalse(run { info() }.aiNoticeSeen)
+    }
+
+    @Test
+    fun answersAreReadAloudAndEnglishIsSpokenUntilChanged() {
+        val info = run { info() }
+
+        assertTrue(info.readAloud)
+        assertEquals(VoiceLanguage.ENGLISH, info.voiceLanguage)
+    }
+
+    @Test
+    fun theVoiceChoicesAreRemembered() {
+        run { setVoiceLanguage(VoiceLanguage.URDU) }
+        run { setReadAloud(false) }
+
+        val info = run { info() }
+
+        assertEquals(VoiceLanguage.URDU, info.voiceLanguage)
+        assertFalse(info.readAloud)
+    }
+
+    @Test
+    fun deletingEverythingResetsTheVoiceChoices() {
+        run { setVoiceLanguage(VoiceLanguage.HINDI) }
+        run { setReadAloud(false) }
+
+        run { forgetEverything() }
+
+        assertTrue(run { info() }.readAloud)
+        assertEquals(VoiceLanguage.ENGLISH, run { info() }.voiceLanguage)
     }
 
     @Test

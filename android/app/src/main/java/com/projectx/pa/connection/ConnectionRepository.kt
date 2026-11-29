@@ -1,5 +1,6 @@
 package com.projectx.pa.connection
 
+import com.projectx.pa.voice.VoiceLanguage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -14,6 +15,10 @@ data class SavedConnection(
     val aiOn: Boolean = true,
     /** True once the user has read what happens to messages sent to the AI (NFR-06). */
     val aiNoticeSeen: Boolean = false,
+    /** The language to speak in, by its name. Null until one is chosen. */
+    val voiceLanguage: String? = null,
+    /** Whether answers to spoken messages are read aloud. */
+    val readAloud: Boolean = true,
 )
 
 interface ConnectionStore {
@@ -35,6 +40,8 @@ data class ConnectionInfo(
     val welcomed: Boolean,
     val aiOn: Boolean = true,
     val aiNoticeSeen: Boolean = false,
+    val voiceLanguage: VoiceLanguage = VoiceLanguage.ENGLISH,
+    val readAloud: Boolean = true,
 )
 
 /** What a request to the server needs. [token] is the secret: never log or show it. */
@@ -65,8 +72,8 @@ sealed interface AddressChange {
 }
 
 /**
- * Setting up, disconnecting, the server address and the AI switch. Plain Kotlin so it is tested on
- * the computer. Nothing here uses the network while AI is off.
+ * Setting up, disconnecting, the server address, the AI switch and the voice choices. Plain Kotlin so
+ * it is tested on the computer. Nothing here uses the network while AI is off.
  */
 class ConnectionRepository(
     private val store: ConnectionStore,
@@ -81,6 +88,8 @@ class ConnectionRepository(
             welcomed = saved.welcomed,
             aiOn = saved.aiOn,
             aiNoticeSeen = saved.aiNoticeSeen,
+            voiceLanguage = VoiceLanguage.of(saved.voiceLanguage),
+            readAloud = saved.readAloud,
         )
     }
 
@@ -89,6 +98,11 @@ class ConnectionRepository(
     suspend fun acceptAiNotice() = store.update { it.copy(aiNoticeSeen = true) }
 
     suspend fun setAi(on: Boolean) = store.update { it.copy(aiOn = on) }
+
+    suspend fun setVoiceLanguage(language: VoiceLanguage) =
+        store.update { it.copy(voiceLanguage = language.name) }
+
+    suspend fun setReadAloud(on: Boolean) = store.update { it.copy(readAloud = on) }
 
     /** Whether the server answers [isHealthy]. Null, without asking, while AI is off. */
     suspend fun checkServer(isHealthy: (String) -> Boolean): Boolean? {

@@ -364,7 +364,8 @@ class ChatSessionTest {
         val session = session().apply { load() }
         val gate = CompletableDeferred<Unit>()
         replyGate = gate
-        val sending = launch { session.say("delete me") }
+        var back: ChatResult? = ChatResult.Failed(ChatFailure.Other)
+        val sending = launch { back = session.say("delete me") }
         yield()
         assertTrue(session.delete(1))
         // The new chat's first message has the same number as the deleted one had.
@@ -373,6 +374,8 @@ class ChatSessionTest {
         gate.complete(Unit)
         sending.join()
 
+        // Nothing comes back to be shown or read aloud.
+        assertNull(back)
         assertTrue(store.chats.isEmpty())
         assertEquals(listOf("new question"), session.state.messages.map { it.text })
         assertNotNull(session.state.waitingFor)
