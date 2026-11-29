@@ -77,8 +77,8 @@ class ChatSession(
     }
 
     /**
-     * Saves the message, sends it, and saves what came back. Returns null if it was only saved,
-     * because it stays on the phone.
+     * Saves the message, sends it, and saves what came back. Returns null if there is nothing to
+     * show: the message stays on the phone, or its chat was deleted meanwhile.
      */
     suspend fun deliver(next: ChatState): ChatResult? {
         val id = next.waitingFor
@@ -87,7 +87,7 @@ class ChatSession(
         if (id == null) return null
         val result = deliver.invoke(next.messages)
         // The chat was deleted while the reply was on its way, so the reply has nowhere to go.
-        if (shown != chat) return result
+        if (shown != chat) return null
         state = state.answered(id, result, clock())
         save()
         return result

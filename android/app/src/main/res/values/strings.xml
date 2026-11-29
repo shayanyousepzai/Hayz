@@ -16,6 +16,8 @@
     <string name="cat_unreachable">Can’t reach your server</string>
     <string name="cat_failed">That didn’t work</string>
     <string name="cat_thinking">Thinking…</string>
+    <string name="cat_listening">Listening…</string>
+    <string name="cat_speaking">Speaking</string>
     <string name="cat_ai_not_answering">The AI isn’t answering</string>
     <string name="cat_quota">Free limit reached</string>
     <string name="cat_blocked">Can’t help with that</string>

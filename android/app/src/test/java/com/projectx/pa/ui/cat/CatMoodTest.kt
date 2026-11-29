@@ -103,4 +103,20 @@ class CatMoodTest {
     fun theCatRestsAfterTwoMinutes() {
         assertEquals(120_000L, REST_AFTER_MS)
     }
+
+    @Test
+    fun theCatListensWhileTheMicrophoneIsOpenWhateverElseIsTrue() {
+        assertEquals(
+            CatMood(MascotState.LISTENING, R.string.cat_listening),
+            catMood(HealthState.OFFLINE, resting = true, failure = ChatFailure.Other, listening = true),
+        )
+    }
+
+    @Test
+    fun theCatSpeaksWhileAnAnswerIsReadAloud() {
+        assertEquals(
+            CatMood(MascotState.SPEAKING, R.string.cat_speaking),
+            catMood(HealthState.ONLINE, resting = true, speaking = true),
+        )
+    }
 }
