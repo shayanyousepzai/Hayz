@@ -5,8 +5,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DropdownMenu
@@ -67,6 +70,7 @@ private fun nameOf(language: VoiceLanguage): Int = when (language) {
  *
  * @param canSend false while a reply is awaited; the microphone waits too.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun Composer(
     draft: String,
@@ -77,7 +81,10 @@ fun Composer(
 ) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         VoicePanel(voice)
-        Box(Modifier.align(Alignment.End)) { LanguageChoice(voice.language, voice.onLanguage) }
+        // With the keyboard open there is no room to spare, and typing needs no spoken language.
+        if (!WindowInsets.isImeVisible) {
+            Box(Modifier.align(Alignment.End)) { LanguageChoice(voice.language, voice.onLanguage) }
+        }
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
