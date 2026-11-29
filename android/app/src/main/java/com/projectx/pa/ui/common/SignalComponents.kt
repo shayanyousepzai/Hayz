@@ -1,14 +1,24 @@
 package com.projectx.pa.ui.common
 
-import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.asAndroidPath
+import androidx.compose.ui.graphics.addOutline
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.ClipOp
+import androidx.compose.ui.draw.drawWithCache
+import android.graphics.Paint
+import android.graphics.BlurMaskFilter
 import androidx.annotation.StringRes
 import com.projectx.pa.ui.theme.BrandColors
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.foundation.border
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -61,24 +71,59 @@ import com.projectx.pa.ui.theme.BrandTheme
 
 // Pieces of the glass look shared by the screens (branding/screen-designs/DESIGN-LOOK.md).
 
-/** The edge of a glass pane: lit at the top left, shaded towards the bottom right. */
-@Composable
-fun glassEdge(): BorderStroke {
-    val colors = BrandTheme.colors
-    return BorderStroke(1.dp, Brush.linearGradient(listOf(colors.edge, colors.edgeFaint, colors.edge)))
-}
-
-/** Soft light behind the glass, which is what makes the panes look see-through. */
+/** Soft shapes behind the glass, which is what makes the panes look see-through. */
 private fun Modifier.backdrop(colors: BrandColors) = drawBehind {
     drawRect(colors.background)
+    // Where each shape sits, as shares of the screen's width and height, and how big it is.
     val spots = listOf(
-        Offset(size.width * 0.9f, size.height * 0.08f),
-        Offset(0f, size.height * 0.45f),
-        Offset(size.width * 0.85f, size.height * 0.85f),
+        Triple(0.15f, 0.04f, 0.34f), Triple(0.95f, 0.22f, 0.30f), Triple(0.0f, 0.42f, 0.28f),
+        Triple(0.75f, 0.54f, 0.32f), Triple(0.12f, 0.74f, 0.27f), Triple(0.92f, 0.92f, 0.30f),
     )
-    spots.forEachIndexed { index, spot ->
-        val radius = size.maxDimension * 0.42f
-        drawCircle(Brush.radialGradient(listOf(colors.glows[index], Color.Transparent), spot, radius), radius, spot)
+    spots.forEachIndexed { index, (x, y, share) ->
+        val colour = colors.glows[index]
+        val centre = Offset(size.width * x, size.height * y)
+        val radius = size.maxDimension * share
+        val soft = Brush.radialGradient(
+            0f to colour, 0.5f to colour.copy(alpha = colour.alpha * 0.85f), 1f to colour.copy(alpha = 0f),
+            center = centre, radius = radius,
+        )
+        drawCircle(soft, radius, centre)
+    }
+}
+
+/**
+ * A pane of glowing glass in [shape]: light around it, a see-through sheen that is brightest at the
+ * top, a soft shine just inside and a bright rim. [tint] colours it a little.
+ */
+@Composable
+fun Modifier.glass(shape: Shape, tint: Color = Color.Transparent): Modifier {
+    val colors = BrandTheme.colors
+    return drawWithCache {
+        val path = Path().apply { addOutline(shape.createOutline(size, layoutDirection, this@drawWithCache)) }
+        fun blurred(colour: Color, width: Float) = Paint().apply {
+            isAntiAlias = true
+            style = Paint.Style.STROKE
+            strokeWidth = width
+            color = colour.toArgb()
+            maskFilter = BlurMaskFilter(width * 0.7f, BlurMaskFilter.Blur.NORMAL)
+        }
+        val around = blurred(colors.glow, 12.dp.toPx())
+        val inside = blurred(colors.glow.copy(alpha = colors.glow.alpha * 0.7f), 9.dp.toPx())
+        val sheen = Brush.linearGradient(
+            0f to colors.glassTop, 0.5f to colors.glassLow, 1f to colors.surface,
+            start = Offset.Zero, end = Offset(size.width * 0.3f, size.height),
+        )
+        val rim = Brush.linearGradient(listOf(colors.edge, colors.edgeFaint, colors.edge))
+        onDrawBehind {
+            // The light stays outside the pane, so it does not cloud what shows through.
+            clipPath(path, ClipOp.Difference) {
+                drawIntoCanvas { it.nativeCanvas.drawPath(path.asAndroidPath(), around) }
+            }
+            drawPath(path, sheen)
+            drawPath(path, tint)
+            clipPath(path) { drawIntoCanvas { it.nativeCanvas.drawPath(path.asAndroidPath(), inside) } }
+            drawPath(path, rim, style = Stroke(1.5.dp.toPx()))
+        }
     }
 }
 
@@ -132,7 +177,7 @@ fun BackBar(title: String, onBack: () -> Unit, trailing: @Composable () -> Unit 
     ) {
         IconButton(
             onClick = onBack,
-            modifier = Modifier.background(BrandTheme.colors.surface, CircleShape).border(glassEdge(), CircleShape),
+            modifier = Modifier.glass(CircleShape),
         ) {
             Icon(painterResource(R.drawable.ic_back), contentDescription = stringResource(R.string.back))
         }
@@ -160,10 +205,10 @@ fun BackBar(title: String, onBack: () -> Unit, trailing: @Composable () -> Unit 
 @Composable
 fun Tag(text: String) {
     Surface(
+        modifier = Modifier.glass(CircleShape),
         shape = CircleShape,
-        color = BrandTheme.colors.surface,
+        color = Color.Transparent,
         contentColor = BrandTheme.colors.textMuted,
-        border = glassEdge(),
     ) {
         Text(
             text,
@@ -202,15 +247,14 @@ fun StatusChip(status: LinkStatus, announce: Boolean = true) {
     }
     Surface(
         // Screen readers announce a change.
-        modifier = if (announce) {
+        modifier = Modifier.glass(CircleShape) then if (announce) {
             Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
         } else {
             Modifier
         },
         shape = CircleShape,
-        color = colors.surface,
+        color = Color.Transparent,
         contentColor = colors.textMuted,
-        border = glassEdge(),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
@@ -232,11 +276,10 @@ fun GlassCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().glass(RoundedCornerShape(26.dp)),
         shape = RoundedCornerShape(26.dp),
-        color = BrandTheme.colors.surface,
+        color = Color.Transparent,
         contentColor = BrandTheme.colors.text,
-        border = glassEdge(),
     ) {
         Column(
             modifier = Modifier.padding(padding),
@@ -250,11 +293,10 @@ fun GlassCard(
 @Composable
 fun GlassRow(content: @Composable RowScope.() -> Unit) {
     Surface(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().glass(RoundedCornerShape(24.dp)),
         shape = RoundedCornerShape(24.dp),
-        color = BrandTheme.colors.surface,
+        color = Color.Transparent,
         contentColor = BrandTheme.colors.text,
-        border = glassEdge(),
     ) {
         Row(content = content)
     }
@@ -288,15 +330,14 @@ fun GlassButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier
     Button(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.heightIn(min = 52.dp),
+        modifier = modifier.heightIn(min = 52.dp).glass(CircleShape),
         shape = CircleShape,
         colors = ButtonDefaults.buttonColors(
-            containerColor = colors.surface,
+            containerColor = Color.Transparent,
             contentColor = colors.text,
-            disabledContainerColor = colors.surface,
+            disabledContainerColor = Color.Transparent,
             disabledContentColor = colors.textMuted,
         ),
-        border = glassEdge(),
         elevation = null,
     ) {
         Text(text, style = MaterialTheme.typography.labelLarge)
@@ -353,7 +394,7 @@ fun MessageBox(
     OutlinedTextField(
         value = text,
         onValueChange = { onTextChange(it.take(MAX_TYPED)) },
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().glass(RoundedCornerShape(28.dp)),
         // What is typed reads in its own direction, for example right to left for Urdu.
         textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Content),
         placeholder = { Text(stringResource(hint)) },
@@ -363,10 +404,10 @@ fun MessageBox(
         supportingText = counter?.let { { Text(it) } },
         shape = RoundedCornerShape(28.dp),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = colors.surface,
-            unfocusedContainerColor = colors.surface,
-            focusedBorderColor = colors.accent,
-            unfocusedBorderColor = colors.edgeFaint,
+            focusedContainerColor = Color.Transparent,
+            unfocusedContainerColor = Color.Transparent,
+            focusedBorderColor = Color.Transparent,
+            unfocusedBorderColor = Color.Transparent,
             cursorColor = colors.text,
             focusedPlaceholderColor = colors.textMuted,
             unfocusedPlaceholderColor = colors.textMuted,
@@ -382,13 +423,12 @@ fun MessageBox(
                         enabled = ready,
                         modifier = Modifier
                             .size(44.dp)
-                            .alpha(if (ready) 1f else 0.55f)
-                            .background(colors.primary, CircleShape),
+                            .glass(CircleShape),
                     ) {
                         Icon(
                             painterResource(R.drawable.ic_arrow_up),
                             contentDescription = stringResource(R.string.send),
-                            tint = colors.onPrimary,
+                            tint = colors.text.copy(alpha = if (ready) 1f else 0.4f),
                         )
                     }
                 }

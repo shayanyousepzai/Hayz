@@ -47,6 +47,13 @@ fun Orb(size: Dp, active: Boolean, modifier: Modifier = Modifier) {
         val full = this.size.minDimension / 2
         val breath = sin(turn * 2 * PI).toFloat()
         val core = full * (0.66f + 0.025f * breath)
+        drawCircle(
+            Brush.radialGradient(
+                0.55f to Color.White.copy(alpha = 0.85f), 1f to Color.White.copy(alpha = 0f),
+                center = center, radius = full,
+            ),
+            full,
+        )
         for (ring in listOf(1f to 0.14f, 0.86f + 0.02f * breath to 0.24f)) {
             drawCircle(Silver.copy(alpha = ring.second), full * ring.first)
             drawCircle(Color.White.copy(alpha = 0.7f), full * ring.first - 1.dp.toPx(), style = Stroke(1.dp.toPx()))

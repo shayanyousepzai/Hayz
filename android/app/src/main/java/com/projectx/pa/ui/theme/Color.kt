@@ -21,8 +21,12 @@ data class BrandColors(
     /** The lit edge of a glass pane, and its shaded side. */
     val edge: Color,
     val edgeFaint: Color,
-    /** Soft light behind the glass. */
+    /** Soft shapes behind the glass: they are what shows through it. */
     val glows: List<Color>,
+    /** The sheen of a pane from top to bottom ([surface] is its lowest part), and the light around it. */
+    val glassTop: Color,
+    val glassLow: Color,
+    val glow: Color,
     val text: Color,
     val textMuted: Color,
     /** The main button and the send button. Graphite in light mode, white in dark mode. */
@@ -43,13 +47,16 @@ data class BrandColors(
 )
 
 val GlassLight = BrandColors(
-    background = Color(0xFFEEF0F2),
-    surface = Color(0x99FFFFFF),
-    surfaceAlt = Color(0x14000000),
+    background = Color(0xFFD7DEE7),
+    surface = Color(0x70FFFFFF),
+    surfaceAlt = Color(0x1F52668A),
     solid = Color(0xFFFFFFFF),
     edge = Color(0xFFFFFFFF),
-    edgeFaint = Color(0x1F000000),
-    glows = listOf(Color(0xFFFFFFFF), Color(0x99C3D5E2), Color(0xB3D5D9DC)),
+    edgeFaint = Color(0x45788AA6),
+    glows = listOf(
+        Color(0xCCFFFFFF), Color(0xFF9FC3DD), Color(0xFFA3AFC4),
+        Color(0x99FFFFFF), Color(0xFFBFE3EC), Color(0xFFAEB9CB),
+    ),
     text = Color(0xFF141416),
     textMuted = Color(0xFF57585C),
     primary = Color(0xFF1C1C1E),
@@ -64,16 +71,22 @@ val GlassLight = BrandColors(
     mascotRim = null,
     mascotMark = Color(0xFF141416),
     mascotMuted = Color(0xFF8C8D91),
+    glassTop = Color(0xCCFFFFFF),
+    glassLow = Color(0x33FFFFFF),
+    glow = Color(0xA6FFFFFF),
 )
 
 val GlassDark = BrandColors(
     background = Color(0xFF000000),
-    surface = Color(0x14FFFFFF),
+    surface = Color(0x17FFFFFF),
     surfaceAlt = Color(0x26FFFFFF),
     solid = Color(0xFF161618),
-    edge = Color(0x4DFFFFFF),
-    edgeFaint = Color(0x12FFFFFF),
-    glows = listOf(Color(0x24FFFFFF), Color(0x1F8FB4CC), Color(0x14FFFFFF)),
+    edge = Color(0x80FFFFFF),
+    edgeFaint = Color(0x14FFFFFF),
+    glows = listOf(
+        Color(0x38FFFFFF), Color(0x4D4E86AA), Color(0x265C6B80),
+        Color(0x1FFFFFFF), Color(0x333F8C99), Color(0x2E66758C),
+    ),
     text = Color(0xFFF4F4F5),
     textMuted = Color(0xFFA6A7AB),
     primary = Color(0xFFF4F4F5),
@@ -88,6 +101,9 @@ val GlassDark = BrandColors(
     mascotRim = Color(0xFFE8E8EC),
     mascotMark = Color(0xFFE8E8EC),
     mascotMuted = Color(0xFF85868A),
+    glassTop = Color(0x2EFFFFFF),
+    glassLow = Color(0x0AFFFFFF),
+    glow = Color(0x40CFE8FF),
 )
 
 val LocalBrandColors = staticCompositionLocalOf { GlassLight }

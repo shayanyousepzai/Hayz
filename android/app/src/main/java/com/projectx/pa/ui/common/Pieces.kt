@@ -56,7 +56,7 @@ fun sayBriefly(@StringRes words: Int): () -> Unit {
 fun RoundButton(@DrawableRes icon: Int, @StringRes label: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
     IconButton(
         onClick = onClick,
-        modifier = modifier.background(BrandTheme.colors.surface, CircleShape).border(glassEdge(), CircleShape),
+        modifier = modifier.glass(CircleShape),
     ) {
         Icon(painterResource(icon), contentDescription = stringResource(label), modifier = Modifier.size(22.dp))
     }
@@ -68,9 +68,10 @@ fun CatAvatar(size: Dp, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .size(size)
+            .glass(CircleShape)
             .clip(CircleShape)
             .background(Brush.verticalGradient(listOf(Color(0xFFDCE7EE), Color(0xFFB7CCDB))))
-            .border(glassEdge(), CircleShape),
+            .border(1.5.dp, Color.White, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         Image(painterResource(R.drawable.cat_ref_head), contentDescription = null, Modifier.fillMaxSize())
@@ -81,11 +82,10 @@ fun CatAvatar(size: Dp, modifier: Modifier = Modifier) {
 @Composable
 fun BottomBar(current: Screen, onOpen: (Screen) -> Unit, onOrb: () -> Unit) {
     Surface(
-        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp).glass(RoundedCornerShape(30.dp)),
         shape = RoundedCornerShape(30.dp),
-        color = BrandTheme.colors.surface,
+        color = Color.Transparent,
         contentColor = BrandTheme.colors.text,
-        border = glassEdge(),
     ) {
         Row(Modifier.padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             val one = Modifier.weight(1f)
@@ -95,6 +95,7 @@ fun BottomBar(current: Screen, onOpen: (Screen) -> Unit, onOrb: () -> Unit) {
             Box(
                 modifier = Modifier
                     .size(60.dp)
+                    .glass(CircleShape)
                     .clip(CircleShape)
                     .background(Brush.radialGradient(listOf(Color.White, Color(0xFFF1F8FD), Color(0xFFBFDAEB))))
                     .border(2.dp, Color.White, CircleShape)

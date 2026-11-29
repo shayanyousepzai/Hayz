@@ -1,5 +1,6 @@
 package com.projectx.pa.ui.home
 
+import androidx.compose.ui.graphics.Color
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import androidx.annotation.DrawableRes
@@ -28,7 +29,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -50,7 +50,7 @@ import com.projectx.pa.ui.common.GradientButton
 import com.projectx.pa.ui.common.RoundButton
 import com.projectx.pa.ui.common.SignalScreen
 import com.projectx.pa.ui.common.StatusChip
-import com.projectx.pa.ui.common.glassEdge
+import com.projectx.pa.ui.common.glass
 import com.projectx.pa.ui.common.sayBriefly
 import com.projectx.pa.ui.theme.BrandTheme
 import com.projectx.pa.ui.theme.MascotState
@@ -103,7 +103,12 @@ fun HomeScreen(
     val ready = status != LinkStatus.AI_OFF && status != LinkStatus.SETUP_NEEDED
     SignalScreen {
         Column(
-            modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                // Room for the light around the top and bottom panes.
+                .padding(vertical = 6.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -131,11 +136,11 @@ fun HomeScreen(
                         Surface(
                             modifier = Modifier
                                 .padding(top = 12.dp)
+                                .glass(RoundedCornerShape(18.dp, 18.dp, 18.dp, 4.dp))
                                 .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
                             shape = RoundedCornerShape(18.dp, 18.dp, 18.dp, 4.dp),
-                            color = colors.surface,
+                            color = Color.Transparent,
                             contentColor = colors.text,
-                            border = glassEdge(),
                         ) {
                             Text(
                                 stringResource(mood.words),
@@ -222,7 +227,11 @@ private fun YourDay() {
             Text(stringResource(R.string.view_all) + "  →", style = MaterialTheme.typography.labelMedium)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Surface(shape = RoundedCornerShape(18.dp), color = colors.surface, border = glassEdge()) {
+            Surface(
+                modifier = Modifier.glass(RoundedCornerShape(18.dp)),
+                shape = RoundedCornerShape(18.dp),
+                color = Color.Transparent,
+            ) {
                 Column(
                     Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -251,11 +260,10 @@ fun IdeaTile(idea: Shortcut, onClick: () -> Unit, modifier: Modifier) {
     val colors = BrandTheme.colors
     Surface(
         onClick = onClick,
-        modifier = modifier.heightIn(min = 56.dp),
+        modifier = modifier.heightIn(min = 56.dp).glass(RoundedCornerShape(24.dp)),
         shape = RoundedCornerShape(24.dp),
-        color = colors.surface,
+        color = Color.Transparent,
         contentColor = colors.text,
-        border = glassEdge(),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
@@ -276,11 +284,16 @@ fun IdeaTile(idea: Shortcut, onClick: () -> Unit, modifier: Modifier) {
 private fun ToolButton(tool: Shortcut, modifier: Modifier, onClick: () -> Unit) {
     val colors = BrandTheme.colors
     Column(
-        modifier = modifier.clip(RoundedCornerShape(20.dp)).clickable(role = Role.Button, onClick = onClick),
+        modifier = modifier.clickable(role = Role.Button, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Surface(shape = CircleShape, color = colors.surface, contentColor = colors.text, border = glassEdge()) {
+        Surface(
+            modifier = Modifier.glass(CircleShape),
+            shape = CircleShape,
+            color = Color.Transparent,
+            contentColor = colors.text,
+        ) {
             Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
                 Icon(painterResource(tool.icon), contentDescription = null)
             }

@@ -1,5 +1,6 @@
 package com.projectx.pa.ui.chat
 
+import androidx.compose.ui.graphics.Color
 import com.projectx.pa.ui.common.CatAvatar
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
@@ -9,7 +10,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Row
 import android.content.ClipboardManager
 import android.content.ClipData
-import com.projectx.pa.ui.common.glassEdge
+import com.projectx.pa.ui.common.glass
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -146,17 +147,19 @@ private fun MessageItem(
 private fun Bubble(text: String, mine: Boolean) {
     val colors = BrandTheme.colors
     val speaker = stringResource(if (mine) R.string.you_said else R.string.pa_said)
+    val shape = RoundedCornerShape(
+        topStart = 22.dp,
+        topEnd = 22.dp,
+        bottomStart = 22.dp,
+        bottomEnd = if (mine) 6.dp else 22.dp,
+    )
     Surface(
-        modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = speaker },
-        shape = RoundedCornerShape(
-            topStart = 22.dp,
-            topEnd = 22.dp,
-            bottomStart = 22.dp,
-            bottomEnd = if (mine) 6.dp else 22.dp,
-        ),
-        color = if (mine) colors.surfaceAlt else colors.surface,
+        modifier = Modifier
+            .glass(shape, if (mine) colors.surfaceAlt else Color.Transparent)
+            .semantics(mergeDescendants = true) { contentDescription = speaker },
+        shape = shape,
+        color = Color.Transparent,
         contentColor = colors.text,
-        border = glassEdge(),
     ) {
         SelectionContainer {
             Text(
