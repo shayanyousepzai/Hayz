@@ -267,6 +267,7 @@ private fun PrivacyCard(address: String) {
         val lines = listOf(
             where,
             stringResource(R.string.privacy_google),
+            stringResource(R.string.privacy_remember),
             stringResource(R.string.privacy_server),
             stringResource(R.string.privacy_phone),
         )

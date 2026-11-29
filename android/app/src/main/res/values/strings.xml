@@ -83,7 +83,7 @@
 
     <string name="home_greeting">Hello. What’s up?</string>
     <string name="ai_notice_title">Before you chat</string>
-    <string name="ai_notice_text">When the real AI is on, your computer passes your messages to Google’s Gemini AI. On the free version Google may use what you send to improve its products, and people may read it.\n\nDon’t type passwords, card or ID numbers, or anything private. You must be 18 or older.</string>
+    <string name="ai_notice_text">When the real AI is on, your computer passes your messages to Google’s Gemini AI. On the free version Google may use what you send to improve its products, and people may read it.\n\nDon’t type passwords, card or ID numbers, or anything private. Messages asking me to remember something stay on your phone, though unusual wording can slip through. You must be 18 or older.</string>
     <string name="ai_notice_accept">I understand</string>
     <string name="ai_notice_cancel">Not now</string>
     <string name="message_hint">Message P.A.</string>
@@ -120,6 +120,7 @@
     <string name="ai_off_note">AI is off. Nothing is sent from this phone.</string>
     <string name="button_open_settings">Open Settings</string>
     <string name="failure_ai_off">AI is off.</string>
+    <string name="failure_kept">Kept on your phone, not sent to the AI. Memory isn’t built yet, so it isn’t saved as a memory.</string>
 
     <string name="settings_connection">Connection</string>
     <string name="settings_ai">AI</string>
@@ -129,6 +130,7 @@
     <string name="privacy_local">Your messages go to your own computer. When the real AI is on, your computer passes them to Google’s Gemini AI.</string>
     <string name="privacy_address">Your messages go to the server address you set: %1$s. When the real AI is on there, it passes them to Google’s Gemini AI.</string>
     <string name="privacy_google">On Google’s free version, what you send may be used to improve its products and read by people, so don’t type anything private.</string>
+    <string name="privacy_remember">Messages asking P.A. to remember something are not sent, though unusual wording can slip through.</string>
     <string name="privacy_server">The server keeps no message text.</string>
     <string name="privacy_phone">Your chats are saved on this phone until you delete them. They are left out of phone backups.</string>
     <string name="settings_delete">Your data</string>

@@ -151,9 +151,19 @@ cannot see `.env`:
 git status
 ```
 
+### The real AI (Google Gemini, free tier)
+
+1. Get a free key at <https://aistudio.google.com/apikey> (you must be 18 or older).
+2. In `.env`, set `PA_GEMINI_API_KEY=` to your key and `PA_PROVIDER=gemini`. Never share the file.
+3. Stop the server (**Ctrl+C**) and start it again.
+
+On the free tier Google may use what you send to improve its products, and people may read it. The
+model is `PA_GEMINI_MODEL` (default `gemini-3.8-flash`). If replies fail, the server window says why,
+for example `HTTP 403` for a key that is not accepted. Set `PA_PROVIDER=fake` to go back.
+
 ### The pretend AI
 
-Until the real AI is connected (Part 3 of the roadmap), the backend uses a pretend one that costs nothing and needs no
+With `PA_PROVIDER=fake` (the default) the backend uses a pretend AI that costs nothing and needs no
 internet. Change how it behaves with `PA_FAKE_BEHAVIOUR` in `.env`:
 
 | Value | What happens |
@@ -261,7 +271,7 @@ backend/
     auth/           pairing codes, tokens, the token check
     db/             SQLite connection and schema.sql
     limits/         body size limit and per-device rate limits
-    providers/      the AI connector: base.py (shape), fake.py, provider_manager.py
+    providers/      the AI connector: base.py (shape), fake.py, gemini.py, provider_manager.py
     tools/          the allowed actions (schemas.py) and their checker (validator.py)
   tests/            pytest tests (no internet needed)
   requirements.txt  exact package versions

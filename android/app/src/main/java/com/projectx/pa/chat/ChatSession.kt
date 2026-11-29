@@ -71,16 +71,20 @@ class ChatSession(
     fun retry(id: Long): ChatState? = begin(state.retrying(id, clock()))
 
     private fun begin(next: ChatState): ChatState? {
-        if (!loaded || next === state || next.waitingFor == null) return null
+        if (!loaded || next === state) return null
         state = next
         return next
     }
 
-    /** Saves the message, sends it, and saves what came back. */
-    suspend fun deliver(next: ChatState): ChatResult {
-        val id = checkNotNull(next.waitingFor)
+    /**
+     * Saves the message, sends it, and saves what came back. Returns null if it was only saved,
+     * because it stays on the phone.
+     */
+    suspend fun deliver(next: ChatState): ChatResult? {
+        val id = next.waitingFor
         val shown = chat
         save()
+        if (id == null) return null
         val result = deliver.invoke(next.messages)
         // The chat was deleted while the reply was on its way, so the reply has nowhere to go.
         if (shown != chat) return result

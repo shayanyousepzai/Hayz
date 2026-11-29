@@ -71,11 +71,13 @@ class ChatSessionTest {
     private var replyGate: CompletableDeferred<Unit>? = null
     private var time = 1_000L
     private var savedWhenSent: List<String> = emptyList()
+    private var deliveries = 0
     private val seen = mutableListOf<ChatState>()
 
     private fun session() = ChatSession(
         store,
         deliver = {
+            deliveries++
             savedWhenSent = store.chats.values.lastOrNull()?.messages?.map { row -> row.text }.orEmpty()
             val mine = answer
             val wait = replyGate
@@ -123,14 +125,14 @@ class ChatSessionTest {
 
     @Test
     fun theLatestChatComesBackAfterARestart() = runBlocking {
-        session().apply { load() }.say("remember me")
+        session().apply { load() }.say("come back later")
 
         val again = session().apply { load() }
 
-        assertEquals(listOf("remember me", "reply"), again.state.messages.map { it.text })
+        assertEquals(listOf("come back later", "reply"), again.state.messages.map { it.text })
         again.say("and more")
         assertEquals(1, store.chats.size)
-        assertEquals(listOf("remember me", "reply", "and more", "reply"), store.texts(1))
+        assertEquals(listOf("come back later", "reply", "and more", "reply"), store.texts(1))
     }
 
     @Test
@@ -220,6 +222,20 @@ class ChatSessionTest {
         assertEquals(emptyList<ChatMessage>(), session.state.messages)
         assertNotNull(session.send("hi"))
         Unit
+    }
+
+    @Test
+    fun aRequestToRememberIsShownAndSavedButNeverDelivered() = runBlocking {
+        val session = session().apply { load() }
+
+        val result = session.deliver(session.send("remember my locker is 14")!!)
+
+        assertNull(result)
+        assertEquals(listOf<String>(), savedWhenSent)
+        assertEquals(0, deliveries)
+        assertEquals(listOf("remember my locker is 14"), store.texts(1))
+        assertTrue(store.chats.getValue(1).messages.single().localOnly)
+        assertNull(session.state.waitingFor)
     }
 
     @Test

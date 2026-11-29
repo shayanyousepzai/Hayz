@@ -18,6 +18,7 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import com.projectx.pa.chat.ChatFailure
 import com.projectx.pa.chat.ChatViewModel
+import com.projectx.pa.chat.asksToRemember
 import com.projectx.pa.connection.ConnectionViewModel
 import com.projectx.pa.connection.SetupProgress
 import com.projectx.pa.health.HealthState
@@ -92,7 +93,12 @@ fun PaApp(
     val sendNow = { if (chat.send(draft)) draft = "" }
     // Nothing goes to the AI before the user has read what happens to it.
     val sendDraft = {
-        if (noticeSeen) sendNow() else if (draft.isNotBlank()) waitingForNotice = THE_DRAFT
+        // A message that stays on the phone needs no notice.
+        if (noticeSeen || asksToRemember(draft)) {
+            sendNow()
+        } else if (draft.isNotBlank()) {
+            waitingForNotice = THE_DRAFT
+        }
     }
     val retry = { id: Long -> if (noticeSeen) chat.retry(id) else waitingForNotice = id }
 

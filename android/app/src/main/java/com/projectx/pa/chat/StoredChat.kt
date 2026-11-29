@@ -34,7 +34,7 @@ data class MessageRow(
     val position: Int,
     val role: String,
     val text: String,
-    /** True for turns handled on the phone, which are never sent to the AI. None exist yet. */
+    /** True for turns handled on the phone, which are never sent to the AI. */
     @ColumnInfo(name = "local_only") val localOnly: Boolean,
     @ColumnInfo(name = "created_at") val createdAt: Long,
     val suggestions: String,
@@ -62,6 +62,7 @@ private val SAVED_FAILURES = mapOf(
     ChatFailure.Other to "other",
     ChatFailure.Interrupted to "interrupted",
     ChatFailure.AiOff to "ai_off",
+    ChatFailure.KeptOnPhone to "kept_on_phone",
 )
 
 fun toStored(chat: ChatState): StoredChat = StoredChat(
@@ -80,7 +81,7 @@ fun toStored(chat: ChatState): StoredChat = StoredChat(
             position = position,
             role = message.role.name,
             text = message.text,
-            localOnly = false,
+            localOnly = message.failure == ChatFailure.KeptOnPhone,
             createdAt = message.createdAt,
             suggestions = suggestionsToText(message.suggestions),
             // "Try again in 48 seconds" would be wrong tomorrow, so that wait is not kept.
@@ -96,8 +97,13 @@ fun fromStored(chat: StoredChat): ChatState = ChatState(
             role = if (row.role == Role.USER.name) Role.USER else Role.ASSISTANT,
             text = row.text,
             suggestions = suggestionsFromText(row.suggestions),
-            failure = row.failure?.let { saved ->
-                SAVED_FAILURES.entries.find { it.value == saved }?.key ?: ChatFailure.Interrupted
+            failure = if (row.localOnly) {
+                // Whatever else was saved, a phone-only message must never become sendable.
+                ChatFailure.KeptOnPhone
+            } else {
+                row.failure?.let { saved ->
+                    SAVED_FAILURES.entries.find { it.value == saved }?.key ?: ChatFailure.Interrupted
+                }
             },
             createdAt = row.createdAt,
         )

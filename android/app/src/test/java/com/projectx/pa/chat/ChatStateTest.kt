@@ -3,6 +3,7 @@ package com.projectx.pa.chat
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -107,6 +108,26 @@ class ChatStateTest {
         assertFalse(canRetry(ChatFailure.NotSetUp, setUp = false))
         assertTrue(canRetry(ChatFailure.NotSetUp, setUp = true))
         assertTrue(canRetry(ChatFailure.AiOff, setUp = true))
+    }
+
+    @Test
+    fun aRequestToRememberStaysOnThePhone() {
+        val chat = ChatState().withNewMessage("remember my locker is 14", at = 5)
+
+        val message = chat.messages.single()
+        assertEquals(ChatFailure.KeptOnPhone, message.failure)
+        assertNull(chat.waitingFor)
+        assertFalse(canRetry(ChatFailure.KeptOnPhone, setUp = true))
+        // Even if asked to, it is never sent again.
+        assertSame(chat, chat.retrying(message.id))
+        assertEquals(emptyList<Turn>(), historyToSend(chat.messages))
+    }
+
+    @Test
+    fun aMessageAfterAKeptOneIsSentWithoutIt() {
+        val chat = ChatState().withNewMessage("remember my locker is 14").withNewMessage("hello")
+
+        assertEquals(listOf(Turn(Role.USER, "hello")), historyToSend(chat.messages))
     }
 
     @Test

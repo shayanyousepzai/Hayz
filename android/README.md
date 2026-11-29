@@ -7,6 +7,8 @@ The phone app, built step by step from [`docs/09-SCREEN-PLAN.md`](../docs/09-SCR
 code. **Settings** can disconnect the phone and change the server address. **Chat** talks to the practice
 AI. Chats are saved on the phone (never in phone backups) and **New chat** starts a fresh one.
 **History** lists past chats to open, continue or delete, one at a time or all together.
+Before the first message the app shows where messages go. A message asking it to remember something
+stays on the phone (Memory is not built yet).
 **Settings** also has an **AI** switch (off means the app sends nothing over the network), a privacy
 note and **Delete all data**. A dimmed microphone on Home marks where voice will go. Messages in Urdu,
 Arabic and Hindi read in their own direction; the app's own words are English and stay left to right.
