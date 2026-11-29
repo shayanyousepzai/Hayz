@@ -70,8 +70,17 @@ fun CatAvatar(size: Dp, modifier: Modifier = Modifier) {
             .size(size)
             .glass(CircleShape)
             .clip(CircleShape)
-            .background(Brush.verticalGradient(listOf(Color(0xFFDCE7EE), Color(0xFFB7CCDB))))
-            .border(1.5.dp, Color.White, CircleShape),
+            .background(
+                Brush.verticalGradient(
+                    // Greyer on the dark screen, still pale enough to show a black cat.
+                    if (BrandTheme.colors.mascotRim != null) {
+                        listOf(Color(0xFF8F9BA4), Color(0xFF66727C))
+                    } else {
+                        listOf(Color(0xFFDCE7EE), Color(0xFFB7CCDB))
+                    },
+                ),
+            )
+            .border(1.5.dp, Color.White.copy(alpha = if (BrandTheme.colors.mascotRim != null) 0.25f else 1f), CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         Image(painterResource(R.drawable.cat_ref_head), contentDescription = null, Modifier.fillMaxSize())
@@ -92,13 +101,18 @@ fun BottomBar(current: Screen, onOpen: (Screen) -> Unit, onOrb: () -> Unit) {
             Tab(R.drawable.ic_home, R.string.screen_home, current == Screen.HOME, one) { onOpen(Screen.HOME) }
             Tab(R.drawable.ic_history, R.string.screen_history, current == Screen.HISTORY, one) { onOpen(Screen.HISTORY) }
             val label = stringResource(R.string.new_orb)
+            // Softer on the dark screen, where full white glares.
+            val strength = if (BrandTheme.colors.mascotRim != null) 0.72f else 1f
             Box(
                 modifier = Modifier
                     .size(60.dp)
                     .glass(CircleShape)
                     .clip(CircleShape)
-                    .background(Brush.radialGradient(listOf(Color.White, Color(0xFFF1F8FD), Color(0xFFBFDAEB))))
-                    .border(2.dp, Color.White, CircleShape)
+                    .background(
+                        Brush.radialGradient(listOf(Color.White, Color(0xFFF1F8FD), Color(0xFFBFDAEB))),
+                        alpha = strength,
+                    )
+                    .border(1.dp, Color.White.copy(alpha = strength * 0.6f), CircleShape)
                     .clickable(role = Role.Button, onClick = onOrb)
                     .semantics { contentDescription = label },
                 contentAlignment = Alignment.Center,

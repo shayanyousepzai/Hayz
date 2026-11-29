@@ -78,14 +78,14 @@ val GlassLight = BrandColors(
 
 val GlassDark = BrandColors(
     background = Color(0xFF000000),
-    surface = Color(0x17FFFFFF),
+    surface = Color(0x0DFFFFFF),
     surfaceAlt = Color(0x26FFFFFF),
     solid = Color(0xFF161618),
-    edge = Color(0x80FFFFFF),
-    edgeFaint = Color(0x14FFFFFF),
+    edge = Color(0x38FFFFFF),
+    edgeFaint = Color(0x0DFFFFFF),
     glows = listOf(
-        Color(0x38FFFFFF), Color(0x4D4E86AA), Color(0x265C6B80),
-        Color(0x1FFFFFFF), Color(0x333F8C99), Color(0x2E66758C),
+        Color(0x1EFFFFFF), Color(0x2A4E86AA), Color(0x145C6B80),
+        Color(0x11FFFFFF), Color(0x1C3F8C99), Color(0x1966758C),
     ),
     text = Color(0xFFF4F4F5),
     textMuted = Color(0xFFA6A7AB),
@@ -101,9 +101,9 @@ val GlassDark = BrandColors(
     mascotRim = Color(0xFFE8E8EC),
     mascotMark = Color(0xFFE8E8EC),
     mascotMuted = Color(0xFF85868A),
-    glassTop = Color(0x2EFFFFFF),
-    glassLow = Color(0x0AFFFFFF),
-    glow = Color(0x40CFE8FF),
+    glassTop = Color(0x17FFFFFF),
+    glassLow = Color(0x08FFFFFF),
+    glow = Color(0x0FCFE8FF),
 )
 
 val LocalBrandColors = staticCompositionLocalOf { GlassLight }

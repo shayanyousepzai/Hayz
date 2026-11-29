@@ -61,6 +61,7 @@
 | D-052 | 2026-11-29 | The mascot is now the cat in the owner's reference picture, cut from it without redrawing, also used for the app icon. It is a still picture; words show the state. Replaces the pixel cat and its moving poses (D-044) | Owner: "make the mascot like the reference exactly like it" |
 | D-053 | 2026-11-29 | Profile has an Appearance choice: Light (the starting one), Dark or System. Android applies it to the app alone | Owner: "build the light mode and update the app"; their phone is set to dark |
 | D-054 | 2026-11-29 | Glass panes glow: light around them, a see-through sheen, a shine inside and a bright rim, over soft white and blue-grey shapes. Still no purple | Owner: "i want translucent glowy white with glassmorphism !!! not basic white" |
+| D-055 | 2026-11-30 | In dark mode the white glow, rims, orb and cat outline are much softer. Light mode is unchanged | Owner: "in dark mode the white is glowing too much" |
 
 ## Direction (finalized by D-036 on 2026-11-28; see [05-ARCHITECTURE.md](05-ARCHITECTURE.md))
 
