@@ -1,5 +1,6 @@
 package com.projectx.pa.ui.voice
 
+import com.projectx.pa.ui.theme.BrandTheme
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -43,13 +44,15 @@ private fun turning(on: Boolean, millis: Int): State<Float> = if (on) {
 @Composable
 fun Orb(size: Dp, active: Boolean, modifier: Modifier = Modifier) {
     val turn by turning(active, 2600)
+    // The white halo is much fainter on the dark screen.
+    val halo = if (BrandTheme.colors.mascotRim != null) 0.22f else 0.85f
     Canvas(modifier.size(size)) {
         val full = this.size.minDimension / 2
         val breath = sin(turn * 2 * PI).toFloat()
         val core = full * (0.66f + 0.025f * breath)
         drawCircle(
             Brush.radialGradient(
-                0.55f to Color.White.copy(alpha = 0.85f), 1f to Color.White.copy(alpha = 0f),
+                0.55f to Color.White.copy(alpha = halo), 1f to Color.White.copy(alpha = 0f),
                 center = center, radius = full,
             ),
             full,

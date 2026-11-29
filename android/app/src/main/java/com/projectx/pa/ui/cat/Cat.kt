@@ -80,7 +80,12 @@ fun Cat(width: Dp, modifier: Modifier = Modifier) {
     Box(modifier.width(width).aspectRatio(CAT_SHAPE)) {
         // Dark backgrounds get the pale outline, so the black cat can be seen.
         if (BrandTheme.colors.mascotRim != null) {
-            Image(painterResource(R.drawable.cat_ref_rim), contentDescription = null, Modifier.fillMaxSize())
+            Image(
+                painterResource(R.drawable.cat_ref_rim),
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                alpha = 0.3f,
+            )
         }
         Image(painterResource(R.drawable.cat_ref), contentDescription = null, Modifier.fillMaxSize())
     }
