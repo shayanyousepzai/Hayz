@@ -14,11 +14,19 @@ fun MascotState.frameAfter(frame: Int): Int? = when {
     else -> null
 }
 
+/** Below this height a screen shows its words and buttons without the cat above them. */
+const val MIN_ROOM_FOR_CAT_DP = 240f
+
 /**
- * The size of Home's cat for the height left between the top bar and the message box. With the
- * keyboard open, or the phone sideways, a smaller cat keeps the greeting and buttons in view.
+ * The size of Home's cat for the height left between the top bar and the message box, or 0 for none.
+ * With the keyboard open, or the phone sideways, a smaller cat keeps the greeting and buttons in
+ * view, and with almost no room it steps aside.
  */
-fun homeCatDp(roomDp: Float): Int = if (roomDp >= 480f) 176 else MASCOT_MIN_ANIMATED_DP
+fun homeCatDp(roomDp: Float): Int = when {
+    roomDp >= 480f -> 176
+    roomDp >= MIN_ROOM_FOR_CAT_DP -> MASCOT_MIN_ANIMATED_DP
+    else -> 0
+}
 
 /**
  * How many screen pixels wide to draw the cat. The brand allows only whole multiples of the art's

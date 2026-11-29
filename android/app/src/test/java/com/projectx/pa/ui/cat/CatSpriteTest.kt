@@ -46,6 +46,13 @@ class CatSpriteTest {
         assertEquals(88, homeCatDp(roomDp = 381f))
     }
 
+    @Test
+    fun theHomeCatStepsAsideWhenThereIsAlmostNoRoom() {
+        // Sideways with very large text, the greeting and buttons come first.
+        assertEquals(88, homeCatDp(roomDp = 240f))
+        assertEquals(0, homeCatDp(roomDp = 239f))
+    }
+
     // The two tests below guard the copied brand facts against drifting from `branding/`.
 
     @Test

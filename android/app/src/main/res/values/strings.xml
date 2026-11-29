@@ -67,7 +67,7 @@
     <string name="screen_setup">Setup</string>
     <string name="setup_intro">Connect this phone to your server. You only do this once.</string>
     <string name="setup_step_command">1. On your computer, with the server running, open the backend folder and run:</string>
-    <string name="setup_command" translatable="false">.\\.venv\\Scripts\\python.exe -m app.cli pair</string>
+    <string name="setup_command" translatable="false">.⁠\\.venv\\Scripts\\python.exe -m app.cli pair</string>
     <string name="setup_step_code">2. Type the code it shows.</string>
     <string name="setup_code_label">Code</string>
     <string name="setup_other_phones">Setting up this phone signs out any phone set up before.</string>
@@ -84,6 +84,8 @@
     <string name="home_greeting">Hello. What’s up?</string>
     <string name="message_hint">Message P.A.</string>
     <string name="send">Send</string>
+    <string name="mic_label">Microphone, voice comes later</string>
+    <string name="voice_later">Voice comes later.</string>
 
     <string name="chat_empty_title">Say something</string>
     <string name="chat_empty_hint">The practice AI repeats your message back. Chats are saved on this phone.</string>

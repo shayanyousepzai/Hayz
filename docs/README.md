@@ -7,12 +7,12 @@ backend works end to end with the fake provider (pairing, limits, provider layer
 chat): [`backend/README.md`](../backend/README.md). The first Android app was checked on the owner's
 phone, online and offline, and merged: [`android/README.md`](../android/README.md).
 
-**Next step:** steps 1 to 7 of the build order in [09-SCREEN-PLAN.md](09-SCREEN-PLAN.md) are done
-(screens, cat, Setup, chat with the practice AI, saving chats with New chat, History, and AI on/off
-with the privacy note and Delete all data). Their tests pass and they were checked on an Android
-emulator on the computer, not yet on a phone: the owner tests there once the app is complete (D-045).
-Step 8, the last one (dimmed mic button, Urdu, Arabic and Hindi text, large text and screen reader
-check), follows.
+**Next step:** all 8 steps of the build order in [09-SCREEN-PLAN.md](09-SCREEN-PLAN.md) are done
+(screens, cat, Setup, chat with the practice AI, saved chats, History, AI on/off with the privacy note
+and Delete all data, and the languages and accessibility pass). Their tests pass and they were checked
+on an Android emulator on the computer, **not yet on a phone**. Next the owner tests the complete app
+on the phone (D-045), including how Urdu, Arabic and Hindi look there. Screen reader support was
+checked by listing what each button offers a screen reader, not by listening to one.
 
 **Choices made while building Block 1** (in the merged pull requests; not new decisions):
 pairing a new phone signs out the old one; wrong pairing guesses count against the one active code;

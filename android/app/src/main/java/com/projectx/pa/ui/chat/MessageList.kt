@@ -158,6 +158,7 @@ private fun SuggestionCard(suggestion: Suggestion) {
         for (detail in detailsOf(suggestion)) {
             Text(
                 words(detail),
+                modifier = Modifier.fillMaxWidth(),
                 style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content),
             )
         }
