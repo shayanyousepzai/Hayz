@@ -52,11 +52,13 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         inView = true
+        chat.inView = true
         voice.comeBack()
     }
 
     override fun onStop() {
         inView = false
+        chat.inView = false
         // Hidden, the app neither listens nor talks. Turning the phone is not hiding it.
         if (!isChangingConfigurations) voice.leave()
         super.onStop()

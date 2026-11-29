@@ -239,6 +239,8 @@ fun PaApp(
                 onSettings = openSettings,
                 onBack = back,
                 voice = voiceUi,
+                liveSince = chat.startedAt,
+                onSuggestion = chat::answerSuggestion,
             )
             Screen.HISTORY -> {
                 // Read when History opens, and again if a reply arrives while it is showing.

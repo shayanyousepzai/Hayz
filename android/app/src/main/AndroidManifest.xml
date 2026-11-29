@@ -5,13 +5,20 @@
     <!-- Asked for the first time the microphone button is tapped. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
-    <!-- Lets the app find the phone's speech-to-text and text-to-speech. -->
+    <!-- Lets the app hand timers and alarms to the clock app. -->
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
+
+    <!-- Lets the app find the phone's speech-to-text, text-to-speech and the apps you can open. -->
     <queries>
         <intent>
             <action android:name="android.speech.RecognitionService" />
         </intent>
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
         </intent>
     </queries>
 

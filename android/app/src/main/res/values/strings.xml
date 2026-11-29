@@ -54,7 +54,17 @@
     </plurals>
 
     <string name="suggestion_title">Suggestion: %1$s</string>
-    <string name="suggestion_later">Phone actions come later</string>
+    <string name="suggestion_later">P.A. can’t do this yet.</string>
+    <string name="suggestion_do">Do it</string>
+    <string name="suggestion_no">No thanks</string>
+    <string name="suggestion_expired">This has expired. Ask again if you still want it.</string>
+    <string name="suggestion_unusable">This can’t be done: a detail is missing or its time has passed.</string>
+    <string name="result_done">Handed to your phone. Check the app that opened.</string>
+    <string name="result_dismissed">You said no. Nothing was done.</string>
+    <string name="result_no_app">No app on this phone can do that.</string>
+    <string name="result_not_found">No app with that name was found.</string>
+    <string name="result_several">More than one app matches. Ask again with its full name.</string>
+    <string name="result_failed">That didn’t work.</string>
     <string name="tool_open_app">Open app</string>
     <string name="tool_set_alarm">Alarm</string>
     <string name="tool_set_timer">Timer</string>
