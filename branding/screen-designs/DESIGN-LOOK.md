@@ -1,3 +1,15 @@
+# App look: Glass (D-048)
+
+- White glass in light mode, black glass in dark mode; the phone's setting chooses.
+- Panes are see-through with a lit edge, over soft blue, violet and pink light. No real blur and no extra library.
+- The voice orb (blue, violet, pink, cyan) is the main colour. Indigo marks buttons and icons.
+- Colours live in `android/app/src/main/java/com/projectx/pa/ui/theme/Color.kt`; shared pieces in `ui/common/SignalComponents.kt`.
+- The cat art and fonts are unchanged.
+
+---
+
+The earlier "Calm" look is kept below for history.
+
 # App look: Calm (decided, D-047)
 
 Replaces the Signal glow look (D-038). The owner found it "AI slop" and asked for something

@@ -11,8 +11,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 
-// No dynamic (wallpaper) colour: the look is paper and ink so the black-and-white cat stays the one
-// character on screen.
+// No dynamic (wallpaper) colour: the glass look has its own colours.
 
 private fun BrandColors.toColorScheme(dark: Boolean): ColorScheme {
     val base = if (dark) darkColorScheme() else lightColorScheme()
@@ -21,21 +20,21 @@ private fun BrandColors.toColorScheme(dark: Boolean): ColorScheme {
         onPrimary = onPrimary,
         background = background,
         onBackground = text,
-        surface = surface,
+        surface = solid,
         onSurface = text,
-        surfaceVariant = surfaceAlt,
+        surfaceVariant = solid,
         onSurfaceVariant = textMuted,
-        surfaceContainerLowest = surface,
-        surfaceContainerLow = surface,
-        surfaceContainer = surface,
-        surfaceContainerHigh = surface,
-        surfaceContainerHighest = surfaceAlt,
+        surfaceContainerLowest = solid,
+        surfaceContainerLow = solid,
+        surfaceContainer = solid,
+        surfaceContainerHigh = solid,
+        surfaceContainerHighest = solid,
         secondary = accent,
         tertiary = accent,
         outline = outline,
         outlineVariant = outline,
         error = error,
-        onError = if (dark) background else surface,
+        onError = if (dark) background else solid,
     )
 }
 
@@ -48,7 +47,7 @@ private fun BrandColors.toColorScheme(dark: Boolean): ColorScheme {
  */
 @Composable
 fun PaTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    val colors = if (darkTheme) CalmDark else CalmLight
+    val colors = if (darkTheme) GlassDark else GlassLight
     CompositionLocalProvider(
         LocalBrandColors provides colors,
         LocalLayoutDirection provides LayoutDirection.Ltr,

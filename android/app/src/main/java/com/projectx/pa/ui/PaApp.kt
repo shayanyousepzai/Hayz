@@ -1,5 +1,6 @@
 package com.projectx.pa.ui
 
+import com.projectx.pa.ui.voice.ListeningScreen
 import android.Manifest
 import android.app.KeyguardManager
 import android.content.ActivityNotFoundException
@@ -279,7 +280,10 @@ fun PaApp(
     }
 
     Box(Modifier.fillMaxSize().onAnyTouch { touches++ }) {
-        when (backStack.current) {
+        // While listening, the orb takes the whole screen. A spoken yes keeps the card in view.
+        if (voice.state.listening && !voice.state.confirming) {
+            ListeningScreen(voiceUi)
+        } else when (backStack.current) {
             Screen.HOME -> HomeScreen(
                 status = link.status,
                 mood = mood,
