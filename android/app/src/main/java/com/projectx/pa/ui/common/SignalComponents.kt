@@ -25,6 +25,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -43,6 +44,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.projectx.pa.R
 import com.projectx.pa.chat.counterFor
@@ -300,14 +302,22 @@ private const val MAX_TYPED = 20_000
  * @param canSend false while something else prevents sending; blank and over-long text is handled here.
  */
 @Composable
-fun MessageBox(text: String, onTextChange: (String) -> Unit, onSend: () -> Unit, canSend: Boolean) {
+fun MessageBox(
+    text: String,
+    onTextChange: (String) -> Unit,
+    onSend: () -> Unit,
+    canSend: Boolean,
+    modifier: Modifier = Modifier,
+) {
     val colors = BrandTheme.colors
     val counter = counterFor(text)
     val fits = fitsInOneMessage(text)
     OutlinedTextField(
         value = text,
         onValueChange = { onTextChange(it.take(MAX_TYPED)) },
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
+        // What is typed reads in its own direction, for example right to left for Urdu.
+        textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Content),
         placeholder = { Text(stringResource(R.string.message_hint)) },
         maxLines = 4,
         isError = !fits,

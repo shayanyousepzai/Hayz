@@ -20,6 +20,7 @@ import com.projectx.pa.R
 import com.projectx.pa.chat.ChatState
 import com.projectx.pa.ui.cat.CatMood
 import com.projectx.pa.ui.cat.CatRow
+import com.projectx.pa.ui.cat.MIN_ROOM_FOR_CAT_DP
 import com.projectx.pa.ui.common.AiOffNote
 import com.projectx.pa.ui.common.BackBar
 import com.projectx.pa.ui.common.EmptyNote
@@ -62,7 +63,7 @@ fun ChatScreen(
         }
         BoxWithConstraints(Modifier.weight(1f)) {
             // On a very short screen (sideways with the keyboard open) the messages come first.
-            val roomForCat = maxHeight >= 240.dp
+            val roomForCat = maxHeight >= MIN_ROOM_FOR_CAT_DP.dp
             Column(Modifier.fillMaxSize()) {
                 if (roomForCat) CatRow(mood, catMoves)
                 if (chat.messages.isEmpty()) {

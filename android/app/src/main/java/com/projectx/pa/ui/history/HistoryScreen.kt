@@ -1,5 +1,6 @@
 package com.projectx.pa.ui.history
 
+import android.text.BidiFormatter
 import android.text.format.DateUtils
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
@@ -103,7 +104,7 @@ fun HistoryScreen(
     if (asked != null) {
         Question(
             title = stringResource(R.string.delete_chat_question),
-            warning = stringResource(R.string.delete_chat_warning, asked.title()),
+            warning = stringResource(R.string.delete_chat_warning, wrapped(asked.title())),
             yes = stringResource(R.string.button_delete),
             onYes = {
                 deleting = null
@@ -131,7 +132,7 @@ fun HistoryScreen(
 private fun ChatLine(chat: ChatSummary, canOpen: Boolean, onOpen: () -> Unit, onDelete: () -> Unit) {
     val colors = BrandTheme.colors
     val title = chat.title()
-    val deleteLabel = stringResource(R.string.delete_chat_label, title)
+    val deleteLabel = stringResource(R.string.delete_chat_label, wrapped(title))
     val date = DateUtils.formatDateTime(
         LocalContext.current,
         chat.updatedAt,
@@ -151,13 +152,19 @@ private fun ChatLine(chat: ChatSummary, canOpen: Boolean, onOpen: () -> Unit, on
         ) {
             Text(
                 title,
+                modifier = Modifier.fillMaxWidth(),
                 // The line reads in its own direction, for example right to left for Urdu.
                 style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content),
                 color = if (canOpen) colors.text else colors.textMuted,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(date, style = BrandTextStyles.mono, color = colors.textMuted)
+            Text(
+                date,
+                // Written in the phone's own language.
+                style = BrandTextStyles.mono.copy(textDirection = TextDirection.Content),
+                color = colors.textMuted,
+            )
         }
         TextButton(
             onClick = onDelete,
@@ -170,6 +177,9 @@ private fun ChatLine(chat: ChatSummary, canOpen: Boolean, onOpen: () -> Unit, on
         }
     }
 }
+
+/** Marks where someone's own words begin and end, so they cannot reorder the sentence around them. */
+private fun wrapped(words: String): String = BidiFormatter.getInstance().unicodeWrap(words)
 
 @Composable
 private fun Note(@StringRes words: Int, warning: Boolean) {

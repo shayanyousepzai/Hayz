@@ -1,14 +1,15 @@
 # PROJECTX Android app
 
 The phone app, built step by step from [`docs/09-SCREEN-PLAN.md`](../docs/09-SCREEN-PLAN.md). So far
-(steps 1 to 7): simple **Home**, **Chat**, **History** and **Settings** screens, an **ONLINE** or
+(all 8 steps): simple **Home**, **Chat**, **History** and **Settings** screens, an **ONLINE** or
 **OFFLINE** label that shows whether the phone can reach the Python backend on the computer
 (`GET /v1/health`), the cat, and the one-time **Setup** that connects the phone to the backend with a
 code. **Settings** can disconnect the phone and change the server address. **Chat** talks to the practice
 AI. Chats are saved on the phone (never in phone backups) and **New chat** starts a fresh one.
 **History** lists past chats to open, continue or delete, one at a time or all together.
 **Settings** also has an **AI** switch (off means the app sends nothing over the network), a privacy
-note and **Delete all data**.
+note and **Delete all data**. A dimmed microphone on Home marks where voice will go. Messages in Urdu,
+Arabic and Hindi read in their own direction; the app's own words are English and stay left to right.
 
 ## Try it on your phone
 
@@ -77,6 +78,9 @@ Every command goes in **PowerShell**. Paste one box at a time and press Enter.
 8. Switch **AI** off: the label says **AI OFF**, the cat sleeps and nothing can be sent. Switch it on
    again. **Delete all data** asks first, then removes chats and settings and disconnects (the AI
    switch stays as you left it).
+9. Send a message in Urdu, Arabic or Hindi and check it reads correctly. Tap the dimmed microphone:
+   it says voice comes later. In the phone's display settings make the text as large as it goes and
+   look through the screens.
 
 ### No data cable? Use Wi-Fi
 

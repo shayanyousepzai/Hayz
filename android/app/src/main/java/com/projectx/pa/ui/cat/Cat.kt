@@ -68,6 +68,12 @@ fun CatRow(mood: CatMood, moving: Boolean) {
     }
 }
 
+/** The cat's words alone, for when there is no room to draw it. */
+@Composable
+fun CatSays(mood: CatMood) {
+    CatWords(mood, MaterialTheme.typography.titleMedium)
+}
+
 @Composable
 private fun CatWords(mood: CatMood, style: TextStyle) {
     Text(
