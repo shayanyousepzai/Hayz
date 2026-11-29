@@ -16,7 +16,19 @@ checked by listing what each button offers a screen reader, not by listening to 
 
 **Real AI (D-046):** the backend can answer with Google's Gemini (free tier), set in
 `backend/.env`. The app shows where messages go before the first one, and keeps requests to remember
-on the phone. Memory itself, the offline commands and voice are not built.
+on the phone. Memory itself and the offline commands are not built.
+
+**Voice and phone actions (2026-11-29):** tap-to-talk and spoken replies; after your yes (tapped, or
+spoken for a spoken request) timers, alarms, calendar drafts, notes, calls, text messages and
+WhatsApp drafts; opening apps and maps. Their tests pass and the screens were checked on the Android
+emulator. The emulator has no speech-to-text, so **listening, speaking and the spoken yes are not yet
+tried**, and nothing here is yet tried on a phone. Not built: reminders, and the wake phrase (its
+phone test comes first, D-040).
+
+Choices made while building these (not new decisions): only answers to spoken messages are read aloud;
+words spoken into an empty box are sent at once; a spoken yes is asked for only the first action of a
+reply, and a spoken no cancels all of that reply's actions; notes have their own database; the AI is
+told only that a card was shown for an earlier request, not its details or outcome (D-026).
 
 **Choices made while building Block 1** (in the merged pull requests; not new decisions):
 pairing a new phone signs out the old one; wrong pairing guesses count against the one active code;
