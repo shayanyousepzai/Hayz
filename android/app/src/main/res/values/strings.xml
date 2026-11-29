@@ -279,4 +279,8 @@
     <string name="row_privacy">Privacy &amp; Security</string>
     <string name="row_privacy_hint">AI switch, your data and delete</string>
     <string name="log_out">Log Out</string>
+    <string name="row_appearance">Appearance</string>
+    <string name="appearance_light">Light</string>
+    <string name="appearance_dark">Dark</string>
+    <string name="appearance_system">System</string>
 </resources>

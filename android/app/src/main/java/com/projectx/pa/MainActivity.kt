@@ -1,5 +1,7 @@
 package com.projectx.pa
 
+import com.projectx.pa.ui.theme.savedAppearance
+import com.projectx.pa.ui.theme.useAppearance
 import android.animation.ValueAnimator
 import android.graphics.Color
 import android.os.Bundle
@@ -31,7 +33,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // The screens follow the phone's light or dark setting, and so do the clock and battery icons.
+        useAppearance(this, savedAppearance(this))
+        // The clock and battery icons follow the app's light or dark appearance, like the screens.
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
