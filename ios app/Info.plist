@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
+  <key>CFBundleExecutable</key><string>Hayz</string>
+  <key>CFBundleIdentifier</key><string>com.projectx.pa.ios</string>
+  <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+  <key>CFBundleName</key><string>Hayz</string>
+  <key>CFBundleDisplayName</key><string>Hayz</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>0.1</string>
+  <key>CFBundleVersion</key><string>1</string>
+  <key>CFBundleSupportedPlatforms</key><array><string>iPhoneOS</string></array>
+  <key>DTPlatformName</key><string>iphoneos</string>
+  <key>LSRequiresIPhoneOS</key><true/>
+  <key>MinimumOSVersion</key><string>17.0</string>
+  <key>UIDeviceFamily</key><array><integer>1</integer></array>
+  <key>UIRequiredDeviceCapabilities</key><array><string>arm64</string></array>
+  <key>UILaunchScreen</key><dict/>
+  <key>UIApplicationSceneManifest</key>
+  <dict><key>UIApplicationSupportsMultipleScenes</key><false/></dict>
+  <key>UISupportedInterfaceOrientations</key>
+  <array><string>UIInterfaceOrientationPortrait</string></array>
+  <key>UIAppFonts</key>
+  <array>
+    <string>space_grotesk.ttf</string>
+    <string>ibm_plex_sans.ttf</string>
+    <string>ibm_plex_mono_regular.ttf</string>
+  </array>
+  <key>CFBundleIcons</key>
+  <dict>
+    <key>CFBundlePrimaryIcon</key>
+    <dict>
+      <key>CFBundleIconFiles</key><array><string>AppIcon60x60</string></array>
+    </dict>
+  </dict>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>Hayz listens only after you tap the microphone, to turn what you say into words.</string>
+  <key>NSSpeechRecognitionUsageDescription</key>
+  <string>Your voice is turned into words so you can talk to Hayz. Where your iPhone cannot do that itself, Apple receives the sound.</string>
+  <key>NSContactsUsageDescription</key>
+  <string>Hayz looks up a number when you ask to call or message someone. Contacts stay on your iPhone.</string>
+  <key>NSCalendarsWriteOnlyAccessUsageDescription</key>
+  <string>Hayz prepares a calendar event for you to check and add.</string>
+</dict>
+</plist>
