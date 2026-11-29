@@ -31,6 +31,8 @@ class Settings(BaseSettings):
     provider: Literal["fake", "gemini"] = "fake"
     fake_behaviour: Literal["reply", "action", "timeout", "down", "quota", "blocked", "flaky"] = "reply"
     gemini_api_key: SecretStr | None = None
+    # A current free-tier Flash model (Q-08). It becomes part of the web address, so keep it plain.
+    gemini_model: str = Field("gemini-3.8-flash", pattern=r"^gemini-[a-z0-9.-]+$", max_length=60)
     provider_timeout_seconds: float = Field(30, gt=0, le=120)
     provider_retries: int = Field(1, ge=0, le=3)
 

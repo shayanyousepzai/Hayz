@@ -187,7 +187,7 @@ def test_flaky_provider_recovers_on_retry(client, token, use):
 
 
 def test_misconfigured_provider_is_reported_not_crashed(client, token, use):
-    use(provider="gemini", gemini_api_key="x")
+    use(provider="not a provider")
     error = assert_error(send(client, token, body("hi")), 503, "provider_unavailable")
     assert error["message"] == "AI isn't set up correctly. Check the backend."
 

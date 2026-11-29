@@ -209,6 +209,24 @@ class ConnectionRepositoryTest {
     }
 
     @Test
+    fun theAiNoticeIsAskedOnceAndRemembered() {
+        assertFalse(run { info() }.aiNoticeSeen)
+
+        run { acceptAiNotice() }
+
+        assertTrue(run { info() }.aiNoticeSeen)
+    }
+
+    @Test
+    fun deletingEverythingAsksTheAiNoticeAgain() {
+        run { acceptAiNotice() }
+
+        run { forgetEverything() }
+
+        assertFalse(run { info() }.aiNoticeSeen)
+    }
+
+    @Test
     fun theServerIsAskedIfItIsThere() {
         val asked = mutableListOf<String>()
 

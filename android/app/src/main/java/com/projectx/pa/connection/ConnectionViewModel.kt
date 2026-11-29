@@ -132,6 +132,17 @@ class ConnectionViewModel(application: Application) : AndroidViewModel(applicati
         info = repository.info()
     }
 
+    fun acceptAiNotice() {
+        viewModelScope.launch {
+            try {
+                repository.acceptAiNotice()
+                info = repository.info()
+            } catch (_: IOException) {
+                // Not remembered, so it is asked again next time.
+            }
+        }
+    }
+
     fun setAi(on: Boolean) = work {
         // An answer still on its way is no longer wanted.
         checkJob?.cancel()

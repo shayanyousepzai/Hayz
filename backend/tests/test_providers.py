@@ -15,6 +15,7 @@ from app.providers.base import (
     ProviderUnavailable,
 )
 from app.providers.fake import FakeProvider
+from app.providers.gemini import GeminiProvider
 from app.providers.provider_manager import ProviderManager, build_provider
 
 MESSAGES = [ChatMessage("user", "hello"), ChatMessage("assistant", "hi"), ChatMessage("user", "set a timer")]
@@ -96,11 +97,12 @@ def test_settings_pick_the_fake_and_its_behaviour(tmp_path):
     assert isinstance(provider, FakeProvider) and provider.behaviour == "quota"
 
 
-def test_gemini_is_a_setup_error_until_built_never_a_fallback(tmp_path):
+def test_settings_pick_gemini_and_its_model(tmp_path):
     env = tmp_path / ".env"
-    env.write_text("PA_PROVIDER=gemini\nPA_GEMINI_API_KEY=x\n", encoding="utf-8")
-    with pytest.raises(ProviderMisconfigured):
-        build_provider(load_settings(env_file=env))
+    env.write_text("PA_PROVIDER=gemini\nPA_GEMINI_API_KEY=x\nPA_GEMINI_MODEL=gemini-3.5-flash-lite\n",
+                   encoding="utf-8")
+    provider = build_provider(load_settings(env_file=env))
+    assert isinstance(provider, GeminiProvider) and provider.model == "gemini-3.5-flash-lite"
 
 
 def test_unknown_provider_is_refused(tmp_path):
