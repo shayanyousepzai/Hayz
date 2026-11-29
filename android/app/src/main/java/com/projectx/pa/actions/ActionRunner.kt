@@ -82,11 +82,12 @@ class ActionRunner(private val context: Context, private val saveNote: suspend (
     /** Opens the chat with the message ready. You tap Send there (D-018). */
     private fun whatsApp(number: String, body: String): ActionStatus {
         // WhatsApp needs the country code; the SIM card's country fills it in if it is missing.
-        val country = context.getSystemService(TelephonyManager::class.java)?.simCountryIso
-            .orEmpty().ifEmpty { Locale.getDefault().country }
-        val full = PhoneNumberUtils.formatNumberToE164(number, country.uppercase(Locale.ROOT))
-            ?: return ActionStatus.NO_NUMBER
-        val link = Uri.parse("https://wa.me/${full.removePrefix("+")}?text=${Uri.encode(body)}")
+        val digits = internationalDigits(number) { local ->
+            val country = context.getSystemService(TelephonyManager::class.java)?.simCountryIso
+                .orEmpty().ifEmpty { Locale.getDefault().country }
+            PhoneNumberUtils.formatNumberToE164(local, country.uppercase(Locale.ROOT))
+        } ?: return ActionStatus.NO_NUMBER
+        val link = Uri.parse("https://wa.me/$digits?text=${Uri.encode(body)}")
         for (app in WHATSAPPS) {
             val status = handOver(Intent(Intent.ACTION_VIEW, link).setPackage(app))
             if (status != ActionStatus.NO_APP) return status
@@ -124,4 +125,13 @@ class ActionRunner(private val context: Context, private val saveNote: suspend (
     } catch (_: SecurityException) {
         ActionStatus.FAILED
     }
+}
+
+/**
+ * [number] with its country code, as digits only. One already written with "+" is used as it is;
+ * otherwise [complete] adds the code, or returns null if it cannot.
+ */
+fun internationalDigits(number: String, complete: (String) -> String?): String? {
+    val full = if (number.trim().startsWith("+")) number else complete(number)
+    return full?.filter { it.isDigit() }?.ifEmpty { null }
 }
