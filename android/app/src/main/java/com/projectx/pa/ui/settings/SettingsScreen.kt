@@ -1,5 +1,11 @@
 package com.projectx.pa.ui.settings
 
+import com.projectx.pa.ui.theme.useAppearance
+import com.projectx.pa.ui.theme.savedAppearance
+import com.projectx.pa.ui.theme.Appearance
+import androidx.compose.runtime.remember
+import androidx.compose.material3.RadioButton
+import androidx.compose.foundation.selection.selectable
 import com.projectx.pa.voice.VoiceLanguage
 import com.projectx.pa.ui.voice.nameOf
 import com.projectx.pa.ui.voice.LanguageChoice
@@ -122,6 +128,9 @@ fun SettingsScreen(
     val toggle = { line: String -> open = if (open == line) "" else line }
     val version = "v" + LocalContext.current.let { it.packageManager.getPackageInfo(it.packageName, 0).versionName }
 
+    val context = LocalContext.current
+    var look by remember { mutableStateOf(savedAppearance(context)) }
+
     SignalScreen {
         ScrollingBody {
             CatAvatar(88.dp)
@@ -133,6 +142,26 @@ fun SettingsScreen(
                 )
             }
             GlassCard(padding = 12.dp, gap = 2.dp) {
+                Line(R.drawable.ic_sun, R.string.row_appearance, { toggle(LOOK) }, value = stringResource(look.words))
+                if (open == LOOK) {
+                    for (choice in Appearance.entries) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .selectable(selected = choice == look, role = Role.RadioButton) {
+                                    look = choice
+                                    useAppearance(context, choice)
+                                }
+                                .heightIn(min = 48.dp)
+                                .padding(start = 52.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = choice == look, onClick = null)
+                            Text(stringResource(choice.words), style = MaterialTheme.typography.bodyLarge)
+                        }
+                    }
+                }
                 Line(R.drawable.ic_wave, R.string.row_voice, { toggle(VOICE) }, value = stringResource(nameOf(language)))
                 if (open == VOICE) {
                     Box { LanguageChoice(language, onLanguage) }
@@ -423,6 +452,7 @@ private fun CardTitle(@StringRes title: Int) {
 }
 
 private const val VOICE = "voice"
+private const val LOOK = "look"
 private const val PRIVACY = "privacy"
 private const val CONNECTION = "connection"
 
