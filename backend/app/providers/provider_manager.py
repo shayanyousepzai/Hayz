@@ -26,6 +26,9 @@ from app.providers.gemini import GeminiProvider
 
 log = logging.getLogger("projectx")
 
+# A busy service often answers on the second try if given a moment.
+RETRY_PAUSE_SECONDS = 1.5
+
 
 def build_provider(settings: Settings) -> Provider:
     if settings.provider == "fake":
@@ -37,10 +40,17 @@ def build_provider(settings: Settings) -> Provider:
 
 
 class ProviderManager:
-    def __init__(self, provider: Provider, timeout_seconds: float, retries: int):
+    def __init__(
+        self,
+        provider: Provider,
+        timeout_seconds: float,
+        retries: int,
+        retry_pause_seconds: float = 0,
+    ):
         self.provider = provider
         self.timeout_seconds = timeout_seconds
         self.retries = retries
+        self.retry_pause_seconds = retry_pause_seconds
 
     @property
     def name(self) -> str:
@@ -74,6 +84,7 @@ class ProviderManager:
             if not error.retryable or attempt >= self.retries:
                 raise error
             attempt += 1
+            await asyncio.sleep(self.retry_pause_seconds)
 
 
 _manager: ProviderManager | None = None
@@ -89,6 +100,8 @@ def get_provider_manager(settings: Settings = Depends(get_settings)) -> Provider
         except ProviderMisconfigured as exc:
             log.error("provider setup problem: %s", exc)
             raise ApiError(503, exc.code, exc.user_message) from None
-        _manager = ProviderManager(provider, settings.provider_timeout_seconds, settings.provider_retries)
+        _manager = ProviderManager(
+            provider, settings.provider_timeout_seconds, settings.provider_retries, RETRY_PAUSE_SECONDS
+        )
         _manager_settings = settings
     return _manager
