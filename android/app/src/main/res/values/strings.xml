@@ -248,9 +248,6 @@
     <string name="screen_settings">Profile</string>
     <string name="screen_home">Home</string>
     <string name="screen_tools">Tools</string>
-    <string name="home_tagline">Your Personal AI Assistant</string>
-    <string name="hey_there">Hey there!</string>
-    <string name="home_question">What would you like to do today?</string>
     <string name="ask_hint">Ask anything…</string>
     <string name="message_hint">Type a message…</string>
     <string name="try_summarize">Summarize this page</string>
@@ -264,7 +261,6 @@
     <string name="your_day">Your Day</string>
     <string name="view_all">View all</string>
     <string name="day_title">Open your calendar</string>
-    <string name="day_hint">See what’s coming up ✨</string>
     <string name="day_missing">No calendar app found.</string>
     <string name="quick_tools">Quick Tools</string>
     <string name="tool_timer">Timer</string>
@@ -275,26 +271,12 @@
     <string name="tool_calculator">Calculator</string>
     <string name="tool_calculator_words">"Calculate "</string>
     <string name="new_orb">Talk to Hayz</string>
-    <string name="coming_soon">Coming soon</string>
     <string name="menu_more">More</string>
-    <string name="attach">Attach a file</string>
     <string name="copy">Copy</string>
-    <string name="like">Good answer</string>
-    <string name="dislike">Bad answer</string>
-    <string name="again">Answer again</string>
     <string name="speak_now">Speak now</string>
     <string name="listening_stop">Tap to stop</string>
-    <string name="companion">Your AI Companion</string>
-    <string name="premium_title">Premium Features</string>
-    <string name="premium_hint">Unlock the full potential of Hayz</string>
-    <string name="row_appearance">Appearance</string>
-    <string name="row_system">System</string>
-    <string name="appearance_hint">Hayz follows your phone’s light or dark setting.</string>
     <string name="row_voice">Voice &amp; Language</string>
     <string name="row_privacy">Privacy &amp; Security</string>
     <string name="row_privacy_hint">AI switch, your data and delete</string>
-    <string name="row_notifications">Notifications</string>
-    <string name="row_help">Help &amp; Feedback</string>
-    <string name="row_about">About Hayz</string>
     <string name="log_out">Log Out</string>
 </resources>

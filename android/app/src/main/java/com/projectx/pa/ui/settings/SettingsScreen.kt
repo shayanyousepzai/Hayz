@@ -3,7 +3,6 @@ package com.projectx.pa.ui.settings
 import com.projectx.pa.voice.VoiceLanguage
 import com.projectx.pa.ui.voice.nameOf
 import com.projectx.pa.ui.voice.LanguageChoice
-import com.projectx.pa.ui.common.saySoon
 import com.projectx.pa.ui.common.glassEdge
 import com.projectx.pa.ui.common.GlassRow
 import com.projectx.pa.ui.common.CatAvatar
@@ -121,8 +120,6 @@ fun SettingsScreen(
     var open by rememberSaveable { mutableStateOf(if (setUp && notice == null) "" else CONNECTION) }
     LaunchedEffect(notice) { if (notice != null && open.isEmpty()) open = CONNECTION }
     val toggle = { line: String -> open = if (open == line) "" else line }
-    val soon = saySoon()
-    val look = saySoon(R.string.appearance_hint)
     val version = "v" + LocalContext.current.let { it.packageManager.getPackageInfo(it.packageName, 0).versionName }
 
     SignalScreen {
@@ -134,13 +131,8 @@ fun SettingsScreen(
                     style = MaterialTheme.typography.headlineSmall,
                     modifier = Modifier.semantics { heading() },
                 )
-                Text(stringResource(R.string.companion), style = MaterialTheme.typography.bodyMedium, color = colors.textMuted)
-            }
-            GlassCard(padding = 12.dp) {
-                Line(R.drawable.ic_crown, R.string.premium_title, soon, hint = stringResource(R.string.premium_hint), tint = Color(0xFFC77B1E))
             }
             GlassCard(padding = 12.dp, gap = 2.dp) {
-                Line(R.drawable.ic_sun, R.string.row_appearance, look, value = stringResource(R.string.row_system))
                 Line(R.drawable.ic_wave, R.string.row_voice, { toggle(VOICE) }, value = stringResource(nameOf(language)))
                 if (open == VOICE) {
                     Box { LanguageChoice(language, onLanguage) }
@@ -241,10 +233,12 @@ fun SettingsScreen(
                     )
                 }
             }
-                Line(R.drawable.ic_bell, R.string.row_notifications, soon)
-                Line(R.drawable.ic_help, R.string.row_help, soon)
-                Line(R.drawable.ic_info, R.string.row_about, {}, value = version)
             }
+            Text(
+                stringResource(R.string.app_name) + " " + version,
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.textMuted,
+            )
             // Signing out is disconnecting this phone from your server; it asks first.
             if (setUp) {
                 GlassRow {

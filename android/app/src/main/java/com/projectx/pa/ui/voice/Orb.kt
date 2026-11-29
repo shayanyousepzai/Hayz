@@ -26,10 +26,9 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.PI
 import kotlin.math.sin
 
-private val Blue = Color(0xFF3D7BFF)
-private val Violet = Color(0xFF7C5CFF)
-private val Pink = Color(0xFFD764D6)
-private val Cyan = Color(0xFF35C6F0)
+private val Ice = Color(0xFF9FD8F5)
+private val Mint = Color(0xFFC4F1E8)
+private val Silver = Color(0xFFB9C2CC)
 
 /** Goes from 0 to 1 over and over. Stays at 0 while [on] is false, so nothing is redrawn. */
 @Composable
@@ -48,22 +47,22 @@ fun Orb(size: Dp, active: Boolean, modifier: Modifier = Modifier) {
         val full = this.size.minDimension / 2
         val breath = sin(turn * 2 * PI).toFloat()
         val core = full * (0.66f + 0.025f * breath)
-        for (ring in listOf(1f to 0.10f, 0.86f + 0.02f * breath to 0.18f)) {
-            drawCircle(Violet.copy(alpha = ring.second), full * ring.first)
-            drawCircle(Color.White.copy(alpha = 0.35f), full * ring.first - 1.dp.toPx(), style = Stroke(1.dp.toPx()))
+        for (ring in listOf(1f to 0.14f, 0.86f + 0.02f * breath to 0.24f)) {
+            drawCircle(Silver.copy(alpha = ring.second), full * ring.first)
+            drawCircle(Color.White.copy(alpha = 0.7f), full * ring.first - 1.dp.toPx(), style = Stroke(1.dp.toPx()))
         }
         drawCircle(
             Brush.radialGradient(
-                0f to Color(0xFF646BC4), 0.55f to Color(0xFF8591E6), 1f to Color(0xFFD3DBFF),
+                0f to Color.White, 0.6f to Color(0xFFF1F8FD), 1f to Color(0xFFC5DDEC),
                 center = center, radius = core,
             ),
             core,
         )
         rotate(turn * 360f) {
             drawCircle(
-                Brush.sweepGradient(listOf(Color.White, Blue, Color.White.copy(alpha = 0.6f), Pink, Color.White), center),
+                Brush.sweepGradient(listOf(Color.White, Ice, Color.White, Mint, Silver, Color.White), center),
                 core,
-                style = Stroke(4.dp.toPx()),
+                style = Stroke(5.dp.toPx()),
             )
         }
     }
@@ -74,7 +73,7 @@ fun Orb(size: Dp, active: Boolean, modifier: Modifier = Modifier) {
 fun VoiceWave(modifier: Modifier = Modifier) {
     val turn by turning(true, 1800)
     Canvas(modifier.fillMaxWidth().height(72.dp)) {
-        listOf(Cyan, Violet, Pink).forEachIndexed { line, color ->
+        listOf(Ice, Silver, Mint).forEachIndexed { line, color ->
             val path = Path()
             for (step in 0..60) {
                 val x = step / 60f

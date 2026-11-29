@@ -74,7 +74,7 @@ fun ListeningScreen(voice: VoiceUi) {
                 Icon(
                     painterResource(R.drawable.ic_mic),
                     contentDescription = null,
-                    tint = Color.White,
+                    tint = Color(0xFF1C1C1E),
                     modifier = Modifier.size(64.dp),
                 )
             }
