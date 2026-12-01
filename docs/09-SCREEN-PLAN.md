@@ -1,9 +1,11 @@
 # 09 — Screen plan
 
-**Status:** Approved 2026-11-29 · Nothing here is built yet.
+**Status:** Approved 2026-11-29 · Implemented; UI look, mascot and screens were later updated to the
+translucent glass design with bottom navigation and Profile/Tools/Listening/Notes screens (D-048 to
+D-055). See [`README.md`](README.md) for the current state.
 
 ## 1. The goal and this stage
-**Where this is heading:** you say a wake phrase and P.A. listens and answers, much like "Ok Google".
+**Where this is heading:** you say a wake phrase and Hayz listens and answers, much like "Ok Google".
 Setup happens once and you do not see it in daily use.
 
 **What this stage gives you:** you can chat with the **practice AI** (a pretend one) from your phone.
@@ -47,10 +49,10 @@ different sound in front, such as "Hey huss-huss". You decide.
 ### What Android allows (checked 2026-11-29, not yet tried on your phone)
 | What you want | Possible? | In plain words |
 |---------------|-----------|----------------|
-| P.A. replaces Google as the phone's assistant | Yes | You choose it once in the phone's Settings. An app cannot ask with a pop-up. Only one assistant can be chosen at a time |
+| Hayz replaces Google as the phone's assistant | Yes | You choose it once in the phone's Settings. An app cannot ask with a pop-up. Only one assistant can be chosen at a time |
 | It hears you while you use other apps | Yes, as the chosen assistant | Ordinary apps cannot start using the microphone from the background. The assistant app can |
-| Saying "Ok Google" | No | That is Google's phrase. P.A. needs its own |
-| Listening that uses as little battery as Google's | No | The low-power listening feature is reserved for built-in system apps. P.A. would use the main processor. The battery cost is unknown until tested |
+| Saying "Ok Google" | No | That is Google's phrase. Hayz needs its own |
+| Listening that uses as little battery as Google's | No | The low-power listening feature is reserved for built-in system apps. Hayz would use the main processor. The battery cost is unknown until tested |
 | Free software that spots the phrase | Likely | [sherpa-onnx](https://k2-fsa.github.io/sherpa/onnx/kws/index.html) accepts your own phrase without training and its code is free to use; the licence of the speech model file it needs is still to be checked. The ready-made phrase models of [openWakeWord](https://github.com/dscripka/openWakeWord) are for non-commercial use only |
 | Working with the screen off, after a restart, and with OnePlus battery saving | Not known | Needs a test on your phone |
 
@@ -92,7 +94,7 @@ Until the server is online, AI answers still need your computer.
   Success shows the excited cat and "All set".
 - Setting up this phone signs out any phone set up before.
 - The secret key is stored locked (encrypted) on the phone and is never shown.
-- When hands-free is built, Setup also asks for the microphone, helps you choose P.A. as your
+- When hands-free is built, Setup also asks for the microphone, helps you choose Hayz as your
   assistant and, if the test shows it is needed, relaxes battery saving for it.
 
 ### Moving online later
@@ -125,11 +127,11 @@ light or dark setting. The sketches below show layout only.
 
 ### Home
 ```
- P.A.                 ● ONLINE
+ Hayz                 ● ONLINE
         ( cat in halo )
       "Hello. What's up?"
  [History]            [Settings]
- [ Message P.A.        ➤ ]  (mic)
+ [ Message Hayz        ➤ ]  (mic)
 ```
 - The corner label says **Online**, **Offline**, **Setup needed** or **AI off**.
 - Setup not done: a **Finish setup** button replaces the message box.
@@ -144,7 +146,7 @@ light or dark setting. The sketches below show layout only.
  [ reply ]
  [ Suggestion: 5-minute timer
    Phone actions come later ]
- [ Message P.A.               ➤ ]
+ [ Message Hayz               ➤ ]
 ```
 - Your messages on the right in blue, replies on the left in glass cards.
 - While waiting, the cat thinks and you cannot send a second message.
@@ -156,12 +158,12 @@ If something goes wrong, your message stays on screen with one of these:
 
 | Problem | What you see |
 |---------|--------------|
-| Server cannot be reached | "Can't reach P.A.'s server." **Retry** |
+| Server cannot be reached | "Can't reach Hayz's server." **Retry** |
 | AI down, or no answer after 30 seconds | "The AI isn't answering." **Retry** |
 | Free limit used up | "Free limit reached. Try later." |
 | AI refuses the message | "I can't help with that one." |
 | Too many messages | "Too many messages. Try again in … " **Retry** |
-| Connection key no longer works | "P.A. needs to be set up again." **Set up** |
+| Connection key no longer works | "Hayz needs to be set up again." **Set up** |
 | Anything else | "Something went wrong." **Retry** |
 
 ### History

@@ -1,4 +1,6 @@
-# P.A. brand assets (product not yet named)
+# Hayz brand assets
+
+Note: The current app mascot and launcher icon follow D-052 (reference-picture cat). The generated assets below are from the earlier Phase 1 exploration (kept for reference).
 
 Start with `guidelines/brand-guidelines.html`.
 

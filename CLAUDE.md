@@ -1,4 +1,4 @@
-# Project P.A. — rules for coding sessions
+# Hayz — rules for coding sessions
 
 1. Read `docs/README.md` and `docs/DECISIONS.md` before doing anything.
 2. No app or backend code until the owner has approved the planning documents.

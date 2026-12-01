@@ -12,7 +12,7 @@
 | R-06 | Python 3.14 is new; a package may not support it | Medium | Check in task B1-T01; fall back to an older Python if needed |
 | R-07 | AI works only while the laptop backend runs and the phone can reach it | Accepted for v1 | USB `adb reverse`; hosting later |
 | R-08 | Windows 10 no longer gets normal security updates | Medium | Check update status in the setup checklist |
-| R-09 | The Desktop is one Git repository with unrelated staged files | Medium | Separate repository in `projects/PROJECTX` |
+| R-09 | The Desktop is one Git repository with unrelated staged files | Medium | Separate repository `Hayz` (local folder `projects/PROJECTX` or `projects/Hayz`) |
 | R-10 | Android developer verification affects app installs from 2026-09-30 in some regions, wider in 2027. Effect on USB installs not confirmed | Low now | Check before installing; a free limited-distribution account is offered for students and hobbyists |
 | R-11 | Android speech recognition may send audio to remote servers | Medium | Prefer on-device recognition if the phone has it; tell the user |
 | R-12 | Android 14 denies exact-alarm access by default | Low | Ask for the access; otherwise use inexact reminders and say so |

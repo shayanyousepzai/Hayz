@@ -1,34 +1,46 @@
-# Project hayz — source of truth
+# Hayz — source of truth
 
 **New session? Read this file, then [DECISIONS.md](DECISIONS.md).**
 
-**Current state (2026-11-29):** documents 01 to 09 are **approved** (D-035, D-039). **Block 1 is done.** The
-backend works end to end with the fake provider (pairing, limits, provider layer, tool validator,
-chat): [`backend/README.md`](../backend/README.md). The first Android app was checked on the owner's
-phone, online and offline, and merged: [`android/README.md`](../android/README.md).
+**Current state (2026-12-01):** planning documents 01 to 09 are **approved** (D-035, D-039), and the
+project is named **Hayz** (D-049, D-056; earlier working names were **P.A.** and **ProjectX**).
 
-**Next step:** all 8 steps of the build order in [09-SCREEN-PLAN.md](09-SCREEN-PLAN.md) are done
-(screens, cat, Setup, chat with the practice AI, saved chats, History, AI on/off with the privacy note
-and Delete all data, and the languages and accessibility pass). Their tests pass and they were checked
-on an Android emulator on the computer, **not yet on a phone**. Next the owner tests the complete app
-on the phone (D-045), including how Urdu, Arabic and Hindi look there. Screen reader support was
-checked by listing what each button offers a screen reader, not by listening to one.
+- **Backend ([`backend/README.md`](../backend/README.md)) — complete:** FastAPI server with
+  `/v1/health`, `/v1/pair`, `/v1/unpair` and `/v1/chat`, SQLite pairing and per-device rate/daily
+  limits, tool schemas and validator (10 allowed tools, capped at 3 per reply, D-026), fake
+  provider and Google Gemini free-tier provider (D-046, default `gemini-3.5-flash-lite`), and
+  `Quiet Cat` instructions where the assistant introduces itself as **Hayz**. Covered by 9 pytest
+  files in `backend/tests/`.
+- **Android app ([`android/README.md`](../android/README.md)) — screens, AI, voice and actions built:**
+  - **UI, look and mascot (2026-11-29 to 2026-11-30, D-048 to D-055):** rebuilt into **Home**,
+    **Chat**, **Listening**, **History**, **Tools**, **Notes**, **Setup** and **Profile** (Settings),
+    with a bottom bar (Home, History, voice orb, Tools, Profile). Uses translucent glowing glass
+    panes with no purple, softened dark-mode glow (D-055), an **Appearance** choice in Profile
+    (`Light` by default, `Dark`, or `System`, D-053), and the still cat mascot and launcher icon cut
+    from the owner's reference picture (D-052, replacing the pixel cat).
+  - **AI and privacy (D-046):** talks to the backend (Practice AI or Gemini), shows the privacy
+    notice before the first message, and blocks "remember …" requests locally on the phone in
+    English, Hinglish, Urdu, Hindi and Arabic (`MemoryPhrases.kt`).
+  - **Voice and phone actions:** tap-to-talk speech recognition, spoken replies, spoken yes/no
+    confirmation (D-016, D-034), and phone actions for timers, alarms, calendar drafts, notes (in
+    their own Room database `NoteDatabase`), phone calls, SMS, WhatsApp drafts, opening apps and
+    maps navigation. Covered by 29 unit test files in `android/app/src/test/`.
+- **Not yet tested on a real phone (D-045):** earlier steps and actions were checked on an Android
+  emulator and via unit tests on the computer; the full app—including Urdu, Arabic and Hindi layout,
+  live speech-to-text, text-to-speech, spoken yes/no confirmation and real phone actions—still needs
+  end-to-end testing on the owner's phone.
+- **Not built yet:** reminders (validated in backend `schemas.py`, not yet scheduled/notified on
+  Android), the **Memory** screen and saved-memory storage, the rest of the offline command router
+  beyond `asksToRemember`, and the wake phrase (`"huss-huss-huss"`, waiting on its phone test per
+  D-040).
+- **Other active work on GitHub:** Draft PR `#15` (*"Add Hayz for iPhone"*, branch `ios-app` by
+  `hamzakhanbuilds`) is open for a separate `ios/` app.
 
-**Real AI (D-046):** the backend can answer with Google's Gemini (free tier), set in
-`backend/.env`. The app shows where messages go before the first one, and keeps requests to remember
-on the phone. Memory itself and the offline commands are not built.
-
-**Voice and phone actions (2026-11-29):** tap-to-talk and spoken replies; after your yes (tapped, or
-spoken for a spoken request) timers, alarms, calendar drafts, notes, calls, text messages and
-WhatsApp drafts; opening apps and maps. Their tests pass and the screens were checked on the Android
-emulator. The emulator has no speech-to-text, so **listening, speaking and the spoken yes are not yet
-tried**, and nothing here is yet tried on a phone. Not built: reminders, and the wake phrase (its
-phone test comes first, D-040).
-
-Choices made while building these (not new decisions): only answers to spoken messages are read aloud;
-words spoken into an empty box are sent at once; a spoken yes is asked for only the first action of a
-reply, and a spoken no cancels all of that reply's actions; notes have their own database; the AI is
-told only that a card was shown for an earlier request, not its details or outcome (D-026).
+Choices made while building voice and actions (not new decisions): only answers to spoken messages
+are read aloud; words spoken into an empty box are sent at once; a spoken yes is asked for only the
+first action of a reply, and a spoken no cancels all of that reply's actions; notes have their own
+database; the AI is told only that a card was shown for an earlier request, not its details or
+outcome (D-026).
 
 **Choices made while building Block 1** (in the merged pull requests; not new decisions):
 pairing a new phone signs out the old one; wrong pairing guesses count against the one active code;
@@ -38,7 +50,7 @@ valid ones are kept; calendar events must start in the future; AI failures retur
 
 | Document | What it answers | Status |
 |----------|-----------------|--------|
-| [00-BRIEF.md](00-BRIEF.md) | The original instructions | Reference |
+| [00-BRIEF.md](00-BRIEF.md) | The original instructions (verbatim, historical names kept) | Reference |
 | [01-PRD.md](01-PRD.md) | What are we building? | Approved |
 | [02-FEATURES.md](02-FEATURES.md) | How does each feature behave? | Approved |
 | [03-AI-AND-MEMORY.md](03-AI-AND-MEMORY.md) | How does the AI behave and remember? | Approved |
@@ -47,7 +59,7 @@ valid ones are kept; calendar events must start in the future; AI failures retur
 | [06-THREAT-MODEL.md](06-THREAT-MODEL.md) | What can go wrong? | Approved |
 | [07-ROADMAP.md](07-ROADMAP.md) | What do we build, in what order? | Approved |
 | [08-ENVIRONMENT-CHECKLIST.md](08-ENVIRONMENT-CHECKLIST.md) | Are the laptop and phone ready? | Approved |
-| [09-SCREEN-PLAN.md](09-SCREEN-PLAN.md) | What do the app screens show, and in what order are they built? | Approved |
+| [09-SCREEN-PLAN.md](09-SCREEN-PLAN.md) | Original screen blueprint (UI look & layout updated by D-048–D-055) | Approved |
 | [DECISIONS.md](DECISIONS.md) | What is decided? | Live |
 | [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md) | What is still open? | Live |
 | [RISKS.md](RISKS.md) | Risks and checked facts | Live |
@@ -69,8 +81,10 @@ D-013, D-024 and D-026 together mean **the AI cannot use your memories, notes or
 The documents were approved the same day (D-035). Any later change needs the owner's approval and a
 new entry in DECISIONS.md.
 
-Later approvals on 2026-11-29: the screen plan, the wake phrase on conditions, the backend moving
-online before release, fonts, light mode timing and cat movement (D-039 to D-044).
+Later approvals on 2026-11-29 to 2026-12-01: the screen plan, the wake phrase on conditions, the
+backend moving online before release, fonts, light mode timing, cat movement, real Gemini wiring,
+the glowing glass UI, the Hayz rename, the reference-picture cat mascot, appearance choice, softer
+dark-mode glow, and renaming all ProjectX / P.A. documentation references to Hayz (D-039 to D-056).
 
 ## Words used
 **Backend:** the Python program that holds the AI key. **Provider:** an AI service such as Gemini.

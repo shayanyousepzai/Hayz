@@ -1,8 +1,9 @@
-# PROJECTX backend
+# Hayz backend
 
 The program on your laptop that the phone app talks to. It checks that the request really comes
 from your phone, passes your message to the AI, checks what the AI suggests, and sends the answer
-back. For now it uses a **pretend AI**, so it costs nothing and needs no internet.
+back. By default it uses a **pretend AI** (`PA_PROVIDER=fake`), so it costs nothing and needs no
+internet; you can also switch it to Google Gemini's free tier (`PA_PROVIDER=gemini`, D-046).
 
 How it fits together: [`docs/05-ARCHITECTURE.md`](../docs/05-ARCHITECTURE.md).
 
@@ -14,11 +15,11 @@ Every command goes in **PowerShell**. Paste one box at a time and press Enter.
 
 ### 1. Get the latest code
 
-If your copy of the project is somewhere else (for example `$HOME\PROJECTX`), use that folder in
-place of `$HOME\Desktop\projects\PROJECTX` everywhere below.
+If your copy of the project is somewhere else (for example `$HOME\Hayz` or `$HOME\Desktop\projects\PROJECTX`), use that folder in
+place of `$HOME\Desktop\projects\Hayz` everywhere below.
 
 ```powershell
-cd $HOME\Desktop\projects\PROJECTX
+cd $HOME\Desktop\projects\Hayz
 ```
 
 ```powershell
@@ -76,7 +77,7 @@ Open <http://127.0.0.1:8000/docs>. Each grey box is one thing the server can do.
 2. **Make a pairing code.** Open a *second* PowerShell window and run:
 
    ```powershell
-   cd $HOME\Desktop\projects\PROJECTX\backend
+   cd $HOME\Desktop\projects\Hayz\backend
    ```
 
    ```powershell
@@ -102,7 +103,7 @@ That is the whole backend working.
 Open PowerShell, then:
 
 ```powershell
-cd $HOME\Desktop\projects\PROJECTX\backend
+cd $HOME\Desktop\projects\Hayz\backend
 ```
 
 ```powershell

@@ -39,7 +39,7 @@ Effect on backend-first (D-002): Block 1 gets smaller; memory is built with the 
 
 ## 4. Repository layout
 ```
-PROJECTX/
+Hayz/
   docs/  branding/  CLAUDE.md  .gitignore
   backend/
     app/

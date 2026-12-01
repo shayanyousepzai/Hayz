@@ -3,7 +3,7 @@
 **Status:** Approved 2026-11-28 · **Version:** 1.0 · **Date:** 2026-11-28
 
 ## 1. Summary
-P.A. (prototype "ProjectX") is a personal assistant on your Android phone with a black pixel cat. You
+Hayz (earlier working names "P.A." and "ProjectX") is a personal assistant on your Android phone with a cat mascot (updated to the reference-picture cat in D-052). You
 type, tap-to-talk or, if you switch it on, say a wake phrase (D-040); it answers, remembers what you ask it to, and does a small set of phone tasks,
 asking first when it matters. Basic commands work without internet.
 
@@ -100,7 +100,7 @@ phone.
 | Idea | Why not in v1 |
 |------|---------------|
 | WhatsApp sends by itself | No supported way found for a personal app; screen automation is sensitive, breaks easily and risks the account |
-| "Hey P.A." always listening | Left out on 2026-11-28 (background microphone limits, battery, covert monitoring). Changed by D-040: a wake phrase is allowed on conditions, after a phone test |
+| "Hey Hayz" always listening | Left out on 2026-11-28 (background microphone limits, battery, covert monitoring). Changed by D-040: a wake phrase is allowed on conditions, after a phone test |
 | See and control any app | Needs sensitive access; easy to misuse |
 | Free, private and cloud-smart memory together | Free tier and private data do not mix |
 | Offline AI chat on this setup | Not realistic alongside development on 7.8 GB RAM |

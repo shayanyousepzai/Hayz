@@ -1,17 +1,24 @@
-# PROJECTX Android app
+# Hayz Android app
 
-The phone app, built step by step from [`docs/09-SCREEN-PLAN.md`](../docs/09-SCREEN-PLAN.md). So far
-(all 8 steps): simple **Home**, **Chat**, **History** and **Settings** screens, an **ONLINE** or
-**OFFLINE** label that shows whether the phone can reach the Python backend on the computer
-(`GET /v1/health`), the cat, and the one-time **Setup** that connects the phone to the backend with a
-code. **Settings** can disconnect the phone and change the server address. **Chat** talks to the practice
-AI. Chats are saved on the phone (never in phone backups) and **New chat** starts a fresh one.
-**History** lists past chats to open, continue or delete, one at a time or all together.
-Before the first message the app shows where messages go. A message asking it to remember something
-stays on the phone (Memory is not built yet).
-**Settings** also has an **AI** switch (off means the app sends nothing over the network), a privacy
-note and **Delete all data**. A dimmed microphone on Home marks where voice will go. Messages in Urdu,
-Arabic and Hindi read in their own direction; the app's own words are English and stay left to right.
+The phone app, originally built step by step from [`docs/09-SCREEN-PLAN.md`](../docs/09-SCREEN-PLAN.md)
+and updated to the translucent glowing glass design, bottom bar, reference cat mascot, voice, and
+phone actions (D-048 to D-055).
+
+- **Screens:** **Home**, **Chat**, **Listening**, **History**, **Tools**, **Notes**, **Setup** and
+  **Profile / Settings**, with a bottom bar (**Home**, **History**, voice orb, **Tools**, **Profile**).
+- **Connection & AI:** An **ONLINE** or **OFFLINE** label shows whether the phone can reach the
+  Python backend on the computer (`GET /v1/health`), paired with a one-time code. **Profile**
+  (Settings) can disconnect the phone, change the server address, switch **Appearance** (`Light` by
+  default, `Dark`, or `System`), toggle **AI** on/off, toggle spoken replies, pick the voice
+  language, view the privacy note, and **Delete all data**.
+- **Chats, notes & privacy:** **Chat** talks to the practice AI or Gemini (set in `backend/.env`).
+  Before the first AI message, the app shows where messages go. A message asking it to remember
+  something stays on the phone (`MemoryPhrases.kt`; Memory is not built yet). Chats and notes are
+  saved locally in Room (`ChatDatabase` and `NoteDatabase`, never in phone backups).
+- **Voice & phone actions:** Tap-to-talk speech recognition, spoken replies, spoken yes/no
+  confirmations (D-016, D-034), and phone actions (timers, alarms, calendar drafts, notes, calls,
+  SMS, WhatsApp drafts, opening apps, and maps navigation). Messages in Urdu, Arabic and Hindi read
+  in their own direction; the app's own words are English and stay left to right.
 
 ## Try it on your phone
 
@@ -24,7 +31,7 @@ Every command goes in **PowerShell**. Paste one box at a time and press Enter.
    (first time only: do step 2 of [`backend/README.md`](../backend/README.md)).
 
    ```powershell
-   cd $HOME\PROJECTX\backend
+   cd $HOME\Hayz\backend
    ```
 
    ```powershell
@@ -42,7 +49,7 @@ Every command goes in **PowerShell**. Paste one box at a time and press Enter.
    **Run** button. Or from PowerShell:
 
    ```powershell
-   cd $HOME\PROJECTX\android
+   cd $HOME\Hayz\android
    ```
 
    ```powershell
@@ -53,11 +60,11 @@ Every command goes in **PowerShell**. Paste one box at a time and press Enter.
    .\gradlew.bat installDebug
    ```
 
-4. Open **P.A.** on the phone. The first time, **Setup** opens. In the second PowerShell window make
+4. Open **Hayz** on the phone. The first time, **Setup** opens. In the second PowerShell window make
    a one-time code, then type it on the phone and tap **Connect**:
 
    ```powershell
-   cd $HOME\PROJECTX\backend
+   cd $HOME\Hayz\backend
    ```
 
    ```powershell
@@ -104,7 +111,7 @@ phone does not appear by itself, then carry on from step 2 above:
 
 Use this only on a Wi-Fi you trust, and switch **Wireless debugging** off when you are done.
 
-`$HOME\PROJECTX` is where the project is on the Windows PC; change it if your copy is elsewhere.
+`$HOME\Hayz` is where the project is on the Windows PC; change it if your copy is elsewhere (for example `$HOME\Desktop\projects\PROJECTX`).
 
 ## Tests
 
@@ -120,17 +127,21 @@ With `JAVA_HOME` set as above, this runs on the laptop and needs no phone:
 |------|-----------|
 | `app/src/main/java/com/projectx/pa/MainActivity.kt` | Starts the app |
 | `.../pa/ui/PaApp.kt` | Which screen is showing, and how they connect |
-| `.../pa/ui/home/`, `chat/`, `history/`, `settings/`, `setup/` | One folder per screen |
-| `.../pa/ui/common/` | Pieces of the calm look that the screens share |
+| `.../pa/ui/home/`, `chat/`, `history/`, `tools/`, `notes/`, `voice/`, `settings/`, `setup/` | Screens and voice UI |
+| `.../pa/ui/common/` | Shared glass panes, bottom bar and components |
 | `.../pa/ui/cat/` | Draws the cat and decides its mood |
 | `.../pa/ui/navigation/` | Remembers which screens you opened, for going back |
 | `.../pa/chat/` | Sends messages, keeps the current chat and saves chats on the phone |
+| `.../pa/notes/` | Saves notes in their own Room database |
+| `.../pa/actions/` | Phone action runners (apps, timers, alarms, calendar, maps, calls, SMS, WhatsApp) |
+| `.../pa/contacts/` | On-phone contact lookup for calls and messages |
+| `.../pa/voice/` | Speech recognition, text-to-speech and spoken confirmation |
 | `.../pa/health/` | Asks the backend if it is there |
 | `.../pa/connection/` | Setup, the locked key, the server address, Disconnect and the AI switch |
 | `.../pa/settings/` | Delete all data |
 | `app/src/debug/` | Test builds only: allows plain `http` to `127.0.0.1` and nowhere else |
-| `app/schemas/` | The shape of the saved-chats database, needed if it ever changes |
-| `app/src/test/` | Tests for the connection, chat, going between screens, and the cat |
+| `app/schemas/` | The shape of the saved-chats and notes databases, needed if they ever change |
+| `app/src/test/` | Unit tests for actions, chat, connection, contacts, notes, navigation, cat and voice |
 | `gradle/libs.versions.toml` | Exact versions of the build tools and libraries |
 
 ## Brand assets
@@ -139,23 +150,24 @@ Source of truth is `branding/`. Nothing here is a redesign. Do not edit the cat 
 
 | Path | What it is |
 |------|-----------|
-| `app/src/main/java/com/projectx/pa/ui/theme/Color.kt` | "Calm" colours, light and dark |
+| `app/src/main/java/com/projectx/pa/ui/theme/Color.kt` | Glass colours, light and dark (D-051, D-054, D-055) |
+| `.../ui/theme/Appearance.kt` | Saved Light / Dark / System choice (D-053) |
 | `.../ui/theme/Type.kt` | Space Grotesk and IBM Plex type scale |
 | `.../ui/theme/Theme.kt` | `PaTheme { }`: wrap every screen in it |
 | `.../ui/theme/MascotState.kt` | The ten cat states and their timings |
 | `app/src/main/res/values/colors.xml`, `values-night/` | Same colours for non-Compose places |
 | `app/src/main/res/font/` | Font files |
-| `app/src/main/res/drawable-nodpi/` | Cat layers for all ten states |
+| `app/src/main/res/drawable-nodpi/` | Cat layers and reference-cat assets (`cat_ref*`) |
 | `app/src/main/res/drawable/`, `mipmap-anydpi-v26/` | Launcher icon and notification icon |
 | `licences/` | Font licences (SIL Open Font License 1.1) |
 
-Package name `com.projectx.pa` is a placeholder; change it before a release if the app is named
-differently.
+Package name `com.projectx.pa` is retained from the earlier working name (`D-049`, `D-056`); change
+it before a public release if desired.
 
 ## Status
 
-- Builds and its tests pass. Colours were checked against `branding/colour-system/tokens.json` by
-  script.
+- Builds and unit tests were checked on the computer for each step; full end-to-end testing on the
+  owner's Android phone is still pending (`D-045`).
 - Fonts: Space Grotesk and IBM Plex Sans are single variable files. IBM Plex Mono and Silkscreen are
   one weight each. IBM Plex reserves the name "Plex": do not rename or modify the font files.
 - Colour: the owner chose **Signal** (electric blue, cyan glow, deep ink) as final on 2026-11-28.
