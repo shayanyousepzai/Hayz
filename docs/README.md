@@ -1,4 +1,4 @@
-# Project P.A. — source of truth
+# Project hayz — source of truth
 
 **New session? Read this file, then [DECISIONS.md](DECISIONS.md).**
 
