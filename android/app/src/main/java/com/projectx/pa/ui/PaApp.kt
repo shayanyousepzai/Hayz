@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -32,6 +33,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import com.projectx.pa.R
+import com.projectx.pa.wake.WakeGate
+import com.projectx.pa.wake.handsFreeOn
+import com.projectx.pa.wake.setHandsFree
 import com.projectx.pa.actions.Ask
 import com.projectx.pa.actions.PhoneAction
 import com.projectx.pa.actions.askFor
@@ -211,6 +215,41 @@ fun PaApp(
     val askForMicrophone = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         if (it) voice.listen(language) else voice.refused()
     }
+    // "Hey Z" was heard (D-057): the microphone opens as if the button had been tapped.
+    val wakes by WakeGate.wanted.collectAsState()
+    LaunchedEffect(wakes) {
+        if (!voice.takeWake(wakes)) return@LaunchedEffect
+        val allowed = context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) ==
+            PackageManager.PERMISSION_GRANTED
+        if (allowed && !voice.state.listening) voice.listen(language)
+    }
+
+    // Hands-free needs the microphone, and its notification is how you can always see it is on.
+    var handsFree by remember { mutableStateOf(handsFreeOn(context)) }
+    val turnOnHandsFree = {
+        setHandsFree(context, true)
+        handsFree = true
+    }
+    val askNoticeForHandsFree = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        turnOnHandsFree()
+    }
+    val askMicForHandsFree = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
+        when {
+            !allowed -> voice.refused()
+            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED ->
+                turnOnHandsFree()
+            else -> askNoticeForHandsFree.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+    val onHandsFreeChange = { on: Boolean ->
+        if (!on) {
+            setHandsFree(context, false)
+            handsFree = false
+        } else {
+            askMicForHandsFree.launch(Manifest.permission.RECORD_AUDIO)
+        }
+    }
+
     val voiceUi = VoiceUi(
         state = voice.state,
         language = language,
@@ -536,6 +575,8 @@ fun PaApp(
                 ),
                 language = language,
                 onLanguage = voiceUi.onLanguage,
+                handsFree = handsFree,
+                onHandsFreeChange = onHandsFreeChange,
                 bottomBar = bottomBar,
             )
             Screen.SETUP -> SetupScreen(
