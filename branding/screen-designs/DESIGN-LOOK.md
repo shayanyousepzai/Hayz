@@ -1,3 +1,52 @@
+# App look: Mist (D-059)
+
+Chosen by the owner on 11 December 2026 from four new looks, after sharing a dark, misty app design as the
+reference. Replaces Glass (D-048, D-051, D-054, D-055), kept below for history.
+
+## The idea in one line
+
+A dark, smoky screen with a grey-green haze pouring down from the top, a thin beam of light, frosted
+panes and white pill buttons. Thin, light type. The cat stays the mascot (D-052).
+
+## Rules
+
+1. **Dark first.** A new install opens in dark. Light, Dark and System are still in Profile (D-053); the
+   light look is the same idea in daylight.
+2. **Haze, not shapes.** One soft grey-green haze from the top, a faint glow low down and a thin beam of
+   light (warm at the top, cool lower down). No purple.
+3. **Frosted panes.** Cards, rows and the message box are frosted: a misty sheen that is lightest at the
+   top and a thin bright rim. The ideas sit in one card with two card edges peeking out behind it.
+4. **White pill buttons.** The main button is a white pill with a soft glow (near-black in light mode).
+   One per screen.
+5. **One highlight colour.** A pale lime (`#E3F0A0` dark, `#4E5C0E` light) for a few words, such as
+   "get things done" on Home, and for the chosen tab. Never a fill behind text.
+6. **Thin type.** IBM Plex Sans throughout (D-042 fonts); big titles use its light weight.
+7. **The orb is a metal ring.** A polished ring that turns while listening, with a dark heart holding
+   five sound bars.
+
+## Colours
+
+| Role | Dark | Light |
+|---|---|---|
+| Background | `#0D0F0E` | `#E6EAE7` |
+| Haze (top, middle) | `#7E9186`, `#3E4943` | `#FFFFFF`, `#CAD5CE` |
+| Text | `#F1F4F2` | `#121413` |
+| Muted text | `#A3ABA6` | `#525A55` |
+| Primary (pill) | `#F7F8F6` on `#0D0F0E` | `#121413` on `#FFFFFF` |
+| Highlight | `#E3F0A0` | `#4E5C0E` |
+
+The code copy is `android/app/src/main/java/com/projectx/pa/ui/theme/Color.kt`; views outside Compose
+use `res/values/colors.xml` and `res/values-night/colors.xml`.
+
+## Logo and app icon: Wave Z
+
+A Z whose middle stroke is a soft voice wave, next to the lower-case wordmark "hayz". On the app icon it
+glows white on the Mist haze. Files: `res/drawable/ic_wave_z.xml` (the mark),
+`ic_launcher_wave.xml`, `ic_launcher_wave_monochrome.xml` and `ic_launcher_mist_background.xml`.
+The cat stays the mascot inside the app and on notifications.
+
+---
+
 # App look: Glass (D-048)
 
 - White glass in light mode, black glass in dark mode; the phone's setting chooses.

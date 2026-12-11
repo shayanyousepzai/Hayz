@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Glass, dark. Same values as GlassDark in ui/theme/Color.kt. -->
+<!-- Mist, dark (D-059). Same values as MistDark in ui/theme/Color.kt. -->
 <resources>
-    <color name="brand_background">#000000</color>
-    <color name="brand_surface">#161618</color>
-    <color name="brand_surface_alt">#26FFFFFF</color>
-    <color name="brand_text">#F4F4F5</color>
-    <color name="brand_text_muted">#A6A7AB</color>
-    <color name="brand_primary">#F4F4F5</color>
-    <color name="brand_on_primary">#141416</color>
-    <color name="brand_accent">#F4F4F5</color>
-    <color name="brand_outline">#33FFFFFF</color>
-    <color name="brand_success">#7CD6A2</color>
-    <color name="brand_warning">#F0BE6A</color>
+    <color name="brand_background">#0D0F0E</color>
+    <color name="brand_surface">#1A1E1C</color>
+    <color name="brand_surface_alt">#24FFFFFF</color>
+    <color name="brand_text">#F1F4F2</color>
+    <color name="brand_text_muted">#A3ABA6</color>
+    <color name="brand_primary">#F7F8F6</color>
+    <color name="brand_on_primary">#0D0F0E</color>
+    <color name="brand_accent">#E3F0A0</color>
+    <color name="brand_outline">#29FFFFFF</color>
+    <color name="brand_success">#8FDCA8</color>
+    <color name="brand_warning">#F0C46A</color>
     <color name="brand_error">#FF9A91</color>
     <color name="brand_mascot">#0A0A0B</color>
     <color name="brand_mascot_detail">#FFFFFF</color>
-    <color name="brand_mascot_mark">#E8E8EC</color>
-    <color name="brand_mascot_muted">#85868A</color>
-    <color name="brand_mascot_rim">#E8E8EC</color>
+    <color name="brand_mascot_mark">#E4E8E5</color>
+    <color name="brand_mascot_muted">#858B87</color>
+    <color name="brand_mascot_rim">#E4E8E5</color>
 </resources>

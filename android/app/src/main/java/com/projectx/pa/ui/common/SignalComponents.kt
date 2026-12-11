@@ -69,31 +69,52 @@ import com.projectx.pa.connection.DisconnectResult
 import com.projectx.pa.connection.LinkStatus
 import com.projectx.pa.ui.theme.BrandTheme
 
-// Pieces of the glass look shared by the screens (branding/screen-designs/DESIGN-LOOK.md).
+// Pieces of the Mist look shared by the screens (branding/screen-designs/DESIGN-LOOK.md).
 
-/** Soft shapes behind the glass, which is what makes the panes look see-through. */
+/**
+ * The Mist backdrop (D-059): a grey-green haze that pours down from the top of the screen, a faint
+ * glow low down, and a thin, soft beam of light falling on the middle.
+ */
 private fun Modifier.backdrop(colors: BrandColors) = drawBehind {
     drawRect(colors.background)
-    // Where each shape sits, as shares of the screen's width and height, and how big it is.
-    val spots = listOf(
-        Triple(0.15f, 0.04f, 0.34f), Triple(0.95f, 0.22f, 0.30f), Triple(0.0f, 0.42f, 0.28f),
-        Triple(0.75f, 0.54f, 0.32f), Triple(0.12f, 0.74f, 0.27f), Triple(0.92f, 0.92f, 0.30f),
+    val (top, middle, fade) = Triple(colors.glows[0], colors.glows[1], colors.glows[2])
+    val haze = Brush.radialGradient(
+        0f to top, 0.38f to middle, 0.78f to fade, 1f to fade.copy(alpha = 0f),
+        center = Offset(size.width / 2, -size.height * 0.06f),
+        radius = size.maxDimension * 0.78f,
     )
-    spots.forEachIndexed { index, (x, y, share) ->
-        val colour = colors.glows[index]
-        val centre = Offset(size.width * x, size.height * y)
-        val radius = size.maxDimension * share
-        val soft = Brush.radialGradient(
-            0f to colour, 0.5f to colour.copy(alpha = colour.alpha * 0.85f), 1f to colour.copy(alpha = 0f),
-            center = centre, radius = radius,
+    drawRect(haze)
+    val low = colors.glows[3]
+    drawCircle(
+        Brush.radialGradient(
+            0f to low, 1f to low.copy(alpha = 0f),
+            center = Offset(size.width * 0.1f, size.height * 0.95f), radius = size.width * 0.8f,
+        ),
+        size.width * 0.8f,
+        Offset(size.width * 0.1f, size.height * 0.95f),
+    )
+    // The beam: warm at the top, cool lower down, drawn a few times wider and fainter so its edges are soft.
+    val (warm, cool) = colors.glows[4] to colors.glows[5]
+    val beamHeight = size.height * 0.2f
+    for ((widthShare, strength) in listOf(0.14f to 0.25f, 0.08f to 0.5f, 0.035f to 1f)) {
+        val width = size.width * widthShare
+        drawRect(
+            Brush.verticalGradient(
+                0f to Color.Transparent,
+                0.3f to warm.copy(alpha = warm.alpha * strength),
+                0.75f to cool.copy(alpha = cool.alpha * strength),
+                1f to Color.Transparent,
+                startY = 0f, endY = beamHeight,
+            ),
+            topLeft = Offset((size.width - width) / 2, 0f),
+            size = androidx.compose.ui.geometry.Size(width, beamHeight),
         )
-        drawCircle(soft, radius, centre)
     }
 }
 
 /**
- * A pane of glowing glass in [shape]: light around it, a see-through sheen that is brightest at the
- * top, a soft shine just inside and a bright rim. [tint] colours it a little.
+ * A frosted pane in [shape]: a faint light around it, a misty sheen that is brightest at the top, a
+ * soft shine just inside and a thin bright rim. [tint] colours it a little.
  */
 @Composable
 fun Modifier.glass(shape: Shape, tint: Color = Color.Transparent): Modifier {
@@ -344,10 +365,11 @@ fun GlassButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier
     }
 }
 
-/** The main button of a screen: solid graphite (white in dark mode). One per screen. */
+/** The main button of a screen: a white pill with a soft glow (near-black in light mode). One per screen. */
 @Composable
 fun GradientButton(text: String, onClick: () -> Unit, enabled: Boolean = true) {
     val colors = BrandTheme.colors
+    val glowing = enabled && colors.mascotRim != null
     Button(
         onClick = onClick,
         enabled = enabled,
@@ -361,10 +383,22 @@ fun GradientButton(text: String, onClick: () -> Unit, enabled: Boolean = true) {
         elevation = null,
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 52.dp),
+            .heightIn(min = 52.dp)
+            .then(if (glowing) Modifier.pillGlow(colors.primary) else Modifier),
     ) {
         Text(text, style = MaterialTheme.typography.labelLarge)
     }
+}
+
+/** A soft light around a pill, for the main button on the dark screen. */
+private fun Modifier.pillGlow(colour: Color) = drawBehind {
+    val paint = Paint().apply {
+        isAntiAlias = true
+        color = colour.copy(alpha = 0.22f).toArgb()
+        maskFilter = BlurMaskFilter(18.dp.toPx(), BlurMaskFilter.Blur.NORMAL)
+    }
+    val radius = size.height / 2
+    drawIntoCanvas { it.nativeCanvas.drawRoundRect(0f, 0f, size.width, size.height, radius, radius, paint) }
 }
 
 // Far above what can be sent, so a huge paste cannot overload the app when it saves its state.

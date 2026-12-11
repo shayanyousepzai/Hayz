@@ -4,9 +4,9 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-// "Glass" look (D-048, D-051): see-through panes over soft light. White glass in light
-// mode, black glass in dark mode; the app follows the phone's setting. No purple: white, grey and a touch of ice blue.
-// Details: branding/screen-designs/DESIGN-LOOK.md.
+// "Mist" look (D-059): a dark, smoky screen with a grey-green haze from the top and a thin beam of
+// light, frosted panes, white pill buttons and a pale lime highlight. Dark is the main look; the light
+// one is the same idea in daylight. No purple. Details: branding/screen-designs/DESIGN-LOOK.md.
 
 /** Every colour the brand defines, including the ones Material 3 has no slot for. */
 @Immutable
@@ -21,7 +21,7 @@ data class BrandColors(
     /** The lit edge of a glass pane, and its shaded side. */
     val edge: Color,
     val edgeFaint: Color,
-    /** Soft shapes behind the glass: they are what shows through it. */
+    /** The haze behind the panes: the top haze in three steps, a low glow, then the warm and cool ends of the beam. */
     val glows: List<Color>,
     /** The sheen of a pane from top to bottom ([surface] is its lowest part), and the light around it. */
     val glassTop: Color,
@@ -29,10 +29,10 @@ data class BrandColors(
     val glow: Color,
     val text: Color,
     val textMuted: Color,
-    /** The main button and the send button. Graphite in light mode, white in dark mode. */
+    /** The main button: a white pill in dark mode, near-black in light mode. */
     val primary: Color,
     val onPrimary: Color,
-    /** Links and small highlights. Never a fill behind text. */
+    /** The pale lime highlight: a few words, links and small marks. Never a fill behind text. */
     val accent: Color,
     val outline: Color,
     val success: Color,
@@ -46,64 +46,64 @@ data class BrandColors(
     val mascotMuted: Color,
 )
 
-val GlassLight = BrandColors(
-    background = Color(0xFFD7DEE7),
-    surface = Color(0x70FFFFFF),
-    surfaceAlt = Color(0x1F52668A),
+val MistLight = BrandColors(
+    background = Color(0xFFE6EAE7),
+    surface = Color(0x80FFFFFF),
+    surfaceAlt = Color(0x1F3E4943),
     solid = Color(0xFFFFFFFF),
     edge = Color(0xFFFFFFFF),
-    edgeFaint = Color(0x45788AA6),
+    edgeFaint = Color(0x40708078),
     glows = listOf(
-        Color(0xCCFFFFFF), Color(0xFF9FC3DD), Color(0xFFA3AFC4),
-        Color(0x99FFFFFF), Color(0xFFBFE3EC), Color(0xFFAEB9CB),
+        Color(0xFFFFFFFF), Color(0xFFCAD5CE), Color(0x00E6EAE7),
+        Color(0x33C9DA8A), Color(0x66FFCF6B), Color(0x6680CCE6),
     ),
-    text = Color(0xFF141416),
-    textMuted = Color(0xFF57585C),
-    primary = Color(0xFF1C1C1E),
+    text = Color(0xFF121413),
+    textMuted = Color(0xFF525A55),
+    primary = Color(0xFF121413),
     onPrimary = Color(0xFFFFFFFF),
-    accent = Color(0xFF1C1C1E),
-    outline = Color(0x33000000),
+    accent = Color(0xFF4E5C0E),
+    outline = Color(0x26000000),
     success = Color(0xFF1F7345),
     warning = Color(0xFF7F5000),
     error = Color(0xFFB3261E),
     mascot = Color(0xFF0A0A0B),
     mascotDetail = Color(0xFFFFFFFF),
     mascotRim = null,
-    mascotMark = Color(0xFF141416),
-    mascotMuted = Color(0xFF8C8D91),
-    glassTop = Color(0xCCFFFFFF),
-    glassLow = Color(0x33FFFFFF),
-    glow = Color(0xA6FFFFFF),
+    mascotMark = Color(0xFF121413),
+    mascotMuted = Color(0xFF8A908C),
+    glassTop = Color(0xD9FFFFFF),
+    glassLow = Color(0x66FFFFFF),
+    glow = Color(0x80FFFFFF),
 )
 
-val GlassDark = BrandColors(
-    background = Color(0xFF000000),
-    surface = Color(0x0DFFFFFF),
-    surfaceAlt = Color(0x26FFFFFF),
-    solid = Color(0xFF161618),
-    edge = Color(0x38FFFFFF),
-    edgeFaint = Color(0x0DFFFFFF),
+val MistDark = BrandColors(
+    background = Color(0xFF0D0F0E),
+    surface = Color(0x14FFFFFF),
+    surfaceAlt = Color(0x24FFFFFF),
+    solid = Color(0xFF1A1E1C),
+    edge = Color(0x40FFFFFF),
+    edgeFaint = Color(0x14FFFFFF),
     glows = listOf(
-        Color(0x1EFFFFFF), Color(0x2A4E86AA), Color(0x145C6B80),
-        Color(0x11FFFFFF), Color(0x1C3F8C99), Color(0x1966758C),
+        Color(0xFF7E9186), Color(0xFF3E4943), Color(0x001B1F1D),
+        Color(0x1FB8D4A0), Color(0x8CFFD678), Color(0x8C8CDCF0),
     ),
-    text = Color(0xFFF4F4F5),
-    textMuted = Color(0xFFA6A7AB),
-    primary = Color(0xFFF4F4F5),
-    onPrimary = Color(0xFF141416),
-    accent = Color(0xFFF4F4F5),
-    outline = Color(0x33FFFFFF),
-    success = Color(0xFF7CD6A2),
-    warning = Color(0xFFF0BE6A),
+    text = Color(0xFFF1F4F2),
+    textMuted = Color(0xFFA3ABA6),
+    primary = Color(0xFFF7F8F6),
+    onPrimary = Color(0xFF0D0F0E),
+    accent = Color(0xFFE3F0A0),
+    outline = Color(0x29FFFFFF),
+    success = Color(0xFF8FDCA8),
+    warning = Color(0xFFF0C46A),
     error = Color(0xFFFF9A91),
     mascot = Color(0xFF0A0A0B),
     mascotDetail = Color(0xFFFFFFFF),
-    mascotRim = Color(0xFFE8E8EC),
-    mascotMark = Color(0xFFE8E8EC),
-    mascotMuted = Color(0xFF85868A),
-    glassTop = Color(0x17FFFFFF),
-    glassLow = Color(0x08FFFFFF),
-    glow = Color(0x0FCFE8FF),
+    mascotRim = Color(0xFFE4E8E5),
+    mascotMark = Color(0xFFE4E8E5),
+    mascotMuted = Color(0xFF858B87),
+    glassTop = Color(0x4796AAA0),
+    glassLow = Color(0x1FFFFFFF),
+    glow = Color(0x14E6F5EB),
 )
 
-val LocalBrandColors = staticCompositionLocalOf { GlassLight }
+val LocalBrandColors = staticCompositionLocalOf { MistDark }

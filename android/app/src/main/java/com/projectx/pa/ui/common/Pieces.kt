@@ -62,7 +62,7 @@ fun RoundButton(@DrawableRes icon: Int, @StringRes label: Int, onClick: () -> Un
     }
 }
 
-/** The cat's face in a pale blue-grey circle. */
+/** The cat's face in a pale grey-green circle (Mist, D-059). */
 @Composable
 fun CatAvatar(size: Dp, modifier: Modifier = Modifier) {
     Box(
@@ -74,9 +74,9 @@ fun CatAvatar(size: Dp, modifier: Modifier = Modifier) {
                 Brush.verticalGradient(
                     // Greyer on the dark screen, still pale enough to show a black cat.
                     if (BrandTheme.colors.mascotRim != null) {
-                        listOf(Color(0xFF8F9BA4), Color(0xFF66727C))
+                        listOf(Color(0xFF7E9186), Color(0xFF4E5A53))
                     } else {
-                        listOf(Color(0xFFDCE7EE), Color(0xFFB7CCDB))
+                        listOf(Color(0xFFE3E9E5), Color(0xFFC3CEC7))
                     },
                 ),
             )
@@ -109,7 +109,7 @@ fun BottomBar(current: Screen, onOpen: (Screen) -> Unit, onOrb: () -> Unit) {
                     .glass(CircleShape)
                     .clip(CircleShape)
                     .background(
-                        Brush.radialGradient(listOf(Color.White, Color(0xFFF1F8FD), Color(0xFFBFDAEB))),
+                        Brush.radialGradient(listOf(Color.White, Color(0xFFF4F7F5), Color(0xFFC9D3CD))),
                         alpha = strength,
                     )
                     .border(1.dp, Color.White.copy(alpha = strength * 0.6f), CircleShape)
@@ -117,7 +117,7 @@ fun BottomBar(current: Screen, onOpen: (Screen) -> Unit, onOrb: () -> Unit) {
                     .semantics { contentDescription = label },
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(painterResource(R.drawable.ic_mic), contentDescription = null, tint = Color(0xFF1C1C1E))
+                Icon(painterResource(R.drawable.ic_mic), contentDescription = null, tint = Color(0xFF0D0F0E))
             }
             Tab(R.drawable.ic_tools, R.string.screen_tools, current == Screen.TOOLS, one) { onOpen(Screen.TOOLS) }
             Tab(R.drawable.ic_person, R.string.screen_settings, current == Screen.SETTINGS, one) { onOpen(Screen.SETTINGS) }

@@ -5,6 +5,8 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.offset
@@ -37,6 +40,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -54,6 +58,7 @@ import com.projectx.pa.ui.common.glass
 import com.projectx.pa.ui.common.sayBriefly
 import com.projectx.pa.ui.theme.BrandTheme
 import com.projectx.pa.ui.theme.MascotState
+import com.projectx.pa.ui.theme.SpaceGrotesk
 import com.projectx.pa.ui.voice.Composer
 import com.projectx.pa.ui.voice.VoiceUi
 import java.text.SimpleDateFormat
@@ -78,8 +83,8 @@ val TOOLS = listOf(
 )
 
 /**
- * Where the app opens: the cat peeking over the greeting card with the "Ask anything" field, ideas,
- * your day, quick tools and the bottom bar. Until Setup is done, a "Finish setup" button stands
+ * Where the app opens: the Wave Z mark, the cat peeking over the greeting card with the "Ask anything"
+ * field, the ideas card, your day, quick tools and the bottom bar. Until Setup is done, a "Finish setup" button stands
  * where the field would be, and while AI is off a note that nothing can be sent.
  */
 @OptIn(ExperimentalLayoutApi::class)
@@ -112,11 +117,21 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
+                // The Wave Z mark and the wordmark (D-059).
+                Row(
+                    modifier = Modifier.weight(1f).semantics(mergeDescendants = true) { heading() },
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        painterResource(R.drawable.ic_wave_z),
+                        contentDescription = null,
+                        tint = colors.text,
+                        modifier = Modifier.size(26.dp),
+                    )
                     Text(
-                        stringResource(R.string.app_name),
-                        style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier.semantics { heading() },
+                        stringResource(R.string.wordmark),
+                        style = MaterialTheme.typography.titleLarge.copy(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Medium),
                     )
                 }
                 // Only speaks up when something needs attention.
@@ -162,14 +177,9 @@ fun HomeScreen(
             }
 
             if (ready) {
-                for (pair in IDEAS.chunked(2)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        for (idea in pair) {
-                            val words = stringResource(idea.words!!)
-                            // Never overwrites something already typed.
-                            IdeaTile(idea, { if (draft.isBlank()) onDraftChange(words) }, Modifier.weight(1f))
-                        }
-                    }
+                IdeasCard { _, words ->
+                    // Never overwrites something already typed.
+                    if (draft.isBlank()) onDraftChange(words)
                 }
             }
             YourDay()
@@ -249,6 +259,63 @@ private fun YourDay() {
             ) {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
                     Text(stringResource(R.string.day_title), style = MaterialTheme.typography.labelLarge)
+                }
+            }
+        }
+    }
+}
+
+/**
+ * The ideas as one frosted card on a small stack of others (D-059): "I can help you" with a pale lime
+ * line under it, then one row for each idea. A tap puts the idea's words in the message box.
+ */
+@Composable
+private fun IdeasCard(onIdea: (Shortcut, String) -> Unit) {
+    val colors = BrandTheme.colors
+    Box(Modifier.fillMaxWidth().padding(top = 14.dp)) {
+        // The edges of the cards behind, peeking out above this one.
+        for ((inset, lift) in listOf(22.dp to 14.dp, 11.dp to 7.dp)) {
+            Box(
+                Modifier
+                    .padding(horizontal = inset)
+                    .offset(y = -lift)
+                    .fillMaxWidth()
+                    .height(40.dp)
+                    .glass(RoundedCornerShape(26.dp)),
+            )
+        }
+        GlassCard(padding = 16.dp, gap = 8.dp) {
+            Column(Modifier.padding(start = 4.dp, bottom = 6.dp)) {
+                Text(stringResource(R.string.home_ideas_lead), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Normal))
+                Text(
+                    stringResource(R.string.home_ideas_accent),
+                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Normal),
+                    color = colors.accent,
+                )
+            }
+            for (idea in IDEAS) {
+                val words = stringResource(idea.words!!)
+                Surface(
+                    onClick = { onIdea(idea, words) },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    color = colors.surface,
+                    contentColor = colors.text,
+                    border = BorderStroke(1.dp, colors.outline),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(start = 14.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(stringResource(idea.label), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                        Box(
+                            Modifier.size(30.dp).border(1.dp, colors.outline, CircleShape),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(painterResource(R.drawable.ic_chevron), contentDescription = null, modifier = Modifier.size(16.dp))
+                        }
+                    }
                 }
             }
         }

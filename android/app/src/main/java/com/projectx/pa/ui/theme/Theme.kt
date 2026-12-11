@@ -11,7 +11,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 
-// No dynamic (wallpaper) colour: the glass look has its own colours.
+// No dynamic (wallpaper) colour: the Mist look has its own colours.
 
 private fun BrandColors.toColorScheme(dark: Boolean): ColorScheme {
     val base = if (dark) darkColorScheme() else lightColorScheme()
@@ -64,7 +64,7 @@ private fun BrandColors.toColorScheme(dark: Boolean): ColorScheme {
  */
 @Composable
 fun PaTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    val colors = if (darkTheme) GlassDark else GlassLight
+    val colors = if (darkTheme) MistDark else MistLight
     CompositionLocalProvider(
         LocalBrandColors provides colors,
         LocalLayoutDirection provides LayoutDirection.Ltr,
