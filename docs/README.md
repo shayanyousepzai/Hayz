@@ -40,8 +40,16 @@ project is named **Hayz** (D-049, D-056; earlier working names were **P.A.** and
   emulator and via unit tests on the computer; the full app—including Urdu, Arabic and Hindi layout,
   live speech-to-text, text-to-speech, spoken yes/no confirmation and real phone actions—still needs
   end-to-end testing on the owner's phone.
-- **Not built yet:** the wake phrase, now **"Hey Z"** (D-057, was `"huss-huss-huss"`), waiting on its
-  phone test per D-040.
+- **Hands-free "Hey Z" (2026-12-11, D-057, D-058):** off until switched on in **Profile → Voice →
+  Hands-free**. While on, a notification says Hayz is listening for "Hey Z", with a Stop button. The
+  microphone feeds the on-phone keyword spotter [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx)
+  in memory; nothing is recorded or sent. "Hey zee" and "hey zed" both wake it. With Hayz on screen
+  the microphone opens at once; otherwise a notification opens Hayz, straight away where the phone
+  allows it and otherwise with a tap. The spotter pauses while Hayz itself listens or talks. Built
+  without a phone test (D-058), so how often it misses or wakes by mistake is not known yet.
+- **Not built yet:** choosing Hayz as the phone's assistant (so "Hey Z" opens it over any app
+  without a notification) and starting hands-free again after the phone restarts; Android lets the
+  microphone start in the background only from an open app, so open Hayz once after a restart.
 - **Stronger voice (2026-12-11, D-057):** the listener waits through short pauses, may switch between
   the five languages mid-sentence, expects words such as "Hayz", and keeps the words shown on screen if
   it ends without finished words (these never count as a spoken yes, D-034). Replies use the best
