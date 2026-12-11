@@ -99,7 +99,7 @@ abstract class FetchWakeModel : DefaultTask() {
 }
 
 // The fingerprint (SHA-256) of the wake model download, so a changed or broken file is refused.
-val WAKE_MODEL_SHA256 = "0000000000000000000000000000000000000000000000000000000000000000"
+val WAKE_MODEL_SHA256 = "68447f4fbc67e70eee3a93961f36e81e98f47aef73ce7e7ca00885c6cd3616a6"
 
 val fetchWakeModel = tasks.register<FetchWakeModel>("fetchWakeModel") {
     url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/kws-models/sherpa-onnx-kws-zipformer-zh-en-3M-2025-12-20.tar.bz2"
