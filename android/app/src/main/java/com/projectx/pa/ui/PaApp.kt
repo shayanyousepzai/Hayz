@@ -1,5 +1,6 @@
 package com.projectx.pa.ui
 
+import android.app.Activity
 import com.projectx.pa.ui.tools.ToolsScreen
 import com.projectx.pa.ui.common.BottomBar
 import com.projectx.pa.ui.common.BottomBarSpace
@@ -105,6 +106,9 @@ import com.projectx.pa.ui.notes.NotesScreen
 import com.projectx.pa.ui.settings.ConnectionActions
 import com.projectx.pa.ui.settings.SettingsScreen
 import com.projectx.pa.ui.setup.SetupScreen
+import com.projectx.pa.ui.signin.SignInActions
+import com.projectx.pa.ui.signin.SignInScreen
+import com.projectx.pa.auth.FirebaseSignIn
 import com.projectx.pa.ui.voice.VoiceUi
 import com.projectx.pa.voice.SpokenAnswer
 import com.projectx.pa.voice.Verdict
@@ -200,9 +204,18 @@ fun PaApp(
     val retry = { id: Long -> if (noticeSeen) chat.retry(id) else waitingForNotice = id }
 
     val openSettings = { backStack = backStack.open(Screen.SETTINGS) }
-    val openSetup = {
+    val openPairing = {
         link.startSetup()
         backStack = backStack.open(Screen.SETUP)
+    }
+    // Signing in with Google or email comes first; the pairing code is one tap away (D-066).
+    val openSetup = {
+        if (FirebaseSignIn.configured) {
+            link.startSignIn()
+            backStack = backStack.open(Screen.SIGN_IN)
+        } else {
+            openPairing()
+        }
     }
     // Setup opens by itself the first time, and after the server address changes.
     LaunchedEffect(link.setupWanted) {
@@ -713,6 +726,20 @@ fun PaApp(
                 handsFree = handsFree,
                 onHandsFreeChange = onHandsFreeChange,
                 bottomBar = bottomBar,
+            )
+            Screen.SIGN_IN -> SignInScreen(
+                state = link.signIn,
+                available = FirebaseSignIn.configured,
+                actions = SignInActions(
+                    google = { (context as? Activity)?.let(link::signInWithGoogle) },
+                    email = link::signInWithEmail,
+                    create = link::createAccount,
+                    reset = link::resetPassword,
+                    checkVerified = link::checkVerified,
+                    sendAgain = link::sendVerificationAgain,
+                    usePairingCode = openPairing,
+                ),
+                onClose = back,
             )
             Screen.SETUP -> SetupScreen(
                 progress = link.setupProgress,

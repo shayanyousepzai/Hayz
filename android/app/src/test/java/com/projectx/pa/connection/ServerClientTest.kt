@@ -155,4 +155,29 @@ class ServerClientTest {
 
         assertFalse(told)
     }
+
+    @Test
+    fun aGoodSignInGivesAKey() {
+        val (result, asked) = withServer("200 OK", """{"token":"$token"}""") {
+            ServerClient().signIn(it, "aaa.bbb.ccc")
+        }
+
+        assertEquals(PairResult.Connected(token), result)
+        assertTrue(asked.headers.first().startsWith("POST /v1/auth/firebase "))
+        assertEquals("""{"id_token":"aaa.bbb.ccc"}""", asked.body)
+    }
+
+    @Test
+    fun aRefusedSignInIsBadCode() {
+        val (result, _) = withServer("401 Unauthorized", "") { ServerClient().signIn(it, "aaa.bbb.ccc") }
+
+        assertEquals(PairResult.BadCode, result)
+    }
+
+    @Test
+    fun aSignInProofOfTheWrongShapeIsNeverSent() {
+        for (bad in listOf("", "a.b", "a.b.c.d", "a\".b.c", "a.b.c\n", "x".repeat(5000))) {
+            assertEquals(PairResult.Failed, ServerClient().signIn("http://127.0.0.1:1", bad))
+        }
+    }
 }

@@ -35,3 +35,6 @@ desktop.ini
 
 # Local tool settings
 .claude/settings.local.json
+
+# The shared signing key for downloadable builds (D-066). Not secret on purpose; see android/app/build.gradle.kts.
+!android/app/hayz-shared.keystore

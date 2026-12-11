@@ -1,10 +1,17 @@
 import java.net.URI
 import java.security.MessageDigest
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
+}
+
+// Built-in settings: the server address and the sign-in project (hayz.properties, D-065, D-066).
+val hayz = Properties().apply { rootProject.file("hayz.properties").reader().use(::load) }
+fun hayzSetting(name: String): String = hayz.getProperty(name, "").trim().also {
+    require(!it.contains('"') && !it.contains('\\')) { "hayz.properties: $name has a quote or backslash" }
 }
 
 android {
@@ -22,10 +29,30 @@ android {
         versionName = "0.1"
         // The "Hey Z" spotter's native code is shipped for phones (64-bit ARM) and the emulator only.
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
+
+        buildConfigField("String", "SERVER_ADDRESS", "\"${hayzSetting("serverAddress")}\"")
+        buildConfigField("String", "FIREBASE_PROJECT_ID", "\"${hayzSetting("firebaseProjectId")}\"")
+        buildConfigField("String", "FIREBASE_API_KEY", "\"${hayzSetting("firebaseApiKey")}\"")
+        buildConfigField("String", "FIREBASE_APP_ID", "\"${hayzSetting("firebaseAppId")}\"")
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"${hayzSetting("googleWebClientId")}\"")
+    }
+
+    // One fixed signing key for the builds people download (D-066). Google sign-in only works for an
+    // app whose key fingerprint is listed in Firebase, and GitHub's computers would otherwise make a
+    // new key for every build. This key is shared in the (private) repository on purpose; a private
+    // release key replaces it before Hayz goes to more people.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("hayz-shared.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
     }
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     compileOptions {
@@ -49,6 +76,11 @@ dependencies {
     implementation(libs.androidx.room.runtime)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.sherpa.onnx)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services)
+    implementation(libs.googleid)
     ksp(libs.androidx.room.compiler)
 
     testImplementation(libs.junit)

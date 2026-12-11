@@ -3,9 +3,15 @@
 //   GET  /v1/health   POST /v1/pair   POST /v1/unpair   POST /v1/chat
 //
 // Data lives in a D1 database (binding DB) with the same tables as the laptop's projectx.db.
+// People sign in with Google or with their email (Firebase Authentication, D-066):
+//
+//   POST /v1/auth/firebase   swaps a Firebase ID token for this server's own key
+//
+// The owner's phone can still pair with a one-time code (D-027).
 // Settings are Worker variables with the same PA_ names as backend/.env. The Gemini key is a
 // Worker secret, set in the Cloudflare dashboard, never in this code or in Git.
 
+import { TokenError, verifyFirebaseToken } from "./firebase.js";
 import { buildInstructions } from "./instructions.js";
 import { buildProvider, generateWithRetry, ProviderError } from "./providers.js";
 import { formatIso, parseAwareTime } from "./times.js";
@@ -31,6 +37,14 @@ const DEFAULTS = {
   PA_MAX_ACTIONS: "3",
   PA_PAIRING_CODE_MINUTES: "10",
   PA_PAIRING_CODE_ATTEMPTS: "5",
+  // Signed-in people (D-066). Kept under Gemini's free limits (about 15 a minute, 500 a day for
+  // Flash-Lite on 2026-12-11), because a chat can make two Gemini calls when the first one fails.
+  PA_USER_REQUESTS_PER_MINUTE: "10",
+  PA_USER_REQUESTS_PER_DAY: "50",
+  PA_TOTAL_REQUESTS_PER_MINUTE: "12",
+  PA_TOTAL_REQUESTS_PER_DAY: "300",
+  PA_NEW_USERS_PER_DAY: "20",
+  PA_DEVICES_PER_USER: "3",
 };
 
 class ConfigError extends Error {}
@@ -76,7 +90,15 @@ export function loadSettings(env) {
     codeMinutes: number(env, "PA_PAIRING_CODE_MINUTES", { low: 0, high: 60, above: true }),
     codeAttempts: number(env, "PA_PAIRING_CODE_ATTEMPTS", { low: 0, high: 10, above: true }),
     retryPauseMs: env.PA_RETRY_PAUSE_MS === undefined ? 1500 : Number(env.PA_RETRY_PAUSE_MS),
+    firebaseProjectId: (env.PA_FIREBASE_PROJECT_ID || "").trim(),
+    userPerMinute: number(env, "PA_USER_REQUESTS_PER_MINUTE", { low: 0, above: true }),
+    userPerDay: number(env, "PA_USER_REQUESTS_PER_DAY", { low: 0, above: true }),
+    totalPerMinute: number(env, "PA_TOTAL_REQUESTS_PER_MINUTE", { low: 0, above: true }),
+    totalPerDay: number(env, "PA_TOTAL_REQUESTS_PER_DAY", { low: 0, above: true }),
+    newUsersPerDay: number(env, "PA_NEW_USERS_PER_DAY", { low: 0 }),
+    devicesPerUser: number(env, "PA_DEVICES_PER_USER", { low: 0, high: 20, above: true }),
   };
+  if (s.firebaseProjectId && !/^[a-z0-9-]{4,40}$/.test(s.firebaseProjectId)) throw new ConfigError("PA_FIREBASE_PROJECT_ID");
   if (s.perDay < s.perMinute) throw new ConfigError("PA_REQUESTS_PER_DAY");
   if (s.maxChatBodyBytes < s.maxBodyBytes) throw new ConfigError("PA_MAX_CHAT_BODY_BYTES");
   if (s.maxContextChars < s.maxMessageChars) throw new ConfigError("PA_MAX_CONTEXT_CHARS");
@@ -98,7 +120,8 @@ class ApiError extends Error {
 
 const unauthorized = (message = "Missing or invalid device token") =>
   new ApiError(401, "unauthorized", message, { headers: { "WWW-Authenticate": "Bearer" } });
-const rateLimited = (seconds) => new ApiError(429, "rate_limited", "Too many requests", { retryAfter: seconds });
+const rateLimited = (seconds, message = "Too many requests") =>
+  new ApiError(429, "rate_limited", message, { retryAfter: seconds });
 const invalid = (message, status = 400) => new ApiError(status, "invalid_request", message);
 
 function json(status, body, headers = {}) {
@@ -248,7 +271,7 @@ async function redeemPairingCode(db, settings, code, deviceName, nowMs) {
   const token = randomToken();
   // D-027: one paired device. Pairing a new one signs the old one out.
   await db.batch([
-    db.prepare("UPDATE devices SET revoked_at = ? WHERE revoked_at IS NULL").bind(stamp),
+    db.prepare("UPDATE devices SET revoked_at = ? WHERE revoked_at IS NULL AND user_uid IS NULL").bind(stamp),
     db.prepare("INSERT INTO devices (name, token_hash, created_at) VALUES (?, ?, ?)").bind(deviceName, await hashSecret(token), stamp),
   ]);
   return token;
@@ -259,39 +282,129 @@ async function requireDevice(request, db) {
   const match = /^(\S+)\s+(.+)$/.exec(header.trim());
   if (!match || match[1].toLowerCase() !== "bearer" || !match[2]) throw unauthorized();
   const device = await db
-    .prepare("SELECT id, name, created_at, revoked_at FROM devices WHERE token_hash = ? AND revoked_at IS NULL")
+    .prepare(
+      "SELECT d.id, d.name, d.user_uid, u.blocked FROM devices d LEFT JOIN users u ON u.uid = d.user_uid " +
+        "WHERE d.token_hash = ? AND d.revoked_at IS NULL",
+    )
     .bind(await hashSecret(match[2]))
     .first();
-  if (!device) throw unauthorized();
+  if (!device || device.blocked) throw unauthorized();
   return device;
 }
 
 // ---------------------------------------------------------------- rate limits
 
+const secondsToMidnightUtc = (nowMs) => {
+  const d = new Date(nowMs);
+  return Math.max(1, Math.ceil((Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1) - nowMs) / 1000));
+};
+
+export const EVERYONE_BUSY = "Hayz is busy right now. Try again in a minute.";
+export const EVERYONE_DONE = "Hayz has reached today's limit for everyone. Try again tomorrow.";
+
+/**
+ * Per phone: a minute window and a daily count (the owner's paired phone has the laptop limits,
+ * signed-in people smaller ones). For everyone together: a minute window and a daily count, kept
+ * under Gemini's free limits (D-066). A refused request uses up nothing.
+ */
 async function limitDevice(db, device, settings, nowMs) {
-  // Per minute: a sliding 60-second window, kept in the database because a Worker can run in
-  // several places at once.
+  const signedIn = device.user_uid !== null && device.user_uid !== undefined;
+  const perMinute = signedIn ? settings.userPerMinute : settings.perMinute;
+  const perDay = signedIn ? settings.userPerDay : settings.perDay;
+
+  // Minute windows live in the database because a Worker can run in several places at once.
   await db.prepare("DELETE FROM minute_hits WHERE at_ms <= ?").bind(nowMs - 60000).run();
-  const window = await db
+  const mine = await db
     .prepare("SELECT COUNT(*) AS n, MIN(at_ms) AS oldest FROM minute_hits WHERE device_id = ? AND at_ms > ?")
     .bind(device.id, nowMs - 60000)
     .first();
-  if (window.n >= settings.perMinute) {
-    throw rateLimited(Math.max(1, Math.ceil((window.oldest + 60000 - nowMs) / 1000)));
+  if (mine.n >= perMinute) throw rateLimited(Math.max(1, Math.ceil((mine.oldest + 60000 - nowMs) / 1000)));
+  const all = await db
+    .prepare("SELECT COUNT(*) AS n, MIN(at_ms) AS oldest FROM minute_hits WHERE at_ms > ?")
+    .bind(nowMs - 60000)
+    .first();
+  if (all.n >= settings.totalPerMinute) {
+    throw rateLimited(Math.max(1, Math.ceil((all.oldest + 60000 - nowMs) / 1000)), EVERYONE_BUSY);
   }
   const hit = await db.prepare("INSERT INTO minute_hits (device_id, at_ms) VALUES (?, ?)").bind(device.id, nowMs).run();
+  const undoHit = () => db.prepare("DELETE FROM minute_hits WHERE rowid = ?").bind(hit.meta.last_row_id).run();
 
-  // Per day, counted in UTC. A refused request does not use up a minute slot.
+  // Per day, counted in UTC.
   const day = new Date(nowMs).toISOString().slice(0, 10);
   const [, updated] = await db.batch([
     db.prepare("INSERT INTO usage (device_id, day, count) VALUES (?, ?, 0) ON CONFLICT(device_id, day) DO NOTHING").bind(device.id, day),
-    db.prepare("UPDATE usage SET count = count + 1 WHERE device_id = ? AND day = ? AND count < ?").bind(device.id, day, settings.perDay),
+    db.prepare("UPDATE usage SET count = count + 1 WHERE device_id = ? AND day = ? AND count < ?").bind(device.id, day, perDay),
   ]);
   if (updated.meta.changes !== 1) {
-    await db.prepare("DELETE FROM minute_hits WHERE rowid = ?").bind(hit.meta.last_row_id).run();
-    const midnight = Date.UTC(new Date(nowMs).getUTCFullYear(), new Date(nowMs).getUTCMonth(), new Date(nowMs).getUTCDate() + 1);
-    throw rateLimited(Math.max(1, Math.ceil((midnight - nowMs) / 1000)));
+    await undoHit();
+    throw rateLimited(secondsToMidnightUtc(nowMs));
   }
+  const [, total] = await db.batch([
+    db.prepare("INSERT INTO total_usage (day, count) VALUES (?, 0) ON CONFLICT(day) DO NOTHING").bind(day),
+    db.prepare("UPDATE total_usage SET count = count + 1 WHERE day = ? AND count < ?").bind(day, settings.totalPerDay),
+  ]);
+  if (total.meta.changes !== 1) {
+    await db.batch([
+      db.prepare("UPDATE usage SET count = count - 1 WHERE device_id = ? AND day = ?").bind(device.id, day),
+      db.prepare("DELETE FROM minute_hits WHERE rowid = ?").bind(hit.meta.last_row_id),
+    ]);
+    throw rateLimited(secondsToMidnightUtc(nowMs), EVERYONE_DONE);
+  }
+}
+
+// ---------------------------------------------------------------- signing in (D-066)
+
+async function signIn(request, env, settings, deps) {
+  const body = parseJson(await readBody(request, settings.maxBodyBytes));
+  checkFields(body, ["id_token", "device_name"]);
+  const idToken = stringField(requireField(body, "id_token"), "id_token", { max: 4096 });
+  const deviceName = own(body, "device_name") ? stringField(body.device_name, "device_name", { max: 50 }) : "Phone";
+  if (!settings.firebaseProjectId) {
+    throw new ApiError(503, "provider_unavailable", "Sign-in isn't set up on the server yet.");
+  }
+  let person;
+  try {
+    person = await verifyFirebaseToken(idToken, settings.firebaseProjectId, { fetchImpl: deps.fetch, nowMs: deps.now() });
+  } catch (err) {
+    if (err instanceof TokenError) throw unauthorized("Sign-in didn't work. Please sign in again.");
+    console.error(`sign-in keys unavailable: ${err && err.name}`);
+    throw new ApiError(503, "provider_unavailable", "Sign-in is not available right now. Try again soon.");
+  }
+
+  const db = env.DB;
+  const nowMs = deps.now();
+  const stamp = iso(nowMs);
+  const day = stamp.slice(0, 10);
+  const known = await db.prepare("SELECT uid, blocked FROM users WHERE uid = ?").bind(person.uid).first();
+  if (known && known.blocked) throw unauthorized("This account can't use Hayz.");
+  if (!known) {
+    // A cap on new accounts a day, so a stranger with the app can't make many to get round the limits.
+    const fresh = await db.prepare("SELECT COUNT(*) AS n FROM users WHERE substr(created_at, 1, 10) = ?").bind(day).first();
+    if (fresh.n >= settings.newUsersPerDay) {
+      throw rateLimited(secondsToMidnightUtc(nowMs), "Hayz isn't taking new sign-ups today. Try again tomorrow.");
+    }
+  }
+  const token = randomToken();
+  await db.batch([
+    db
+      .prepare(
+        "INSERT INTO users (uid, email, provider, created_at, last_seen_at) VALUES (?, ?, ?, ?, ?) " +
+          "ON CONFLICT(uid) DO UPDATE SET email = excluded.email, provider = excluded.provider, last_seen_at = excluded.last_seen_at",
+      )
+      .bind(person.uid, person.email, person.provider, stamp, stamp),
+    db
+      .prepare("INSERT INTO devices (name, token_hash, created_at, user_uid) VALUES (?, ?, ?, ?)")
+      .bind(deviceName.trim() || "Phone", await hashSecret(token), stamp, person.uid),
+    // Each person keeps their newest few phones; older ones are signed out.
+    db
+      .prepare(
+        "UPDATE devices SET revoked_at = ? WHERE user_uid = ? AND revoked_at IS NULL AND id NOT IN " +
+          "(SELECT id FROM devices WHERE user_uid = ? AND revoked_at IS NULL ORDER BY id DESC LIMIT ?)",
+      )
+      .bind(stamp, person.uid, person.uid, settings.devicesPerUser),
+  ]);
+  console.log(`sign-in provider=${person.provider} new=${known ? "no" : "yes"}`);
+  return json(200, { token });
 }
 
 // ---------------------------------------------------------------- chat
@@ -419,6 +532,7 @@ async function route(request, env, deps) {
     "/v1/pair": "POST",
     "/v1/unpair": "POST",
     "/v1/chat": "POST",
+    "/v1/auth/firebase": "POST",
   };
   const method = routes[url.pathname];
   if (!method) {
@@ -441,6 +555,8 @@ async function route(request, env, deps) {
   if (url.pathname === "/v1/health") return json(200, { status: "ok" });
 
   if (url.pathname === "/v1/chat") return chat(request, env, settings, deps);
+
+  if (url.pathname === "/v1/auth/firebase") return signIn(request, env, settings, deps);
 
   const bytes = await readBody(request, settings.maxBodyBytes);
 

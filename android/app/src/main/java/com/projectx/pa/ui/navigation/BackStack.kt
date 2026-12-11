@@ -1,7 +1,7 @@
 package com.projectx.pa.ui.navigation
 
 /** The screens of the app (docs/09-SCREEN-PLAN.md §4). */
-enum class Screen { HOME, CHAT, HISTORY, NOTES, TOOLS, SETTINGS, SETUP, REMINDERS, MEMORY, LISTS, MESSAGES }
+enum class Screen { HOME, CHAT, HISTORY, NOTES, TOOLS, SETTINGS, SETUP, SIGN_IN, REMINDERS, MEMORY, LISTS, MESSAGES }
 
 /** The trail of screens opened from Home. Back always returns to the one before. */
 class BackStack private constructor(private val screens: List<Screen>) {

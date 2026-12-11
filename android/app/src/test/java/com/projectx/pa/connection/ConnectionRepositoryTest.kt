@@ -41,6 +41,11 @@ class ConnectionRepositoryTest {
             unpaired += address to token
             return reachable
         }
+        val signedIn = mutableListOf<Pair<String, String>>()
+        override fun signIn(address: String, idToken: String): PairResult {
+            signedIn += address to idToken
+            return answer
+        }
     }
 
     private val store = MemoryStore()
@@ -53,7 +58,7 @@ class ConnectionRepositoryTest {
     fun aNewPhoneIsNotSetUpOrWelcomed() {
         val info = run { info() }
 
-        assertEquals(ConnectionInfo("http://127.0.0.1:8000", setUp = false, welcomed = false), info)
+        assertEquals(ConnectionInfo(DEFAULT_SERVER_ADDRESS, setUp = false, welcomed = false), info)
     }
 
     @Test
@@ -63,7 +68,7 @@ class ConnectionRepositoryTest {
         assertEquals(SetUpResult.Connected(firstTime = true), result)
         assertEquals("sealed:eno-yek", store.saved.sealedToken)
         assertTrue(run { info() }.setUp)
-        assertEquals(listOf("http://127.0.0.1:8000" to "ABCDEFGH"), server.paired)
+        assertEquals(listOf(DEFAULT_SERVER_ADDRESS to "ABCDEFGH"), server.paired)
     }
 
     @Test
@@ -121,7 +126,7 @@ class ConnectionRepositoryTest {
         run { setUp("ABCDEFGH") }
 
         assertEquals(DisconnectResult.SERVER_TOLD, run { disconnect() })
-        assertEquals(listOf("http://127.0.0.1:8000" to "key-one"), server.unpaired)
+        assertEquals(listOf(DEFAULT_SERVER_ADDRESS to "key-one"), server.unpaired)
         assertNull(store.saved.sealedToken)
     }
 
@@ -141,7 +146,7 @@ class ConnectionRepositoryTest {
         val change = run { changeAddress("https://pa.example.com/") }
 
         assertEquals(AddressChange.Changed(DisconnectResult.SERVER_TOLD), change)
-        assertEquals(listOf("http://127.0.0.1:8000" to "key-one"), server.unpaired)
+        assertEquals(listOf(DEFAULT_SERVER_ADDRESS to "key-one"), server.unpaired)
         assertEquals("https://pa.example.com", store.saved.address)
         assertNull(store.saved.sealedToken)
     }
@@ -156,7 +161,7 @@ class ConnectionRepositoryTest {
     fun theSameOrABadAddressChangesNothing() {
         run { setUp("ABCDEFGH") }
 
-        assertEquals(AddressChange.Unchanged, run { changeAddress("http://127.0.0.1:8000/") })
+        assertEquals(AddressChange.Unchanged, run { changeAddress("$DEFAULT_SERVER_ADDRESS/") })
         assertEquals(AddressChange.Invalid, run { changeAddress("http://pa.example.com") })
         assertEquals("sealed:eno-yek", store.saved.sealedToken)
         assertTrue(server.unpaired.isEmpty())
@@ -168,7 +173,7 @@ class ConnectionRepositoryTest {
 
         run { setUp("ABCDEFGH") }
 
-        assertEquals(Credentials("http://127.0.0.1:8000", "key-one"), run { credentials() })
+        assertEquals(Credentials(DEFAULT_SERVER_ADDRESS, "key-one"), run { credentials() })
         assertFalse(run { credentials() }.toString().contains("key-one"))
     }
 
@@ -263,7 +268,7 @@ class ConnectionRepositoryTest {
 
         assertEquals(true, run { checkServer { asked += it; true } })
         assertEquals(false, run { checkServer { false } })
-        assertEquals(listOf("http://127.0.0.1:8000"), asked)
+        assertEquals(listOf(DEFAULT_SERVER_ADDRESS), asked)
     }
 
     @Test
@@ -345,5 +350,35 @@ class ConnectionRepositoryTest {
 
         assertTrue(server.unpaired.isEmpty())
         assertEquals(SavedConnection(welcomed = true, aiOn = false), store.saved)
+    }
+
+    @Test
+    fun signingInWithGoogleOrEmailStoresTheKeyLocked() {
+        val result = run { signIn("head.body.signature") }
+
+        assertEquals(SetUpResult.Connected(firstTime = true), result)
+        assertEquals("sealed:eno-yek", store.saved.sealedToken)
+        assertEquals(listOf(DEFAULT_SERVER_ADDRESS to "head.body.signature"), server.signedIn)
+    }
+
+    @Test
+    fun aRefusedSignInKeepsNoKey() {
+        server.answer = PairResult.BadCode
+
+        assertEquals(SetUpResult.BadCode, run { signIn("head.body.signature") })
+        assertNull(store.saved.sealedToken)
+    }
+
+    @Test
+    fun noSignInIsSentWhileAiIsOff() {
+        run { setAi(false) }
+
+        assertEquals(SetUpResult.Failed, run { signIn("head.body.signature") })
+        assertTrue(server.signedIn.isEmpty())
+    }
+
+    @Test
+    fun aNewPhoneStartsWithTheOnlineServer() {
+        assertTrue(DEFAULT_SERVER_ADDRESS.startsWith("https://"))
     }
 }

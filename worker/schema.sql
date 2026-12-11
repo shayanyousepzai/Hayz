@@ -6,7 +6,8 @@ CREATE TABLE IF NOT EXISTS devices (
     name        TEXT    NOT NULL,
     token_hash  TEXT    NOT NULL UNIQUE,
     created_at  TEXT    NOT NULL,
-    revoked_at  TEXT
+    revoked_at  TEXT,
+    user_uid    TEXT    -- Cloudflare server only: the signed-in person; empty for the owner's paired phone
 );
 
 CREATE TABLE IF NOT EXISTS pairing_codes (
@@ -30,3 +31,20 @@ CREATE TABLE IF NOT EXISTS minute_hits (
     at_ms       INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS minute_hits_device ON minute_hits (device_id, at_ms);
+
+-- Signed-in people (D-066): Google or email accounts, checked with Firebase. Only the Firebase id,
+-- the email address and how they signed in are kept; never a password.
+CREATE TABLE IF NOT EXISTS users (
+    uid           TEXT    PRIMARY KEY,
+    email         TEXT,
+    provider      TEXT    NOT NULL,
+    created_at    TEXT    NOT NULL,
+    last_seen_at  TEXT    NOT NULL,
+    blocked       INTEGER NOT NULL DEFAULT 0
+);
+
+-- Chats a day for everyone together, so the free Gemini allowance is never used up (D-066).
+CREATE TABLE IF NOT EXISTS total_usage (
+    day     TEXT    PRIMARY KEY,
+    count   INTEGER NOT NULL DEFAULT 0
+);

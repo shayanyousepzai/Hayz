@@ -4,14 +4,14 @@ The Hayz server, running online on Cloudflare's free plan, so the phone apps wor
 
 **Address:** `https://hayz.shayanyousufzaiwork.workers.dev`
 
-It answers exactly like the laptop server in [`backend/`](../backend/README.md): the same four
-routes (`/v1/health`, `/v1/pair`, `/v1/unpair`, `/v1/chat`), the same replies, errors, limits and
-action checks. Decision: D-065.
+It answers like the laptop server in [`backend/`](../backend/README.md): the same routes
+(`/v1/health`, `/v1/pair`, `/v1/unpair`, `/v1/chat`), replies, errors and action checks
+(D-065). It also lets people sign in with Google or email (`/v1/auth/firebase`, D-066).
 
 | Part | Where it lives |
 |------|----------------|
 | The code | `worker/src/` (JavaScript, no extra packages) |
-| The data | A Cloudflare D1 database named `hayz` (same tables as `projectx.db`, plus `minute_hits`) |
+| The data | A Cloudflare D1 database named `hayz`: the tables of `projectx.db`, plus `users`, `minute_hits` and `total_usage` |
 | Settings | Cloudflare dashboard → Workers & Pages → `hayz` → Settings → Variables and Secrets |
 | The Gemini key | The same place, as a **Secret**. Never in this folder, Git or chat |
 
@@ -19,11 +19,30 @@ action checks. Decision: D-065.
 
 ## Use it from the phone
 
-1. **Put the address in the app.** Android or iPhone: **Profile → Connection → Advanced**, type
-   `https://hayz.shayanyousufzaiwork.workers.dev`.
-2. **Get a pairing code.** There is no laptop command here: ask Claude in the hayz chat for a
-   pairing code. It works once, for 10 minutes, with 5 tries.
-3. Type the code in the app. Pairing a new phone signs out the one paired before (D-027).
+New Android installs use this address already and open on **Sign in** (Google or email). For that,
+do the one-time Firebase setup in [`android/README.md`](../android/README.md), then add
+`PA_FIREBASE_PROJECT_ID` here (below). Until then, sign-in answers "isn't set up yet".
+
+The iPhone app and older Android builds use a one-time pairing code instead: put the address in
+**Profile → Connection → Advanced**, then ask Claude in the hayz chat for a code (it works once,
+for 10 minutes, with 5 tries).
+
+## Limits (D-066)
+
+Kept under Gemini's free limits, because anyone with the app can sign in. Change any of them in the
+dashboard (below) as **Text**.
+
+| Setting | Default | What it limits |
+|---------|---------|----------------|
+| `PA_USER_REQUESTS_PER_MINUTE` | 10 | Chats a minute for each signed-in person |
+| `PA_USER_REQUESTS_PER_DAY` | 50 | Chats a day for each signed-in person |
+| `PA_TOTAL_REQUESTS_PER_MINUTE` | 12 | Chats a minute for everyone together |
+| `PA_TOTAL_REQUESTS_PER_DAY` | 300 | Chats a day for everyone together |
+| `PA_NEW_USERS_PER_DAY` | 20 | New accounts a day |
+| `PA_DEVICES_PER_USER` | 3 | Phones each person can be signed in on |
+
+Days reset at midnight UTC (5:30 AM in India). To stop one account, set `blocked` to 1 for it in
+the `users` table (Cloudflare dashboard → D1 → hayz → Console).
 
 ## Switch on the real AI (Gemini)
 
@@ -34,14 +53,14 @@ Until you do this, chat answers with the pretend AI (`Fake reply: ...`), which c
    **Variables and Secrets** → **Add**:
    - Type **Secret**, name `PA_GEMINI_API_KEY`, value: your key.
    - Type **Text**, name `PA_PROVIDER`, value: `gemini`.
+   - Type **Text**, name `PA_FIREBASE_PROJECT_ID`, value: your Firebase Project ID (for sign-in).
 3. Press **Deploy**. Chat now uses Gemini. Set `PA_PROVIDER` back to `fake` to switch it off.
 
 Every other `PA_` setting from `backend/.env.example` works here too, added the same way as **Text**.
 
 ## Free plan limits
 
-100,000 requests a day for the Worker, far above Hayz's own limits of 20 chats a minute and 200 a
-day. Waiting for Gemini does not count toward the Worker's 10 ms computing limit.
+100,000 requests a day for the Worker, far above Hayz's own limits above. Waiting for Gemini does not count toward the Worker's 10 ms computing limit.
 
 ## Changing the code
 

@@ -1,11 +1,17 @@
 package com.projectx.pa.connection
 
+import android.app.Activity
 import android.app.Application
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.projectx.pa.auth.AuthOutcome
+import com.projectx.pa.auth.FirebaseSignIn
+import com.projectx.pa.auth.SignInProgress
+import com.projectx.pa.auth.SignInState
+import com.projectx.pa.auth.toProgress
 import com.projectx.pa.health.HealthClient
 import com.projectx.pa.health.HealthState
 import com.projectx.pa.settings.DeletedAll
@@ -34,6 +40,12 @@ class ConnectionViewModel(application: Application) : AndroidViewModel(applicati
         private set
 
     var setupProgress by mutableStateOf(SetupProgress.WAITING)
+        private set
+
+    private val app: Application get() = getApplication()
+
+    /** Signing in with Google or email (D-066). */
+    var signIn by mutableStateOf(SignInState())
         private set
 
     /** The result of the last disconnect, for as long as it is worth showing. */
@@ -130,7 +142,59 @@ class ConnectionViewModel(application: Application) : AndroidViewModel(applicati
     fun disconnect() = work {
         deleted = null
         notice = repository.disconnect()
+        FirebaseSignIn.signOut(app)
+        signIn = SignInState()
         info = repository.info()
+    }
+
+    /** Called when the sign-in screen is opened, so it does not show the last attempt's result. */
+    fun startSignIn() {
+        if (!signIn.working && signIn.progress != SignInProgress.VERIFY_EMAIL) signIn = SignInState()
+    }
+
+    fun signInWithGoogle(activity: Activity) = signInStep { FirebaseSignIn.withGoogle(activity) }
+
+    fun signInWithEmail(email: String, password: String) =
+        signInStep { FirebaseSignIn.withEmail(app, email, password) }
+
+    fun createAccount(email: String, password: String) =
+        signInStep { FirebaseSignIn.createAccount(app, email, password) }
+
+    fun checkVerified() = signInStep { FirebaseSignIn.checkVerified(app) }
+
+    fun sendVerificationAgain() = signInStep { FirebaseSignIn.sendVerificationAgain(app) }
+
+    fun resetPassword(email: String) = signInStep { FirebaseSignIn.resetPassword(app, email) }
+
+    private fun signInStep(step: suspend () -> AuthOutcome) {
+        if (signIn.working) return
+        signIn = signIn.copy(working = true)
+        viewModelScope.launch {
+            signIn = try {
+                when (val outcome = step()) {
+                    is AuthOutcome.Proof -> finishSignIn(outcome.idToken)
+                    is AuthOutcome.VerifyEmail -> SignInState(SignInProgress.VERIFY_EMAIL, email = outcome.email)
+                    else -> SignInState(outcome.toProgress(), email = signIn.email)
+                }
+            } catch (_: IOException) {
+                SignInState(SignInProgress.FAILED)
+            }
+        }
+    }
+
+    private suspend fun finishSignIn(idToken: String): SignInState {
+        val result = repository.signIn(idToken)
+        info = repository.info()
+        if (result is SetUpResult.Connected) notice = null
+        checkAgain()
+        return SignInState(
+            when (result) {
+                is SetUpResult.Connected -> if (result.firstTime) SignInProgress.DONE_FIRST else SignInProgress.DONE
+                SetUpResult.BadCode -> SignInProgress.REFUSED
+                SetUpResult.Unreachable -> SignInProgress.UNREACHABLE
+                SetUpResult.Failed -> SignInProgress.FAILED
+            },
+        )
     }
 
     fun acceptAiNotice() {
@@ -177,6 +241,8 @@ class ConnectionViewModel(application: Application) : AndroidViewModel(applicati
         checkJob?.cancel()
         health = HealthState.NOT_CHECKED
         val result = deleteAllData(deleteChats, deleteNotes, deleteReminders, deleteMemories, repository::forgetEverything)
+        FirebaseSignIn.signOut(app)
+        signIn = SignInState()
         notice = null
         addressRejected = false
         setupProgress = SetupProgress.WAITING

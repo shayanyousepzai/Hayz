@@ -307,6 +307,7 @@ test("bodies over the limit are refused, even without or with a lying length hea
 });
 
 test("over 20 a minute gives 429 with retry_after, and the window slides", async () => {
+  env.PA_TOTAL_REQUESTS_PER_MINUTE = "100";
   const token = await pair();
   for (let i = 0; i < 20; i++) assert.equal((await call("POST", "/v1/chat", { body: chatBody(), token })).status, 200);
   const res = await call("POST", "/v1/chat", { body: chatBody(), token });
