@@ -83,7 +83,7 @@ val TOOLS = listOf(
 )
 
 /**
- * Where the app opens: the Wave Z mark, the cat peeking over the greeting card with the "Ask anything"
+ * Where the app opens: the Ear wave mark, the cat peeking over the greeting card with the "Ask anything"
  * field, the ideas card, your day, quick tools and the bottom bar. Until Setup is done, a "Finish setup" button stands
  * where the field would be, and while AI is off a note that nothing can be sent.
  */
@@ -117,14 +117,14 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                // The Wave Z mark and the wordmark (D-059).
+                // The Ear wave mark and the wordmark (D-063).
                 Row(
                     modifier = Modifier.weight(1f).semantics(mergeDescendants = true) { heading() },
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
-                        painterResource(R.drawable.ic_wave_z),
+                        painterResource(R.drawable.ic_ear_wave),
                         contentDescription = null,
                         tint = colors.text,
                         modifier = Modifier.size(26.dp),
