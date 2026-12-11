@@ -42,12 +42,13 @@ panes and white pill buttons. Thin, light type. The cat stays the mascot (D-052)
 The code copy is `android/app/src/main/java/com/projectx/pa/ui/theme/Color.kt`; views outside Compose
 use `res/values/colors.xml` and `res/values-night/colors.xml`.
 
-## Logo and app icon: Wave Z
+## Logo and app icon: Ear wave (D-063)
 
-A Z whose middle stroke is a soft voice wave, next to the lower-case wordmark "hayz". On the app icon it
-glows white on the Mist haze. Files: `res/drawable/ic_wave_z.xml` (the mark),
-`ic_launcher_wave.xml`, `ic_launcher_wave_monochrome.xml` and `ic_launcher_mist_background.xml`.
-The cat stays the mascot inside the app and on notifications.
+A glowing voice line that rises into the cat's two ears: Hayz listening. It sits beside the lower-case
+wordmark "hayz" on Home, and on the app icon it glows white on the Mist haze, its ends fading out.
+Files: `res/drawable/ic_ear_wave.xml` (the mark), `ic_launcher_ear_wave.xml`,
+`ic_launcher_ear_wave_monochrome.xml` and `ic_launcher_mist_background.xml`.
+The cat stays the mascot inside the app and on notifications. Ear wave replaces the first logo, Wave Z.
 
 ---
 

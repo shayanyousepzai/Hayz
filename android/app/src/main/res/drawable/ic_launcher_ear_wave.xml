@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App icon front: the Ear wave mark glowing white, its ends fading out (D-063). Kept inside the middle 66 dp. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.66"
+        android:scaleY="0.66"
+        android:translateX="21"
+        android:translateY="25">
+        <path
+            android:pathData="M10,58 H28 L36,30 L46,48 Q50,52 54,48 L64,30 L72,58 H90"
+            android:strokeColor="#1FE6F5EB"
+            android:strokeWidth="20"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M10,58 H28 L36,30 L46,48 Q50,52 54,48 L64,30 L72,58 H90"
+            android:strokeColor="#40E6F5EB"
+            android:strokeWidth="12"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M10,58 H28 L36,30 L46,48 Q50,52 54,48 L64,30 L72,58 H90"
+            android:strokeWidth="5.5"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round">
+            <aapt:attr name="android:strokeColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="10"
+                    android:startY="50"
+                    android:endX="90"
+                    android:endY="50">
+                    <item android:offset="0" android:color="#00F4FCFF" />
+                    <item android:offset="0.25" android:color="#FFF4FCFF" />
+                    <item android:offset="0.75" android:color="#FFF4FCFF" />
+                    <item android:offset="1" android:color="#00F4FCFF" />
+                </gradient>
+            </aapt:attr>
+        </path>
+    </group>
+</vector>
