@@ -2,7 +2,7 @@
 
 **New session? Read this file, then [DECISIONS.md](DECISIONS.md).**
 
-**Current state (2026-12-04):** planning documents 01 to 09 are **approved** (D-035, D-039), and the
+**Current state (2026-12-11):** planning documents 01 to 09 are **approved** (D-035, D-039), and the
 project is named **Hayz** (D-049, D-056; earlier working names were **P.A.** and **ProjectX**).
 
 - **Backend ([`backend/README.md`](../backend/README.md)) — complete:** FastAPI server with
@@ -46,8 +46,9 @@ project is named **Hayz** (D-049, D-056; earlier working names were **P.A.** and
   tools. Its logic is covered by plain-Kotlin unit tests that were run there; the screens and the
   Android parts still need `gradlew testDebugUnitTest` and `installDebug` on the owner's PC, and then
   the phone test (D-045).
-- **Other active work on GitHub:** Draft PR `#15` (*"Add Hayz for iPhone"*, branch `ios-app` by
-  `hamzakhanbuilds`) is open for a separate `ios/` app.
+- **iPhone app ([`ios app/README.md`](../ios%20app/README.md)):** PR `#15` (*"Add Hayz for iPhone"*) was
+  merged into `main` on 2026-12-04. It builds and its logic is tested on a Mac, but it has not been
+  tried on an iPhone yet, and chat on the iPhone needs an `https` address for the server (Q-05, D-041).
 
 Choices made while building reminders, memory and offline commands (not new decisions):
 offline command replies are in English, like the commands (D-015); "remind me" with no time asks

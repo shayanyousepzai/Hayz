@@ -111,7 +111,9 @@ T10 text to speech · T11 AI test set · T12 language choice and per-language vo
 phrase and assistant choice, only if the phone test passed (D-040).
 **Order rule:** T01–T03 finish before real Gemini is switched on, so "remember …" is never sent to it.
 **Changed by D-046:** Gemini is switched on first. T03 (privacy notice), T04 (Gemini connection) and
-the part of T01 that keeps "remember …" on the phone are done; the rest of T01, and T02, still to come.
+the part of T01 that keeps "remember …" on the phone are done. The rest of T01 (offline command router
+and `local only` marking) and T02 (Memory screen and commands) were built on 2026-12-04; they still need
+the Android build on the owner's PC and the phone test (D-045).
 Proposed AI actions are not executed until Block 4.
 **Accepted when:** FR-01 to FR-04, FR-10, FR-19, FR-21 and NFR-06 pass and the AI test set passes.
 
@@ -122,6 +124,8 @@ T05 reminders and restart handling · T06 remaining offline commands · T07 perm
 T08 calendar and navigation (Should) · T09 up to 3 actions (Should) · T10 contact lookup ·
 T11 spoken confirmation · T12 calls and SMS · T13 WhatsApp messages.
 **Order rule:** T10 and T11 finish and pass their tests before T12 can place a real call or SMS.
+**Progress (2026-12-04):** T05 (reminders and restart handling) and T06 (remaining offline commands)
+were built; they still need the Android build on the owner's PC and the phone test (D-045).
 **Accepted when:** FR-05 to FR-09, FR-12, FR-17 and FR-20 pass on your phone, including every refusal
 case.
 
