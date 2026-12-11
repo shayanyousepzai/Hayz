@@ -136,8 +136,25 @@ private struct MessageItem: View {
                     }
                 }
             }
+            if message.local && !mine {
+                Text("On this phone · not sent").font(Face.labelSmall).foregroundStyle(brand.textMuted)
+                    .padding(.leading, 48)
+            }
             ForEach(message.suggestions.indices, id: \.self) { index in
                 SuggestionCard(model: model, message: message, index: index)
+            }
+            // Undo for something just saved, or Delete and Keep for "delete …", under the newest answer.
+            if let offer = model.offer, offer.messageId == message.id {
+                HStack(spacing: 10) {
+                    switch offer {
+                    case .canUndo:
+                        GlassButton(title: "Undo") { model.undo() }
+                    case .canDelete:
+                        GlassButton(title: "Delete") { model.answerDelete(true) }
+                        GlassButton(title: "Keep") { model.answerDelete(false) }
+                    }
+                }
+                .padding(.leading, 48)
             }
             if let failure = message.failure {
                 Text(Words.failure(failure)).font(Face.bodyMedium)

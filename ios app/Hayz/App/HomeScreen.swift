@@ -55,7 +55,8 @@ struct HomeScreen: View {
 
     private var header: some View {
         HStack(spacing: 8) {
-            Text("Hayz").font(Face.titleLarge).accessibilityAddTraits(.isHeader)
+            // The Ear wave mark and the wordmark (D-063).
+            Wordmark()
             Spacer()
             // Only speaks up when something needs attention.
             if model.status != .online { StatusChip(status: model.status) }
@@ -92,13 +93,46 @@ struct HomeScreen: View {
         }
     }
 
+    /// The ideas as one frosted card on a small stack of others (D-059): "I can help you" with a
+    /// pale lime line under it, then one row for each idea. A tap puts the idea's words in the box.
     private var ideaGrid: some View {
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible())], spacing: 10) {
-            ForEach(ideas) { idea in
-                // Never overwrites something already typed.
-                IdeaTile(idea: idea) { if tidied(model.draft).isEmpty { model.draft = idea.words ?? "" } }
+        ZStack(alignment: .top) {
+            // The edges of the cards behind, peeking out above this one.
+            ForEach([CGSize(width: 22, height: 14), CGSize(width: 11, height: 7)], id: \.width) { edge in
+                RoundedRectangle(cornerRadius: 26, style: .continuous).fill(.clear)
+                    .frame(height: 40)
+                    .glass(RoundedRectangle(cornerRadius: 26, style: .continuous))
+                    .padding(.horizontal, edge.width)
+                    .offset(y: -edge.height)
+            }
+            GlassCard(padding: 16, gap: 8) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("I can help you").font(Face.titleLight)
+                    Text("get things done").font(Face.titleLight).foregroundStyle(brand.accent)
+                }
+                .padding(.leading, 4).padding(.bottom, 6)
+                ForEach(ideas) { idea in
+                    Button {
+                        // Never overwrites something already typed.
+                        if tidied(model.draft).isEmpty { model.draft = idea.words ?? "" }
+                    } label: {
+                        HStack(spacing: 12) {
+                            Text(idea.label).font(Face.bodyLarge).frame(maxWidth: .infinity, alignment: .leading)
+                            Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold))
+                                .frame(width: 30, height: 30)
+                                .overlay(Circle().strokeBorder(brand.outline, lineWidth: 1))
+                        }
+                        .padding(.leading, 14).padding(.trailing, 8).padding(.vertical, 8)
+                        .frame(minHeight: 48)
+                        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(brand.surface))
+                        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(brand.outline, lineWidth: 1))
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
             }
         }
+        .padding(.top, 14)
     }
 
     private var tools: some View {
@@ -177,13 +211,14 @@ private struct YourDay: View {
 }
 
 struct IdeaTile: View {
+    @Environment(\.brand) private var brand
     let idea: Shortcut
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 12) {
-                Image(systemName: idea.icon).frame(width: 22)
+                Image(systemName: idea.icon).frame(width: 22).foregroundStyle(brand.accent)
                 Text(idea.label).font(Face.labelLarge).multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
             }
@@ -196,6 +231,15 @@ struct IdeaTile: View {
     }
 }
 
+// Reminders, Memory, Lists and Photo open their screens, like Notes. The brief puts its words in the box.
+private let screenTools: [(Shortcut, Screen)] = [
+    (Shortcut(icon: "alarm", label: "Reminders", words: nil), .reminders),
+    (Shortcut(icon: "lock", label: "Memory", words: nil), .memory),
+    (Shortcut(icon: "checklist", label: "Lists", words: nil), .lists),
+    (Shortcut(icon: "camera", label: "Ask about a photo", words: nil), .photo),
+]
+private let brief = Shortcut(icon: "sun.max", label: "Morning brief", words: "Good morning")
+
 /// Every shortcut in one place.
 struct ToolsScreen: View {
     let model: AppModel
@@ -205,6 +249,13 @@ struct ToolsScreen: View {
             BackBar(title: "Tools") { model.back() }
             ScrollingBody {
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible())], spacing: 16) {
+                    ForEach(screenTools, id: \.0.label) { entry in
+                        IdeaTile(idea: entry.0) { model.open(entry.1) }
+                    }
+                    IdeaTile(idea: brief) {
+                        if tidied(model.draft).isEmpty { model.draft = brief.words ?? "" }
+                        model.goHome()
+                    }
                     ForEach(quickTools + ideas) { tool in
                         IdeaTile(idea: tool) {
                             if let words = tool.words {

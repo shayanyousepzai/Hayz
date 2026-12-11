@@ -14,7 +14,18 @@ struct HayzApp: App {
         let folder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("Hayz")
         return AppModel(folder: folder, box: KeychainBox(), ears: PhoneEars(), mouth: PhoneMouth(),
-                        permissions: PhoneVoicePermissions())
+                        permissions: PhoneVoicePermissions(), alarms: PhoneAlarms(), spotter: WakeSpotter(),
+                        firebase: firebaseConfig())
+    }
+
+    /// The Firebase project from the GoogleService-Info.plist built into the app, if there is one.
+    /// Without it, the app offers the one-time pairing code instead (D-066).
+    private static func firebaseConfig() -> FirebaseConfig? {
+        guard let url = Bundle.main.url(forResource: "GoogleService-Info", withExtension: "plist"),
+              let data = try? Data(contentsOf: url),
+              let plist = (try? PropertyListSerialization.propertyList(from: data, format: nil)) as? [String: Any]
+        else { return nil }
+        return FirebaseConfig(plist)
     }
 
     var body: some Scene {
@@ -32,6 +43,12 @@ struct RootView: View {
     @Environment(\.scenePhase) private var phase
     @Bindable var model: AppModel
     @State private var keyboardUp = false
+    @Environment(\.accessibilityReduceMotion) private var still
+
+    private var pageTransition: AnyTransition {
+        guard let edge = model.slideFrom, !still else { return .opacity }
+        return .asymmetric(insertion: .move(edge: edge).combined(with: .opacity), removal: .opacity)
+    }
 
     var body: some View {
         let brand = scheme == .dark ? Brand.dark : Brand.light
@@ -95,15 +112,26 @@ struct RootView: View {
         if model.voice.listening && !model.voice.confirming {
             ListeningScreen(model: model)
         } else {
-            switch model.backStack.current {
-            case .home: HomeScreen(model: model, keyboardUp: keyboardUp)
-            case .chat: ChatScreen(model: model)
-            case .history: HistoryScreen(model: model)
-            case .notes: NotesScreen(model: model)
-            case .tools: ToolsScreen(model: model)
-            case .settings: ProfileScreen(model: model, keyboardUp: keyboardUp)
-            case .setup: SetupScreen(model: model)
+            Group {
+                switch model.backStack.current {
+                case .home: HomeScreen(model: model, keyboardUp: keyboardUp)
+                case .chat: ChatScreen(model: model)
+                case .history: HistoryScreen(model: model)
+                case .notes: NotesScreen(model: model)
+                case .tools: ToolsScreen(model: model)
+                case .settings: ProfileScreen(model: model, keyboardUp: keyboardUp)
+                case .setup: SetupScreen(model: model)
+                case .reminders: RemindersScreen(model: model)
+                case .memory: MemoryScreen(model: model)
+                case .lists: ListsScreen(model: model)
+                case .photo: PhotoScreen(model: model)
+                case .signIn: SignInScreen(model: model)
+                }
             }
+            .id(model.backStack.current)
+            // Pages slide in from the side of their tab; other screens fade (D-064).
+            .transition(pageTransition)
+            .animation(still ? nil : .spring(response: 0.38, dampingFraction: 0.86), value: model.backStack.current)
         }
     }
 }

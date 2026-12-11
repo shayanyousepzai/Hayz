@@ -36,9 +36,15 @@
     </dict>
   </dict>
   <key>NSMicrophoneUsageDescription</key>
-  <string>Hayz listens only after you tap the microphone, to turn what you say into words.</string>
+  <string>Hayz listens after you tap the microphone, or, if you turn on hands-free, for “Hey Z” while Hayz is open.</string>
   <key>NSSpeechRecognitionUsageDescription</key>
-  <string>Your voice is turned into words so you can talk to Hayz. Where your iPhone cannot do that itself, Apple receives the sound.</string>
+  <string>Your voice is turned into words so you can talk to Hayz. “Hey Z” is spotted on your iPhone only. Where your iPhone cannot turn other speech into words itself, Apple receives the sound.</string>
+  <key>NSCameraUsageDescription</key>
+  <string>Take a photo to ask Hayz about it. It is sent only when you send your question.</string>
+  <key>NSAlarmKitUsageDescription</key>
+  <string>Hayz sets the alarms and timers you ask for. They ring even on silent.</string>
+  <key>NSAppleMusicUsageDescription</key>
+  <string>Hayz pauses, plays and skips songs in the Music app when you ask.</string>
   <key>NSContactsUsageDescription</key>
   <string>Hayz looks up a number when you ask to call or message someone. Contacts stay on your iPhone.</string>
   <key>NSCalendarsWriteOnlyAccessUsageDescription</key>

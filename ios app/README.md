@@ -3,8 +3,9 @@
 The iPhone version of the Android app in [`../android`](../android). It talks to the same server
 ([`../backend`](../backend)) and copies the Android screens and the glass look (D-048 to D-055).
 
-**State:** it builds, and its logic is tested on a Mac against the server with the practice AI.
-**It has not been tried on an iPhone yet.**
+**State:** it has the same features as the Android app as of 11 December 2026, where an iPhone
+allows them (table below). GitHub builds it and runs its tests on a Mac for every change
+(`.github/workflows/ios.yml`). **It has not been tried on an iPhone yet.**
 
 ## Put it on your iPhone
 
@@ -27,36 +28,42 @@ You need the MacBook, a cable, [Impactor](https://github.com/claration/impactor)
 With a free Apple ID the app stops opening after **7 days**; install it again the same way. A free
 account also allows only a few apps installed like this at once.
 
-## Chat does not work on the iPhone yet
+## Sign in
 
-The server runs on your computer and answers only that computer (`127.0.0.1`). The Android phone
-reaches it through a cable. An iPhone has no such link, and `127.0.0.1` on an iPhone means the iPhone
-itself. The app accepts only a secure (`https`) address, the same rule as Android.
+Hayz uses the same online server as Android (`https://hayz.shayanyousufzaiwork.workers.dev`), so chat
+works on mobile data and Wi-Fi. Signing in with Google or email needs one file from Firebase, which
+only the owner can download:
 
-Two ways forward, both the owner's decision:
+1. Open the [Firebase console](https://console.firebase.google.com), project **hayz-fbe13**.
+2. **Project settings → General → Your apps → Add app → iOS**. Bundle ID: `com.projectx.pa.ios`.
+   Leave the other boxes empty and skip the steps about the SDK.
+3. Download **GoogleService-Info.plist** and put it in `ios app/Resources/` (next to `Fonts`).
+   It holds no secret (like the values in `android/hayz.properties`), so it can be committed.
+4. Google sign-in is already switched on for the Android app, so nothing else changes in Firebase.
 
-| Way | What it means |
-|-----|---------------|
-| Put the server online with `https` (already planned before release, D-041) | Nothing to change in the app: type the address under **Profile → Connection → Advanced** |
-| Share the server on home Wi-Fi without encryption, for testing | Loosens a safety rule. The app would need a change, and others on that Wi-Fi could read your messages and key |
-
-Notes, saved chats and the screens work without a server.
+Without the file the app still works, but offers the one-time pairing code instead of sign-in.
 
 ## How the iPhone app differs from Android
 
-An iPhone allows less than Android does.
+An iPhone allows less than Android does. Where it does not allow something, Hayz says so in the chat
+instead of failing quietly.
 
 | Thing | On iPhone |
 |-------|-----------|
-| Wake phrase, replacing Siri | Not possible, so not built. Tap the microphone |
-| Timers and alarms | Not built yet. The card says so |
+| "Hey Z" | Only while Hayz is open on screen, and only on iPhones whose speech recognition works without the internet. Hayz cannot listen in the background or replace Siri. Off until you switch on **Profile → Voice → Hands-free** |
+| Reminders | iPhone notifications, also when Hayz is closed. Repeating ones (every day, weekday or week) are fine; an iPhone keeps at most 64 waiting at once, so with many repeating weekday reminders the furthest ones wait until Hayz is opened |
+| Timers and alarms | Through Apple's AlarmKit: they ring even on silent. Needs iOS 26 or newer; older iPhones say so |
+| Phone controls | Torch and battery work. Volume, silent mode, Wi-Fi and Bluetooth cannot be changed by any app; Hayz tells you where to switch them |
+| Music controls | Only Apple's Music app. An iPhone does not let apps control Spotify or YouTube Music |
+| Reading notifications aloud | Not possible: an iPhone never lets an app read other apps' notifications. Hayz says so |
+| Ask about a photo | Take one or choose one from your photos; it goes to the AI only with your question |
 | Calls | After your yes, the iPhone may ask you to tap **Call** |
 | Text messages | After your yes, the message opens ready and you tap **Send** (an iPhone never lets an app send it alone, unlike D-016) |
 | Opening apps | Only a fixed list (YouTube, Spotify, WhatsApp, Instagram, Maps and a few more) |
 | WhatsApp | The contact's number must start with its country code, such as `+91` |
 | Calendar events | Open ready in the iPhone's calendar sheet; you tap **Add** |
 | Speaking | Hayz stops listening after a short pause. Urdu listening is probably not offered by Apple; the app then says so |
-| Bottom bar | Floating glass bar with icons only, a sliding pill, and the cat for Profile, made to match the owner's reference picture (2026-11-29). Android keeps the labelled bar with the round orb. On iOS 26 and newer it is Apple's liquid glass |
+| Look | Mist (D-059), Ear wave icon (D-063) and the thumb-reach bar you slide along (D-064), as on Android |
 | Going back | The back button, or swipe from the left edge |
 | Turning the phone | Upright only |
 
@@ -66,7 +73,7 @@ An iPhone allows less than Android does.
 |----------------|---------------|
 | `Hayz/Core` | The app's rules, plain Swift, tested on a Mac. Mirrors the Kotlin files named at the top of each |
 | `Hayz/App` | The screens |
-| `Hayz/Phone` | Keychain, microphone and speech, contacts and phone actions |
+| `Hayz/Phone` | Keychain, microphone and speech, "Hey Z", notifications, alarms, torch, music, camera, Google sign-in, contacts and phone actions |
 | `Resources` | Copies of the cat pictures and fonts from `android/`, with the font licences |
 | `test.sh` | Tests the rules, then talks to a temporary copy of the server with the practice AI |
 | `build.sh` | Compiles for the Simulator as a check and makes `build/Hayz.ipa` |

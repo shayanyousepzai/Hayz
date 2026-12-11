@@ -1,4 +1,4 @@
-// Pieces of the glass look shared by the screens.
+// Pieces of the Mist look shared by the screens (D-059).
 // Mirrors android/.../ui/common/SignalComponents.kt, Pieces.kt and ui/cat/Cat.kt.
 
 import SwiftUI
@@ -45,29 +45,38 @@ private struct Glass<S: InsettableShape>: ViewModifier {
     }
 }
 
-/// The soft shapes behind the glass, which are what makes the panes look see-through.
+/// The Mist backdrop (D-059): a grey-green haze that pours down from the top of the screen, a faint
+/// glow low down, and a thin, soft beam of light falling on the middle.
 private struct Backdrop: View {
     @Environment(\.brand) private var brand
 
-    // Where each shape sits, as shares of the screen's width and height, and how big it is.
-    private let spots: [(Double, Double, Double)] = [
-        (0.15, 0.04, 0.34), (0.95, 0.22, 0.30), (0.0, 0.42, 0.28),
-        (0.75, 0.54, 0.32), (0.12, 0.74, 0.27), (0.92, 0.92, 0.30),
-    ]
-
     var body: some View {
         Canvas { context, size in
-            context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(brand.background))
-            for (index, spot) in spots.enumerated() {
-                let colour = brand.glows[index]
-                let centre = CGPoint(x: size.width * spot.0, y: size.height * spot.1)
-                let radius = max(size.width, size.height) * spot.2
-                let circle = Path(ellipseIn: CGRect(x: centre.x - radius, y: centre.y - radius,
-                                                    width: radius * 2, height: radius * 2))
-                context.fill(circle, with: .radialGradient(
-                    Gradient(stops: [.init(color: colour, location: 0), .init(color: colour.opacity(0.85), location: 0.5),
-                                     .init(color: colour.opacity(0), location: 1)]),
-                    center: centre, startRadius: 0, endRadius: radius))
+            let whole = Path(CGRect(origin: .zero, size: size))
+            context.fill(whole, with: .color(brand.background))
+            let (top, middle, fade) = (brand.glows[0], brand.glows[1], brand.glows[2])
+            context.fill(whole, with: .radialGradient(
+                Gradient(stops: [.init(color: top, location: 0), .init(color: middle, location: 0.38),
+                                 .init(color: fade, location: 0.78), .init(color: fade.opacity(0), location: 1)]),
+                center: CGPoint(x: size.width / 2, y: -size.height * 0.06), startRadius: 0,
+                endRadius: max(size.width, size.height) * 0.78))
+            let low = brand.glows[3]
+            let lowCentre = CGPoint(x: size.width * 0.1, y: size.height * 0.95)
+            let lowRadius = size.width * 0.8
+            context.fill(Path(ellipseIn: CGRect(x: lowCentre.x - lowRadius, y: lowCentre.y - lowRadius,
+                                                width: lowRadius * 2, height: lowRadius * 2)),
+                         with: .radialGradient(Gradient(colors: [low, low.opacity(0)]), center: lowCentre,
+                                               startRadius: 0, endRadius: lowRadius))
+            // The beam: warm at the top, cool lower down, drawn a few times wider and fainter so its edges are soft.
+            let (warm, cool) = (brand.glows[4], brand.glows[5])
+            let beamHeight = size.height * 0.2
+            for (share, strength) in [(0.14, 0.25), (0.08, 0.5), (0.035, 1.0)] {
+                let width = size.width * share
+                let beam = CGRect(x: (size.width - width) / 2, y: 0, width: width, height: beamHeight)
+                context.fill(Path(beam), with: .linearGradient(
+                    Gradient(stops: [.init(color: .clear, location: 0), .init(color: warm.opacity(strength), location: 0.3),
+                                     .init(color: cool.opacity(strength), location: 0.75), .init(color: .clear, location: 1)]),
+                    startPoint: CGPoint(x: 0, y: 0), endPoint: CGPoint(x: 0, y: beamHeight)))
             }
         }
         .ignoresSafeArea()
@@ -192,7 +201,7 @@ struct GlassButton: View {
     }
 }
 
-/// The main button of a screen: solid graphite (white in dark mode). One per screen.
+/// The main button of a screen: a white pill with a soft glow (near-black in light mode). One per screen.
 struct MainButton: View {
     @Environment(\.brand) private var brand
     @Environment(\.isEnabled) private var enabled
@@ -205,10 +214,50 @@ struct MainButton: View {
                 .foregroundStyle(enabled ? brand.onPrimary : brand.textMuted)
                 .padding(.horizontal, 20).padding(.vertical, 8)
                 .frame(maxWidth: .infinity, minHeight: 52)
-                .background(Capsule().fill(enabled ? brand.primary : brand.surfaceAlt))
+                .background {
+                    Capsule().fill(enabled ? brand.primary : brand.surfaceAlt)
+                        // A soft light around the pill on the dark screen.
+                        .shadow(color: enabled && brand.dark ? brand.primary.opacity(0.22) : .clear, radius: 18)
+                }
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
+    }
+}
+
+/// The Hayz mark, "Ear wave" (D-063): a voice line that rises into the cat's two ears.
+struct EarWave: Shape {
+    func path(in rect: CGRect) -> Path {
+        // Drawn on a 100 by 100 grid, like the Android mark.
+        let scale = min(rect.width, rect.height) / 100
+        let x0 = rect.midX - 50 * scale, y0 = rect.midY - 50 * scale
+        func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x0 + x * scale, y: y0 + y * scale) }
+        var path = Path()
+        path.move(to: point(14, 62))
+        path.addLine(to: point(28, 62))
+        path.addLine(to: point(36, 30))
+        path.addLine(to: point(46, 48))
+        path.addQuadCurve(to: point(54, 48), control: point(50, 52))
+        path.addLine(to: point(64, 30))
+        path.addLine(to: point(72, 62))
+        path.addLine(to: point(86, 62))
+        return path
+    }
+}
+
+/// The mark and the lower-case wordmark "hayz", as on Home.
+struct Wordmark: View {
+    @Environment(\.brand) private var brand
+
+    var body: some View {
+        HStack(spacing: 8) {
+            EarWave().stroke(brand.text, style: StrokeStyle(lineWidth: 2.4, lineCap: .round, lineJoin: .round))
+                .frame(width: 28, height: 28)
+            Text(verbatim: "hayz").font(Face.wordmark)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Hayz")
+        .accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -502,8 +551,10 @@ let barRoom: CGFloat = 76
 struct BottomBar: View {
     @Environment(\.brand) private var brand
     let model: AppModel
-    /// Where the finger is while it slides along the bar.
+    /// Where the finger is while it slides along the bar, and the tab it is passing.
     @State private var finger: CGFloat? = nil
+    @State private var passing: Int? = nil
+    private let tick = UISelectionFeedbackGenerator()
 
     // The first and last icons sit this far in from the ends.
     private let end: CGFloat = 43
@@ -522,6 +573,7 @@ struct BottomBar: View {
             ZStack {
                 if let pillAt {
                     Capsule().fill(brand.text.opacity(0.11))
+                        .overlay(Capsule().strokeBorder(brand.accent.opacity(0.35), lineWidth: 1))
                         .frame(width: pill.width, height: pill.height)
                         .position(x: pillAt, y: barHeight / 2)
                 }
@@ -541,15 +593,29 @@ struct BottomBar: View {
             .frame(width: space.size.width, height: barHeight)
             .contentShape(Capsule())
             .gesture(DragGesture(minimumDistance: 0)
-                // A tap moves nothing; only a slide drags the pill along.
+                // A tap moves nothing; only a slide drags the pill along. The page changes as the thumb
+                // passes each tab, with a small tick; passing over the orb does nothing (D-064).
                 .onChanged { drag in
-                    if finger != nil || abs(drag.translation.width) > 8 { finger = drag.location.x }
+                    if finger == nil && abs(drag.translation.width) <= 8 { return }
+                    finger = drag.location.x
+                    let index = nearest(drag.location.x)
+                    if index != passing {
+                        passing = index
+                        if let screen = barItems[index].screen, screen != model.backStack.current {
+                            tick.selectionChanged()
+                            model.wake()
+                            model.openTab(screen)
+                        }
+                    }
                 }
                 .onEnded { drag in
                     let index = nearest(drag.location.x)
                     let inside = drag.location.y > -30 && drag.location.y < barHeight + 30
+                    let slid = finger != nil
                     finger = nil
-                    if inside { press(barItems[index]) }
+                    passing = nil
+                    // A tap works as before; a slide has already opened its page.
+                    if inside && !slid { press(barItems[index]) }
                 })
             .animation(.spring(response: 0.35, dampingFraction: 0.78), value: chosen)
             .animation(.interactiveSpring(), value: finger)
@@ -566,7 +632,7 @@ struct BottomBar: View {
         } else {
             Image(systemName: on ? item.chosenIcon : item.icon)
                 .font(.system(size: 23, weight: .medium))
-                .foregroundStyle(brand.text)
+                .foregroundStyle(on && item.screen != nil ? brand.accent : brand.text)
         }
     }
 

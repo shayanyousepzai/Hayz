@@ -19,11 +19,15 @@ private let longestTime = "0000-00-00T00:00:00.000000000+00:00"
 private let longestId = "00000000-0000-0000-0000-000000000000"
 
 func chatRequestBody(_ turns: [Turn], clientTime: String, requestId: String) -> Data {
-    let body: [String: Any] = [
+    var body: [String: Any] = [
         "messages": turns.map { ["role": $0.role == .user ? "user" : "assistant", "text": $0.text] },
         "client_time": clientTime,
         "request_id": requestId,
     ]
+    // The newest message's photo, if it has one (D-061).
+    if let photo = turns.last?.photo {
+        body["image"] = ["mime_type": "image/jpeg", "data": photo.base64EncodedString()]
+    }
     return (try? JSONSerialization.data(withJSONObject: body, options: [.sortedKeys, .withoutEscapingSlashes])) ?? Data()
 }
 
@@ -89,7 +93,8 @@ private func cardNote(_ message: ChatMessage) -> String {
 /// What to send with a message: the newest turns that fit every limit, oldest first. Messages that
 /// failed and empty replies are left out, and the newest message is always kept.
 func historyToSend(_ messages: [ChatMessage]) -> [Turn] {
-    let usable: [Turn] = messages.filter { $0.failure == nil }.compactMap { message in
+    // Failed messages, and everything handled on the phone, are never sent (docs/03 §4).
+    let usable: [Turn] = messages.filter { $0.failure == nil && !$0.local }.compactMap { message in
         let text = message.text.isEmpty ? cardNote(message) : message.text
         return text.isEmpty ? nil : Turn(role: message.role, text: cut(text))
     }.suffix(maxTurns)
@@ -105,6 +110,12 @@ func historyToSend(_ messages: [ChatMessage]) -> [Turn] {
     while kept.count > 1,
           chatRequestBody(kept, clientTime: longestTime, requestId: longestId).count > maxBodyBytes {
         kept.removeFirst()
+    }
+    // A photo goes with the newest message only, and is left out of the size check above: the server
+    // takes larger requests when they carry a photo (D-061).
+    if let last = messages.last, last.role == .user, last.failure == nil, !last.local, let photo = last.photo,
+       !kept.isEmpty {
+        kept[kept.count - 1].photo = photo
     }
     return kept
 }

@@ -46,7 +46,7 @@ enum Words {
         case .other: return "Something went wrong."
         case .interrupted: return "No reply arrived."
         case .aiOff: return "AI is off."
-        case .keptOnPhone: return "Kept on your phone, not sent to the AI. Memory isn’t built yet, so it isn’t saved as a memory."
+        case .keptOnPhone: return "Kept on your phone, not sent to the AI. It wasn’t saved as a memory: start with “remember”, or add it on the Memory screen."
         }
     }
 
@@ -75,7 +75,7 @@ enum Words {
     }
 
     static func notBuilt(_ tool: String) -> String {
-        tool == "set_timer" || tool == "set_alarm" ? "Hayz can’t do this on iPhone yet." : "Hayz can’t do this yet."
+        "Hayz can’t do this yet."
     }
 
     static func result(_ status: ActionStatus, tool: String) -> String {
@@ -85,6 +85,9 @@ enum Words {
             case "create_note": return "Saved in your notes."
             case "send_sms": return "Sent."
             case "create_calendar_event": return "Saved in your calendar."
+            case "create_reminder": return "Reminder set. It’s on the Reminders screen."
+            case "set_alarm": return "Alarm set. It rings even on silent."
+            case "set_timer": return "Timer started. It rings even on silent."
             default: return "Handed to your phone. Check the app that opened."
             }
         case .handed:
@@ -94,7 +97,10 @@ enum Words {
         case .unconfirmed: return "The phone didn’t confirm it was sent. Check your messages app."
         case .noNumber: return "WhatsApp needs this number with its country code. Add it in your contacts."
         case .dismissed: return "You said no. Nothing was done."
-        case .noApp: return "No app on this phone can do that."
+        case .noApp:
+            return tool == "set_timer" || tool == "set_alarm"
+                ? "Alarms and timers need iOS 26 or newer on iPhone."
+                : "No app on this phone can do that."
         case .notFound: return "On iPhone, Hayz can open only some apps, and that isn’t one of them."
         case .several: return "More than one app matches. Ask again with its full name."
         case .failed, .waiting: return "That didn’t work."

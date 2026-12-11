@@ -51,17 +51,18 @@ struct ProfileScreen: View {
         }
         .onAppear { typed = model.info.address }
         .onChange(of: model.info.address) { _, new in typed = new }
-        .alert("Disconnect this phone?", isPresented: $confirmingDisconnect) {
-            Button("Disconnect", role: .destructive) { model.disconnect() }
+        .alert("Log out of Hayz?", isPresented: $confirmingDisconnect) {
+            Button("Log out", role: .destructive) { model.disconnect() }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("You will need a new code to connect again.")
+            Text(model.canSignIn ? "You will need to sign in again. Your chats and notes stay on this phone."
+                 : "You will need a new code to connect again.")
         }
         .alert("Delete all data?", isPresented: $confirmingDelete) {
             Button("Delete everything", role: .destructive) { model.deleteEverything() }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Every saved chat, every note and your settings will be removed, and this phone will be disconnected. This can’t be undone.")
+            Text("Every saved chat, note, reminder, memory and list, and your settings, will be removed, and this phone will be signed out. This can’t be undone.")
         }
     }
 
@@ -117,6 +118,19 @@ struct ProfileScreen: View {
         switchCard("Read answers aloud",
                    model.info.readAloud ? "On. Answers to what you say are spoken." : "Off. Answers are only shown.",
                    on: model.info.readAloud) { model.setReadAloud($0) }
+        if model.handsFreeAvailable {
+            switchCard("Hands-free",
+                       model.handsFree
+                           ? "On. Say “Hey Z” to talk while Hayz is open. It is spotted on this iPhone; nothing is recorded or sent."
+                           : "Off. Tap the microphone to talk.",
+                       on: model.handsFree) { model.setHandsFree($0) }
+        } else {
+            Text("Hands-free “Hey Z” needs speech recognition that works on the iPhone itself, which this phone doesn’t have, so tap the microphone to talk.")
+                .font(Face.bodyMedium).foregroundStyle(brand.textMuted).padding(.horizontal, 4)
+        }
+        Text(model.weatherCity.map { "Weather city: \($0). Say “my weather city is …” to change it." }
+             ?? "For the weather and your morning brief, say “my weather city is …”.")
+            .font(Face.bodyMedium).foregroundStyle(brand.textMuted).padding(.horizontal, 4)
     }
 
     private func switchCard(_ title: String, _ hint: String, on: Bool, change: @escaping (Bool) -> Void) -> some View {
@@ -140,15 +154,19 @@ struct ProfileScreen: View {
     private var privacyCard: some View {
         let address = model.info.address
         let lines = [
-            address == localServerAddress
-                ? "Your messages go to the server address set under Connection. When the real AI is on there, it passes them to Google’s Gemini AI."
+            address == onlineServerAddress
+                ? "Your messages go to Hayz’s online server, which passes them to Google’s Gemini AI. A photo you ask about goes the same way and isn’t kept."
                 : "Your messages go to the server address you set: \(address). When the real AI is on there, it passes them to Google’s Gemini AI.",
             "On Google’s free version, what you send may be used to improve its products and read by people, so don’t type anything private.",
             "Messages asking Hayz to remember something are not sent, though unusual wording can slip through.",
             "When you speak, your phone’s speech software turns your voice into words. Where it can’t do that on the phone, it may send the sound over the internet. Hayz keeps no recording.",
             "Hayz reads your contacts on this phone, only to find a number. They are never sent to the AI or your server. Calls and texts may cost money on your phone plan.",
             "The server keeps no message text.",
-            "Your chats and notes are saved on this phone until you delete them. They are left out of phone backups. Notes you write on the Notes screen are never sent to the AI.",
+            "Your chats, notes, reminders, memories and lists are saved on this phone until you delete them. They are left out of phone backups. Notes, reminders, memories and lists are never sent to the AI.",
+            "Commands such as “remind me”, “add milk to my list” or “torch on” are handled on this phone and never sent.",
+            "For the weather, only your city's name, and then its position, go to Open-Meteo, a free weather service, and only while AI is on.",
+            "If you sign in with Google or email, Google's Firebase checks who you are; Hayz never sees or keeps your password.",
+            "Hands-free listens for “Hey Z” only while Hayz is open on screen, using the iPhone's own speech recognition. Nothing is recorded or sent before it.",
         ]
         return GlassCard {
             Text("Privacy").font(Face.titleMedium).accessibilityAddTraits(.isHeader)
@@ -159,7 +177,7 @@ struct ProfileScreen: View {
     private var deleteCard: some View {
         GlassCard {
             Text("Your data").font(Face.titleMedium).accessibilityAddTraits(.isHeader)
-            Text("Removes your chats, notes and settings, and disconnects this phone.")
+            Text("Removes your chats, notes, reminders, memories, lists and settings, and signs this phone out.")
                 .font(Face.bodyLarge).foregroundStyle(brand.textMuted)
             if let deleted = model.deleted {
                 Text(deleted.complete ? "All data deleted." : "Not everything could be deleted. Try again.")
@@ -175,9 +193,9 @@ struct ProfileScreen: View {
         switch model.status {
         case .notChecked: return ("Not checked yet", "Press Check connection.")
         case .checking: return ("Checking…", "Waiting for an answer.")
-        case .online: return ("Connected to your server", "Your phone can reach your server.")
+        case .online: return ("Connected", "Your phone can reach Hayz’s server.")
         case .offline: return ("Can’t reach Hayz’s server", "Check that the server is running and that the address under Advanced is one this iPhone can reach, then try again.")
-        case .setupNeeded: return ("Not set up", "Connect this phone to your server with a one-time code.")
+        case .setupNeeded: return ("Not signed in", model.canSignIn ? "Sign in with Google or your email." : "Connect this phone to your server with a one-time code.")
         case .aiOff: return ("AI is off", "Nothing is sent from this phone. Turn AI on to use your server.")
         }
     }
@@ -196,9 +214,9 @@ struct ProfileScreen: View {
             if let notice = model.notice { DisconnectNotice(result: notice) }
             if model.info.setUp {
                 MainButton(title: "Check connection") { model.check() }.disabled(!canCheck)
-                GlassButton(title: "Set up again") { model.openSetup() }.disabled(!idle)
+                GlassButton(title: model.canSignIn ? "Sign in again" : "Set up again") { model.openSetup() }.disabled(!idle)
             } else {
-                MainButton(title: "Set up") { model.openSetup() }.disabled(!idle)
+                MainButton(title: model.canSignIn ? "Sign in" : "Set up") { model.openSetup() }.disabled(!idle)
                 GlassButton(title: "Check connection") { model.check() }.disabled(!canCheck)
             }
             LinkButton(title: model.profileAdvanced ? "Hide advanced" : "Advanced") { model.profileAdvanced.toggle() }

@@ -8,10 +8,20 @@ import AVFoundation
 @MainActor
 protocol VoicePermissions {
     func request() async -> Bool
+    /// True once both have been allowed, without asking.
+    var granted: Bool { get }
+}
+
+extension VoicePermissions {
+    var granted: Bool { false }
 }
 
 @MainActor
 struct PhoneVoicePermissions: VoicePermissions {
+    var granted: Bool {
+        SFSpeechRecognizer.authorizationStatus() == .authorized && AVAudioApplication.shared.recordPermission == .granted
+    }
+
     func request() async -> Bool {
         let speech = await withCheckedContinuation { answer in
             SFSpeechRecognizer.requestAuthorization { @Sendable status in answer.resume(returning: status == .authorized) }

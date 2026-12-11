@@ -3,7 +3,7 @@
 import SwiftUI
 
 /// One line of a list: tap it to open, with Delete at the end.
-private struct ListLine: View {
+struct ListLine: View {
     @Environment(\.brand) private var brand
     let title: String
     let date: String
