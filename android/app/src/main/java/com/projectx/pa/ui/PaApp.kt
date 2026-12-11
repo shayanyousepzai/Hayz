@@ -2,6 +2,25 @@ package com.projectx.pa.ui
 
 import com.projectx.pa.ui.tools.ToolsScreen
 import com.projectx.pa.ui.common.BottomBar
+import com.projectx.pa.ui.common.BottomBarSpace
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
 import com.projectx.pa.ui.voice.ListeningScreen
 import android.Manifest
 import android.app.KeyguardManager
@@ -106,6 +125,7 @@ private val BackStackSaver = listSaver<BackStack, String>(
  * @param animationsOn the phone's setting; when false the cat stands still.
  * @param timesOpened goes up each time the app is returned to, which wakes the cat.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PaApp(
     link: ConnectionViewModel,
@@ -413,7 +433,9 @@ fun PaApp(
             }
         }
     }
-    val bottomBar = @Composable { BottomBar(backStack.current, openTab, orb) }
+    // The bottom bar floats over the pages (drawn once, below), so a thumb can slide along it from
+    // page to page. Each page only keeps its foot clear for it (D-064).
+    val bottomBar = @Composable { BottomBarSpace() }
 
     // A photo question needs the AI: set up first, and switched on.
     val askAboutPhoto = {
@@ -450,7 +472,11 @@ fun PaApp(
         // While listening, the orb takes the whole screen. A spoken yes keeps the card in view.
         if (voice.state.listening && !voice.state.confirming) {
             ListeningScreen(voiceUi)
-        } else when (backStack.current) {
+        } else AnimatedContent(
+            targetState = backStack.current,
+            transitionSpec = { pageChange(initialState, targetState) },
+            label = "page",
+        ) { shown -> when (shown) {
             Screen.HOME -> HomeScreen(
                 status = link.status,
                 mood = mood,
@@ -696,6 +722,19 @@ fun PaApp(
                 onConnect = link::setUp,
                 onClose = back,
             )
+        } }
+        val keyboardOpen = WindowInsets.isImeVisible
+        val listening = voice.state.listening && !voice.state.confirming
+        if (backStack.current in TAB_PAGES && !listening && !keyboardOpen) {
+            BottomBar(
+                current = backStack.current,
+                onOpen = openTab,
+                onOrb = orb,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
+                    .padding(start = 16.dp, end = 16.dp, bottom = 6.dp),
+            )
         }
     }
 
@@ -807,5 +846,24 @@ private fun Modifier.onAnyTouch(action: () -> Unit) = pointerInput(Unit) {
         while (true) {
             if (awaitPointerEvent(PointerEventPass.Initial).type == PointerEventType.Press) action()
         }
+    }
+}
+
+/** The pages the bottom bar moves between, in the bar's order. */
+private val TAB_PAGES = listOf(Screen.HOME, Screen.HISTORY, Screen.TOOLS, Screen.SETTINGS)
+
+/**
+ * How one page gives way to the next (D-064): between bottom-bar pages the new page slides in from the
+ * side of its tab, so sliding a thumb along the bar feels like moving along a row; anything else fades.
+ */
+private fun pageChange(from: Screen, to: Screen): ContentTransform {
+    val a = TAB_PAGES.indexOf(from)
+    val b = TAB_PAGES.indexOf(to)
+    return if (a >= 0 && b >= 0 && a != b) {
+        val way = if (b > a) 1 else -1
+        (slideInHorizontally(tween(260)) { it * way / 4 } + fadeIn(tween(220))) togetherWith
+            (slideOutHorizontally(tween(260)) { -it * way / 4 } + fadeOut(tween(160)))
+    } else {
+        fadeIn(tween(200)) togetherWith fadeOut(tween(140))
     }
 }

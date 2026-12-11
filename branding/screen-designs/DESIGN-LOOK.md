@@ -24,6 +24,10 @@ panes and white pill buttons. Thin, light type. The cat stays the mascot (D-052)
 7. **The orb is a metal ring.** A polished ring that turns while listening, with a dark heart holding
    five sound bars.
 
+8. **A bar for the thumb (D-064).** The bottom bar floats low on the screen over the Home, History,
+   Tools and Profile pages. Slide a thumb along it to move between pages: a light pill follows the thumb,
+   and the pages slide in from the side of their tab.
+
 ## Colours
 
 | Role | Dark | Light |
