@@ -33,6 +33,9 @@ fun triesOtherListener(code: Int, onPhone: Boolean): Boolean =
 class AndroidEars(private val context: Context) : Ears {
     private var recognizer: SpeechRecognizer? = null
 
+    // The words shown so far, kept in case the listener ends with no finished words.
+    private var lastPartial = ""
+
     override fun listen(language: VoiceLanguage, on: (EarEvent) -> Unit) {
         when {
             SpeechRecognizer.isOnDeviceRecognitionAvailable(context) -> start(language, on, onPhone = true)
@@ -56,12 +59,8 @@ class AndroidEars(private val context: Context) : Ears {
             }
             recognizer = next
             next.setRecognitionListener(listener(next, language, on, onPhone))
-            next.startListening(
-                Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
-                    .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                    .putExtra(RecognizerIntent.EXTRA_LANGUAGE, language.tag)
-                    .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true),
-            )
+            lastPartial = ""
+            next.startListening(listenIntent(language))
         } catch (_: RuntimeException) {
             // Phone makers' speech software can fail in its own ways; the app must carry on.
             stop()
@@ -84,13 +83,25 @@ class AndroidEars(private val context: Context) : Ears {
 
         override fun onPartialResults(partialResults: Bundle?) {
             val words = firstWords(partialResults)
-            if (words.isNotBlank()) report(EarEvent.Partial(words))
+            if (words.isNotBlank() && recognizer === mine) {
+                lastPartial = words
+                report(EarEvent.Partial(words))
+            }
         }
 
-        override fun onResults(results: Bundle?) = report(EarEvent.Heard(firstWords(results)))
+        override fun onResults(results: Bundle?) {
+            val readings = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+            val sure = readings.orEmpty().any { it.isNotBlank() }
+            report(EarEvent.Heard(finalWords(readings, lastPartial), sure))
+        }
 
         override fun onError(error: Int) {
             if (recognizer !== mine) return
+            // Words already on the screen count, rather than "nothing heard".
+            if (voiceProblemFor(error) == VoiceProblem.NOT_HEARD && lastPartial.isNotBlank()) {
+                on(EarEvent.Heard(lastPartial, sure = false))
+                return
+            }
             if (triesOtherListener(error, onPhone) && SpeechRecognizer.isRecognitionAvailable(context)) {
                 start(language, on, onPhone = false)
             } else {
@@ -107,4 +118,24 @@ class AndroidEars(private val context: Context) : Ears {
 
     private fun firstWords(results: Bundle?): String =
         results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
+
+    /** What the listener is asked for (see [listenSettings]). Extras a listener does not know are ignored. */
+    private fun listenIntent(language: VoiceLanguage): Intent {
+        val settings = listenSettings(language)
+        return Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, language.tag)
+            .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+            .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, settings.guesses)
+            .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, settings.silenceMs)
+            .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, settings.maybeDoneMs)
+            .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, settings.shortestMs)
+            .putExtra(RecognizerIntent.EXTRA_ENABLE_FORMATTING, RecognizerIntent.FORMATTING_OPTIMIZE_QUALITY)
+            .putStringArrayListExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, ArrayList(settings.hints))
+            .putExtra(RecognizerIntent.EXTRA_ENABLE_LANGUAGE_SWITCH, RecognizerIntent.LANGUAGE_SWITCH_BALANCED)
+            .putStringArrayListExtra(
+                RecognizerIntent.EXTRA_LANGUAGE_SWITCH_ALLOWED_LANGUAGES,
+                ArrayList(listOf(language.tag) + settings.alsoListenFor),
+            )
+    }
 }

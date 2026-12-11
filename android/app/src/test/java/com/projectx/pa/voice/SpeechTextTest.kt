@@ -51,6 +51,26 @@ class SpeechTextTest {
     }
 
     @Test
+    fun linksAreReadAsTheirWordsOrAsALink() {
+        assertEquals("See the guide for steps.", readable("See [the guide](https://example.com/guide) for steps."))
+        assertEquals("Open a link to pay.", readable("Open https://example.com/pay?x=1 to pay."))
+        assertEquals("It is at a link today", readable("It is at www.example.com today"))
+    }
+
+    @Test
+    fun emojiAreNotReadOut() {
+        assertEquals("Done! Timer set for 5 minutes.", readable("Done! \u23F0 Timer set for 5 minutes. \uD83D\uDE0A"))
+        assertEquals("Nice work", readable("Nice work \uD83D\uDC4D\uD83C\uDFFD"))
+        assertEquals("Hello", readable("\uD83D\uDC68\u200D\uD83D\uDCBB Hello"))
+    }
+
+    @Test
+    fun hindiUrduAndArabicLettersAreKept() {
+        assertEquals("अभी छह बजे हैं", readable("अभी छह बजे हैं"))
+        assertEquals("ابھی چھ بجے ہیں", readable("ابھی چھ بجے ہیں"))
+    }
+
+    @Test
     fun aLongAnswerIsCutIntoPartsAtSentenceEnds() {
         val text = "One two three. Four five six. Seven eight nine."
 
