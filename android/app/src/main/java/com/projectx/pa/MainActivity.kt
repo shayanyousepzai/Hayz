@@ -4,6 +4,7 @@ import com.projectx.pa.ui.theme.savedAppearance
 import com.projectx.pa.ui.theme.useAppearance
 import android.animation.ValueAnimator
 import android.graphics.Color
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -22,6 +23,10 @@ import com.projectx.pa.reminders.RemindersViewModel
 import com.projectx.pa.ui.PaApp
 import com.projectx.pa.ui.theme.PaTheme
 import com.projectx.pa.voice.VoiceViewModel
+import com.projectx.pa.wake.EXTRA_WAKE
+import com.projectx.pa.wake.WakeGate
+import com.projectx.pa.wake.WakeService
+import com.projectx.pa.wake.startWakeListener
 
 class MainActivity : ComponentActivity() {
     private val link: ConnectionViewModel by viewModels()
@@ -63,12 +68,31 @@ class MainActivity : ComponentActivity() {
     // The cat only moves while the app can be seen.
     override fun onStart() {
         super.onStart()
+        WakeGate.appVisible = true
+        // Hands-free may only start its microphone while Hayz is open (D-040).
+        startWakeListener(this)
+        answerWake(intent)
         inView = true
         chat.inView = true
         voice.comeBack()
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        answerWake(intent)
+    }
+
+    /** Opened from the "Hey Z" notification: the microphone opens at once. */
+    private fun answerWake(intent: Intent?) {
+        if (intent?.getBooleanExtra(EXTRA_WAKE, false) != true) return
+        intent.removeExtra(EXTRA_WAKE)
+        WakeService.clearHeard(this)
+        WakeGate.wake()
+    }
+
     override fun onStop() {
+        WakeGate.appVisible = false
         inView = false
         chat.inView = false
         // Hidden, the app neither listens nor talks. Turning the phone is not hiding it.

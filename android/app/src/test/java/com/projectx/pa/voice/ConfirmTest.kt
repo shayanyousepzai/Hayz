@@ -89,6 +89,17 @@ class ConfirmTest {
     }
 
     @Test
+    fun aHalfHeardYesIsNotAYes() {
+        ask()
+        mouth.finish()
+
+        ears.report(EarEvent.Heard("yes", sure = false))
+
+        assertEquals(listOf(SpokenAnswer.UNCLEAR), answers)
+        assertFalse(ears.open)
+    }
+
+    @Test
     fun silenceOrTroubleCancelsWithoutASecondTry() {
         ask()
         mouth.finish()

@@ -22,12 +22,15 @@ messages to the AI. It runs on your computer for now and moves online before rel
 
 ### How it would feel
 ```
-You are anywhere on the phone and say "huss-huss-huss"
+You are anywhere on the phone and say "Hey Z"
    └─▶ a small panel slides up, the cat is listening
         └─▶ it shows what it heard, answers or asks for your yes, then closes
 ```
 
-### Your wake phrase: "huss-huss-huss" (your choice)
+### Your wake phrase: "Hey Z" (your choice, D-057)
+On 2026-12-11 you changed the phrase from "huss-huss-huss" to "Hey Z". The notes below were written
+about the old phrase and are kept as history; the phone test and its pass mark are unchanged.
+
 It has not been tried in any listening software yet. Published
 [advice on wake phrases](https://picovoice.ai/docs/tips/choosing-a-wake-word/) says to use at least
 six speech sounds, with plenty of variety. Applying that, this is my judgement:

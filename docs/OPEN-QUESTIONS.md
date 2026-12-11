@@ -9,7 +9,7 @@
 | Q-05 | Where is the backend hosted online, and what may it cost? | It moves online before release (D-041); no host chosen; budget is ₹0 (D-005) | Before release |
 | Q-06 | Final product name? | **Answered 2026-11-29:** Hayz (D-049, D-056) | Closed |
 | Q-07 | Logo use and spoken voice sound from `branding/` (decided already: personality D-030, colour D-038, fonts D-042, light mode timing D-043, cat movement D-044) | Proposed, not approved | Voice: Block 3 |
-| Q-16 | Which free software and speech model file can spot "huss-huss-huss", and is its licence acceptable? | Try sherpa-onnx first | Wake phrase test (D-040) |
+| Q-16 | Which free software and speech model file can spot "Hey Z" (D-057), and is its licence acceptable? | Try sherpa-onnx first | Wake phrase test (D-040) |
 | Q-08 | Which Gemini model? | A current free-tier Flash model, set in configuration | Block 3 |
 | Q-09 | Exact phone model, speech voices, on-device recognition | Android 14+ only | Block 2 |
 | Q-10 | Do you want full task detail for Blocks 2–5 now? | **Answered 2026-11-28:** outline now, detail before each block (D-037) | Closed |

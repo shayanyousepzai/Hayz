@@ -112,6 +112,8 @@ fun SettingsScreen(
     actions: ConnectionActions,
     language: VoiceLanguage,
     onLanguage: (VoiceLanguage) -> Unit,
+    handsFree: Boolean,
+    onHandsFreeChange: (Boolean) -> Unit,
     bottomBar: @Composable () -> Unit,
 ) {
     val colors = BrandTheme.colors
@@ -164,6 +166,7 @@ fun SettingsScreen(
                 if (open == VOICE) {
                     Box { LanguageChoice(language, onLanguage) }
                     VoiceCard(readAloud, enabled = !working, onReadAloudChange)
+                    HandsFreeCard(handsFree, onHandsFreeChange)
                 }
                 Line(R.drawable.ic_lock, R.string.row_privacy, { toggle(PRIVACY) }, hint = stringResource(R.string.row_privacy_hint))
                 if (open == PRIVACY) {
@@ -342,6 +345,18 @@ private fun VoiceCard(readAloud: Boolean, enabled: Boolean, onChange: (Boolean) 
         if (readAloud) R.string.settings_voice_on else R.string.settings_voice_off,
         readAloud,
         enabled,
+        onChange,
+    )
+}
+
+/** Hands-free: listening for "Hey Z" (D-040, D-057). Off until switched on. */
+@Composable
+private fun HandsFreeCard(on: Boolean, onChange: (Boolean) -> Unit) {
+    SwitchCard(
+        R.string.settings_hands_free,
+        if (on) R.string.settings_hands_free_on else R.string.settings_hands_free_off,
+        on,
+        enabled = true,
         onChange,
     )
 }

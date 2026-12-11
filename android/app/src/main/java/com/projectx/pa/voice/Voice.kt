@@ -19,8 +19,11 @@ sealed interface EarEvent {
     /** The words so far. They may still change. */
     data class Partial(val text: String) : EarEvent
 
-    /** The finished words. */
-    data class Heard(val text: String) : EarEvent
+    /**
+     * The finished words. [sure] is false when the listener gave none and these are the last words
+     * it showed; those never count as a spoken yes (D-034).
+     */
+    data class Heard(val text: String, val sure: Boolean = true) : EarEvent
 
     data class Failed(val problem: VoiceProblem) : EarEvent
 }
@@ -194,7 +197,11 @@ class Voice(
                     state = VoiceState()
                     val waiting = answerTo
                     answerTo = null
-                    if (waiting != null) waiting(spokenAnswer(words)) else heard(words)
+                    when {
+                        waiting == null -> heard(words)
+                        event.sure -> waiting(spokenAnswer(words))
+                        else -> waiting(SpokenAnswer.UNCLEAR)
+                    }
                 }
             }
             is EarEvent.Failed -> failed(event.problem, language)

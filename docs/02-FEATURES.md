@@ -76,7 +76,7 @@ tomorrow, and the reply says "tomorrow". Text that only partly matches is not ex
 | F-15 | Spoken confirmation (D-034) | Question spoken and shown → microphone opens → clear yes runs it | "No", silence or doubt: cancel and say so |
 | F-16 | WhatsApp message | Opens the chat with text ready | Not installed or no number: say so |
 | F-17 | Slang | Understood in AI chat | Unsure of meaning: ask. Offline commands accept only listed phrases |
-| F-18 | Hands-free (Should, D-040) | Switched on: say "huss-huss-huss" → listening panel → run | Phrase missed or hands-free off: tap the mic |
+| F-18 | Hands-free (Should, D-040) | Switched on: say "Hey Z" (D-057) → listening panel → run | Phrase missed or hands-free off: tap the mic |
 
 ## 5. Mascot states (D-003; art in `branding/`)
 | State | Shown when |

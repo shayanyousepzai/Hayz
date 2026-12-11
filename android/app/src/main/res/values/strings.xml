@@ -199,6 +199,16 @@
     <string name="failure_kept">Kept on your phone, not sent to the AI. It wasn’t saved as a memory: start with “remember”, or add it on the Memory screen.</string>
 
     <string name="settings_connection">Connection</string>
+    <string name="settings_hands_free">Hands-free</string>
+    <string name="settings_hands_free_on">On. Say \"Hey Z\" to talk. The phone listens for it, and a notification shows while it does.</string>
+    <string name="settings_hands_free_off">Off. Tap the microphone to talk.</string>
+    <string name="hands_free_channel">Hands-free</string>
+    <string name="hands_free_heard_channel">\"Hey Z\" heard</string>
+    <string name="hands_free_listening">Listening for \"Hey Z\"</string>
+    <string name="hands_free_listening_hint">Spotted on this phone. Nothing is recorded or sent.</string>
+    <string name="hands_free_stop">Stop</string>
+    <string name="hands_free_heard">Hayz is ready</string>
+    <string name="hands_free_heard_hint">Tap to talk.</string>
     <string name="settings_ai">AI</string>
     <string name="settings_ai_on">On. Messages are sent to your server.</string>
     <string name="settings_ai_off">Off. The app sends nothing over the network.</string>

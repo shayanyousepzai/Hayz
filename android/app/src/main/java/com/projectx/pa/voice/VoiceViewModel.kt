@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import com.projectx.pa.chat.ChatMessage
+import com.projectx.pa.wake.WakeGate
 
 /** What was answered about the suggestion at [index] under a message. */
 data class Verdict(val messageId: Long, val index: Int, val answer: SpokenAnswer)
@@ -31,8 +32,22 @@ class VoiceViewModel(application: Application) : AndroidViewModel(application) {
         AndroidEars(application),
         mouth,
         heard = { heard = it },
-        onChange = { state = it },
+        onChange = {
+            state = it
+            // Hands-free lets go of the microphone while Hayz listens or talks, so it cannot wake itself.
+            WakeGate.hayzUsingMic.value = it.listening || it.speaking
+        },
     )
+
+    // How many "Hey Z" wakes have been answered by opening the microphone.
+    private var wakesAnswered = 0L
+
+    /** True once for each new "Hey Z" wake, counted by [WakeGate.wanted]. */
+    fun takeWake(count: Long): Boolean {
+        if (count <= wakesAnswered) return false
+        wakesAnswered = count
+        return true
+    }
 
     fun listen(language: VoiceLanguage) = voice.listen(language)
 

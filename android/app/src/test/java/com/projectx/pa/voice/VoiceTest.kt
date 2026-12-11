@@ -89,6 +89,15 @@ class VoiceTest {
     }
 
     @Test
+    fun halfHeardWordsStillBecomeAMessage() {
+        voice.listen(VoiceLanguage.ENGLISH)
+
+        ears.report(EarEvent.Heard("set a timer for ten", sure = false))
+
+        assertEquals(listOf("set a timer for ten"), heard)
+    }
+
+    @Test
     fun nothingHeardListensOnceMoreAndThenStops() {
         voice.listen(VoiceLanguage.ENGLISH)
 

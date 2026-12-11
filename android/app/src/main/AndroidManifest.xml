@@ -20,6 +20,12 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- Hands-free (D-040, D-057): listening for "Hey Z" while a notification shows it, and opening
+         Hayz when it is heard. Only when you switch hands-free on. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+
     <!-- Lets the app hand timers and alarms to the clock app. -->
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
 
@@ -51,12 +57,19 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Listens for "Hey Z" while hands-free is on. Only this app can start it. -->
+        <service
+            android:name=".wake.WakeService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
 
         <!-- AlarmManager wakes this when a reminder is due. Only this app can reach it. -->
         <receiver
