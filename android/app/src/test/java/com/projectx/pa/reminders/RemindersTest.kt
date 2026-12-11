@@ -17,10 +17,14 @@ class FakeReminderStore : ReminderStore {
 
     override suspend fun all() = rows.also { check() }.sortedBy { it.at }
     override suspend fun find(id: Long) = rows.also { check() }.find { it.id == id }
-    override suspend fun insert(text: String, at: Long, createdAt: Long): Long {
+    override suspend fun insert(text: String, at: Long, createdAt: Long, repeat: Repeat): Long {
         check()
-        rows += Reminder(next, text, at, createdAt)
+        rows += Reminder(next, text, at, createdAt, repeat = repeat)
         return next++
+    }
+    override suspend fun moveTo(id: Long, at: Long) {
+        check()
+        rows.replaceAll { if (it.id == id) it.copy(at = at) else it }
     }
     override suspend fun markShown(id: Long, shownAt: Long) {
         check()

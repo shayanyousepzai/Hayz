@@ -50,6 +50,21 @@ import com.projectx.pa.health.HealthState
 import com.projectx.pa.commands.LocalScreen
 import com.projectx.pa.chat.LocalOffer
 import com.projectx.pa.memory.MemoryViewModel
+import com.projectx.pa.chat.PHOTO_PREFIX
+import com.projectx.pa.heard.HeardListener
+import com.projectx.pa.heard.MessagesViewModel
+import com.projectx.pa.lists.ListsViewModel
+import com.projectx.pa.photo.cameraTarget
+import com.projectx.pa.photo.forgetCameraPhotos
+import com.projectx.pa.photo.preparePhoto
+import com.projectx.pa.ui.heard.MessagesScreen
+import com.projectx.pa.ui.lists.ListsScreen
+import com.projectx.pa.ui.photo.PhotoAsk
+import com.projectx.pa.ui.photo.PhotoStep
+import android.content.ComponentName
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import com.projectx.pa.notes.NotesViewModel
 import com.projectx.pa.reminders.RemindersViewModel
 import com.projectx.pa.reminders.notificationsAllowed
@@ -99,6 +114,8 @@ fun PaApp(
     notes: NotesViewModel,
     reminders: RemindersViewModel,
     memory: MemoryViewModel,
+    lists: ListsViewModel,
+    messages: MessagesViewModel,
     inView: Boolean,
     animationsOn: Boolean,
     timesOpened: Int,
@@ -334,6 +351,41 @@ fun PaApp(
         }
     }
 
+    // Asking about a photo (D-061): the camera or the photo picker, then a question.
+    var photoStep by remember { mutableStateOf<PhotoStep?>(null) }
+    var photoQuestion by rememberSaveable { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
+    val photoTaken = { uri: Uri? ->
+        if (uri == null) {
+            photoStep = PhotoStep.Choose
+        } else {
+            photoStep = PhotoStep.Reading
+            scope.launch {
+                val jpeg = preparePhoto(context, uri)
+                // The camera's own copy is not kept.
+                forgetCameraPhotos(context)
+                photoStep = if (jpeg == null) PhotoStep.Unreadable else PhotoStep.Ready(jpeg)
+            }
+        }
+    }
+    var cameraUri by remember { mutableStateOf<Uri?>(null) }
+    val takePhoto = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { saved ->
+        photoTaken(if (saved) cameraUri else null)
+    }
+    val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { photoTaken(it) }
+    val sendPhotoNow = {
+        val ready = photoStep as? PhotoStep.Ready
+        if (ready != null) {
+            voice.stopSpeaking()
+            val question = photoQuestion.ifBlank { resources.getString(R.string.photo_default_question) }
+            if (chat.sendPhoto(question, ready.jpeg)) {
+                photoStep = null
+                photoQuestion = ""
+                backStack = backStack.open(Screen.CHAT)
+            }
+        }
+    }
+
     val back = { backStack = backStack.back() }
     // On Home the phone's back gesture leaves the app, as usual.
     BackHandler(enabled = backStack.canGoBack, onBack = back)
@@ -363,18 +415,35 @@ fun PaApp(
     }
     val bottomBar = @Composable { BottomBar(backStack.current, openTab, orb) }
 
+    // A photo question needs the AI: set up first, and switched on.
+    val askAboutPhoto = {
+        when {
+            !info.setUp -> openSetup()
+            !info.aiOn -> openTab(Screen.SETTINGS)
+            else -> {
+                photoStep = PhotoStep.Choose
+            }
+        }
+    }
+
     // A command such as "show my reminders" opens its screen.
     LaunchedEffect(chat.wanted) {
         val wanted = chat.wanted ?: return@LaunchedEffect
         chat.screenOpened()
-        backStack = backStack.open(
-            when (wanted) {
-                LocalScreen.NOTES -> Screen.NOTES
-                LocalScreen.REMINDERS -> Screen.REMINDERS
-                LocalScreen.MEMORY -> Screen.MEMORY
-                LocalScreen.SETTINGS -> Screen.SETTINGS
-            },
-        )
+        if (wanted == LocalScreen.PHOTO) {
+            askAboutPhoto()
+        } else {
+            backStack = backStack.open(
+                when (wanted) {
+                    LocalScreen.NOTES -> Screen.NOTES
+                    LocalScreen.REMINDERS -> Screen.REMINDERS
+                    LocalScreen.MEMORY -> Screen.MEMORY
+                    LocalScreen.SETTINGS -> Screen.SETTINGS
+                    LocalScreen.LISTS -> Screen.LISTS
+                    LocalScreen.MESSAGES, LocalScreen.PHOTO -> Screen.MESSAGES
+                },
+            )
+        }
     }
 
     Box(Modifier.fillMaxSize().onAnyTouch { touches++ }) {
@@ -408,6 +477,9 @@ fun PaApp(
                 onNotes = { backStack = backStack.open(Screen.NOTES) },
                 onReminders = { backStack = backStack.open(Screen.REMINDERS) },
                 onMemory = { backStack = backStack.open(Screen.MEMORY) },
+                onLists = { backStack = backStack.open(Screen.LISTS) },
+                onPhoto = askAboutPhoto,
+                onMessages = { backStack = backStack.open(Screen.MESSAGES) },
                 onBack = back,
                 bottomBar = bottomBar,
             )
@@ -540,6 +612,35 @@ fun PaApp(
                     onBack = back,
                 )
             }
+            Screen.LISTS -> {
+                // Read afresh each time, because an item may have been added from a chat.
+                LaunchedEffect(Unit) { lists.refresh() }
+                ListsScreen(
+                    state = lists.state,
+                    onAdd = lists::add,
+                    onTick = lists::setDone,
+                    onDelete = lists::delete,
+                    onClearDone = lists::clearDone,
+                    onDeleteList = lists::deleteList,
+                    onBack = back,
+                )
+            }
+            Screen.MESSAGES -> {
+                // Coming back from the phone's settings may have changed the access.
+                LaunchedEffect(timesOpened) { messages.refresh() }
+                MessagesScreen(
+                    on = messages.on,
+                    accessAllowed = messages.accessAllowed,
+                    apps = messages.apps,
+                    picked = messages.picked,
+                    waiting = messages.waiting,
+                    onSwitch = messages::switch,
+                    onAllowAccess = { openListenerSettings(context) },
+                    onPick = messages::pick,
+                    onClear = messages::clear,
+                    onBack = back,
+                )
+            }
             Screen.SETTINGS -> SettingsScreen(
                 status = link.status,
                 setUp = info.setUp,
@@ -563,7 +664,15 @@ fun PaApp(
                         chat::eraseChats,
                         notes::eraseNotes,
                         reminders::eraseReminders,
-                        memory::eraseMemories,
+                        // Memories, and with them the other things kept on the phone: lists, the
+                        // weather city and the message choices.
+                        {
+                            val memoriesGone = memory.eraseMemories()
+                            val listsGone = lists.eraseLists()
+                            chat.eraseExtras()
+                            messages.erase()
+                            memoriesGone && listsGone
+                        },
                     ) { draft = "" }
                 },
                 actions = ConnectionActions(
@@ -590,12 +699,48 @@ fun PaApp(
         }
     }
 
+    photoStep?.let { step ->
+        PhotoAsk(
+            step = step,
+            question = photoQuestion,
+            onQuestionChange = { photoQuestion = it },
+            onTake = {
+                val (_, uri) = cameraTarget(context)
+                cameraUri = uri
+                try {
+                    takePhoto.launch(uri)
+                } catch (_: ActivityNotFoundException) {
+                    photoStep = PhotoStep.Unreadable
+                }
+            },
+            onChoose = {
+                pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            },
+            onAsk = {
+                if (noticeSeen) {
+                    sendPhotoNow()
+                } else {
+                    waitingForNotice = THE_PHOTO
+                }
+            },
+            onCancel = {
+                photoStep = null
+                photoQuestion = ""
+                forgetCameraPhotos(context)
+            },
+        )
+    }
+
     waitingForNotice?.let { waiting ->
         AiNoticeDialog(
             onAccept = {
                 waitingForNotice = null
                 link.acceptAiNotice()
-                if (waiting == THE_DRAFT) sendNow() else chat.retry(waiting)
+                when (waiting) {
+                    THE_DRAFT -> sendNow()
+                    THE_PHOTO -> sendPhotoNow()
+                    else -> chat.retry(waiting)
+                }
             },
             onDismiss = { waitingForNotice = null },
         )
@@ -634,6 +779,27 @@ private fun openExactAlarmSettings(context: Context) {
 
 /** Stands for "send what is typed" among the message numbers, which start at 1. */
 private const val THE_DRAFT = 0L
+
+/** Stands for "ask about the photo" among the message numbers. */
+private const val THE_PHOTO = -1L
+
+/** Opens the phone's page where Hayz can be allowed to see notifications (D-062). */
+private fun openListenerSettings(context: Context) {
+    val page = Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
+        .putExtra(
+            Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME,
+            ComponentName(context, HeardListener::class.java).flattenToString(),
+        )
+    try {
+        context.startActivity(page)
+    } catch (_: ActivityNotFoundException) {
+        try {
+            context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+        } catch (_: ActivityNotFoundException) {
+            openAppSettings(context)
+        }
+    }
+}
 
 /** Notices every touch without taking it away from the buttons underneath. */
 private fun Modifier.onAnyTouch(action: () -> Unit) = pointerInput(Unit) {

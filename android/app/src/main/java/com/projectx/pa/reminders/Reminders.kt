@@ -1,5 +1,6 @@
 package com.projectx.pa.reminders
 
+import java.time.ZoneId
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -11,9 +12,18 @@ const val MAX_REMINDER_CHARS = 200
  * One reminder.
  *
  * @param at when it goes off, in milliseconds since 1970.
- * @param shownAt when its notification was shown, or null while it is still to come.
+ * @param shownAt when its notification was shown, or null while it is still to come. A repeating
+ *   reminder is never marked shown: after each alert it moves on to its next time.
+ * @param repeat how often it comes back.
  */
-data class Reminder(val id: Long, val text: String, val at: Long, val createdAt: Long, val shownAt: Long? = null) {
+data class Reminder(
+    val id: Long,
+    val text: String,
+    val at: Long,
+    val createdAt: Long,
+    val shownAt: Long? = null,
+    val repeat: Repeat = Repeat.NONE,
+) {
     val upcoming: Boolean get() = shownAt == null
 }
 
@@ -25,9 +35,12 @@ interface ReminderStore {
     suspend fun find(id: Long): Reminder?
 
     /** Saves a new reminder and returns its number. */
-    suspend fun insert(text: String, at: Long, createdAt: Long): Long
+    suspend fun insert(text: String, at: Long, createdAt: Long, repeat: Repeat): Long
 
     suspend fun markShown(id: Long, shownAt: Long)
+
+    /** Moves a repeating reminder on to its next time. */
+    suspend fun moveTo(id: Long, at: Long)
 
     /** Removes one reminder for good. */
     suspend fun delete(id: Long)
@@ -63,6 +76,7 @@ class Reminders(
     private val alarms: ReminderAlarms,
     private val clock: () -> Long,
     private val onChange: (RemindersState) -> Unit = {},
+    private val zone: () -> ZoneId = ZoneId::systemDefault,
 ) {
     var state = RemindersState()
         private set(value) {
@@ -78,11 +92,11 @@ class Reminders(
      * Saves a reminder and schedules it. Returns its number, or null if the words are empty or too
      * long, the time has passed, or it could not be saved.
      */
-    suspend fun add(text: String, at: Long): Long? {
+    suspend fun add(text: String, at: Long, repeat: Repeat = Repeat.NONE): Long? {
         val words = usableReminder(text) ?: return null
         if (at <= clock()) return null
         return storage.withLock {
-            val id = attempt { store.insert(words, at, clock()) }
+            val id = attempt { store.insert(words, at, clock(), repeat) }
             if (id != null) attempt { alarms.schedule(id, at) }
             read(problem = if (id == null) ReminderProblem.NOT_SAVED else null)
             id
@@ -107,11 +121,12 @@ class Reminders(
 
     /**
      * The phone woke the app for a reminder. Returns it to be shown, or null if it was cancelled or
-     * already shown. It is marked as shown, so it is never shown twice.
+     * already shown. It is marked as shown, so it is never shown twice; a repeating one moves on to
+     * its next time instead, and is scheduled for it.
      */
     suspend fun due(id: Long): Reminder? = storage.withLock {
         val reminder = attempt { store.find(id) }?.takeIf { it.upcoming } ?: return@withLock null
-        attempt { store.markShown(id, clock()) }
+        moveOn(reminder, clock())
         read(problem = null)
         reminder
     }
@@ -126,9 +141,21 @@ class Reminders(
         val upcoming = attempt { store.all() }?.filter { it.upcoming }.orEmpty()
         val missed = upcoming.filter { it.at <= now }
         for (reminder in upcoming - missed.toSet()) attempt { alarms.schedule(reminder.id, reminder.at) }
-        for (reminder in missed) attempt { store.markShown(reminder.id, now) }
+        // A repeating one that was missed is shown once, however many times it was missed.
+        for (reminder in missed) moveOn(reminder, now)
         read(problem = null)
         missed
+    }
+
+    /** After an alert: a repeating reminder moves to its next time, any other is marked shown. */
+    private suspend fun moveOn(reminder: Reminder, now: Long) {
+        val next = nextRepeat(reminder.at, reminder.repeat, now, zone())
+        if (next == null) {
+            attempt { store.markShown(reminder.id, now) }
+        } else {
+            attempt { store.moveTo(reminder.id, next) }
+            attempt { alarms.schedule(reminder.id, next) }
+        }
     }
 
     private suspend fun read(problem: ReminderProblem?) {

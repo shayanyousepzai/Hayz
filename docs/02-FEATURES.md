@@ -51,6 +51,16 @@ shown as unavailable, and typing still works.
 | OC-13 | "call <name>" | Phone call | **Spoken yes** |
 | OC-14 | "text <name> <message>" | SMS | **Spoken yes** |
 | OC-15 | "whatsapp <name> <message>" | Opens chat with text ready (WhatsApp itself needs internet to send) | You tap Send (D-018) |
+| OC-16 | "turn on the torch", "volume up", "mute", "set the volume to 40%", "put my phone on silent / vibrate", "turn off silent mode" | Changes it on the phone (D-060) | No. Silent may first ask for Do Not Disturb access |
+| OC-17 | "how much battery", "is my phone charging" | Says the battery level | No |
+| OC-18 | "turn on wifi", "turn bluetooth off" | Opens its panel; Android lets only you switch it | No |
+| OC-19 | "play music", "pause", "next song", "previous track" | Presses that button on whatever is playing | No |
+| OC-20 | "remind me every day / every weekday / every Monday at <time> to <text>" | Repeating reminder | No (Undo) |
+| OC-21 | "add <items> to my <name> list", "what's on my <name> list", "remove <item> from my <name> list", "clear my <name> list", "show my lists" | Lists on the phone (D-060) | Clearing a list: **Yes** |
+| OC-22 | "good morning", "brief me" | Morning brief (D-060) | No |
+| OC-23 | "what's the weather", "my weather city is <city>" | Weather from Open-Meteo; only the city is sent, and only with AI on | No |
+| OC-24 | "ask about a photo" | Opens the camera or photo picker (D-061) | The question is sent only when you tap Ask |
+| OC-25 | "read my messages" | Reads out the messages kept from the apps you picked, then clears them (D-062) | No |
 
 Rules: a missing or ambiguous time is asked for, never guessed. A time already past today means
 tomorrow, and the reply says "tomorrow". Text that only partly matches is not executed.
@@ -77,6 +87,10 @@ tomorrow, and the reply says "tomorrow". Text that only partly matches is not ex
 | F-16 | WhatsApp message | Opens the chat with text ready | Not installed or no number: say so |
 | F-17 | Slang | Understood in AI chat | Unsure of meaning: ask. Offline commands accept only listed phrases |
 | F-18 | Hands-free (Should, D-040) | Switched on: say "Hey Z" (D-057) → listening panel → run | Phrase missed or hands-free off: tap the mic |
+| F-19 | Lists (D-060) | Add, read, tick off and clear by voice; Lists screen | Unreadable: say so |
+| F-20 | Morning brief and weather (D-060) | "Good morning" → date, weather, today's reminders, lists, newest note | No city, AI off or no answer from the weather service: the rest of the brief still comes, and it says why |
+| F-21 | Ask about a photo (D-061) | Take or pick → question → AI answer | Photo unreadable: try another. AI off or not set up: Profile or Setup opens |
+| F-22 | Read messages aloud (D-062) | Allow access, pick apps → "read my messages" | Off or no access: the Messages screen opens |
 
 ## 5. Mascot states (D-003; art in `branding/`)
 | State | Shown when |

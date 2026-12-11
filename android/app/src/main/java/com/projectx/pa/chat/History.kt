@@ -40,7 +40,10 @@ fun historyToSend(messages: List<ChatMessage>): List<Turn> {
     ) {
         kept = kept.drop(1)
     }
-    return kept
+    // A photo goes with the newest message only, and is left out of the size check above: the server
+    // takes larger requests when they carry a photo (D-061).
+    val photo = messages.lastOrNull()?.takeIf { it.role == Role.USER && it.failure == null && !it.local }?.photo
+    return if (photo == null || kept.isEmpty()) kept else kept.dropLast(1) + kept.last().copy(photo = photo)
 }
 
 /**

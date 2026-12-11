@@ -9,9 +9,18 @@ from typing import Any, Literal
 
 
 @dataclass(frozen=True)
+class Photo:
+    """A photo sent with the newest message, to ask the AI about it. Never stored or logged."""
+
+    mime_type: Literal["image/jpeg", "image/png", "image/webp"]
+    data: bytes = field(repr=False)
+
+
+@dataclass(frozen=True)
 class ChatMessage:
     role: Literal["user", "assistant"]
     text: str
+    photo: Photo | None = field(default=None, repr=False)
 
 
 @dataclass(frozen=True)

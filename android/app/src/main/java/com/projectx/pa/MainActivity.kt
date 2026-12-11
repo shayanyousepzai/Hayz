@@ -18,6 +18,8 @@ import androidx.compose.runtime.setValue
 import com.projectx.pa.chat.ChatViewModel
 import com.projectx.pa.connection.ConnectionViewModel
 import com.projectx.pa.memory.MemoryViewModel
+import com.projectx.pa.heard.MessagesViewModel
+import com.projectx.pa.lists.ListsViewModel
 import com.projectx.pa.notes.NotesViewModel
 import com.projectx.pa.reminders.RemindersViewModel
 import com.projectx.pa.ui.PaApp
@@ -35,6 +37,8 @@ class MainActivity : ComponentActivity() {
     private val notes: NotesViewModel by viewModels()
     private val reminders: RemindersViewModel by viewModels()
     private val memory: MemoryViewModel by viewModels()
+    private val lists: ListsViewModel by viewModels()
+    private val messages: MessagesViewModel by viewModels()
 
     private var inView by mutableStateOf(false)
     private var animationsOn by mutableStateOf(true)
@@ -57,6 +61,8 @@ class MainActivity : ComponentActivity() {
                     notes = notes,
                     reminders = reminders,
                     memory = memory,
+                    lists = lists,
+                    messages = messages,
                     inView = inView,
                     animationsOn = animationsOn,
                     timesOpened = timesOpened,

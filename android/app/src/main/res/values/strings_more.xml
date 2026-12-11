@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Words for lists, asking about a photo and reading messages aloud (D-060 to D-062). Kept apart
+     from strings.xml so the two can change without getting in each other's way. -->
+<resources>
+    <!-- Tools -->
+    <string name="tool_lists">Lists</string>
+    <string name="tool_photo">Ask about a photo</string>
+    <string name="tool_messages">Messages</string>
+    <string name="tool_brief">Morning brief</string>
+    <string name="tool_brief_words">Good morning</string>
+
+    <!-- Lists -->
+    <string name="screen_lists">Lists</string>
+    <string name="lists_empty_title">No lists yet</string>
+    <string name="lists_empty_hint">Say “add milk to my shopping list”, or start one below.</string>
+    <string name="button_new_list">New list</string>
+    <string name="list_name_hint">Name, for example shopping</string>
+    <string name="list_item_hint">Add an item</string>
+    <string name="button_add">Add</string>
+    <string name="button_clear_done">Clear ticked</string>
+    <string name="button_delete_list">Delete list</string>
+    <string name="list_item_done">%1$s, ticked off</string>
+    <string name="list_item_open">%1$s, not ticked</string>
+    <string name="delete_list_question">Delete the %1$s list?</string>
+    <string name="delete_list_warning">Every item on it is deleted from this phone. It can’t be undone.</string>
+    <string name="lists_unreadable">Your lists couldn’t be read.</string>
+    <string name="lists_not_saved">That couldn’t be saved. Try again.</string>
+    <string name="lists_not_changed">That couldn’t be changed. Try again.</string>
+    <string name="lists_note">Lists stay on this phone and are never sent to the AI.</string>
+
+    <!-- Asking about a photo -->
+    <string name="photo_title">Ask about a photo</string>
+    <string name="photo_take">Take a photo</string>
+    <string name="photo_choose">Choose a photo</string>
+    <string name="photo_question_hint">What do you want to know?</string>
+    <string name="photo_default_question">What’s in this photo?</string>
+    <string name="photo_privacy">The photo and your question go to Google, like chat. The photo isn’t saved on this phone.</string>
+    <string name="photo_unreadable">That photo couldn’t be read. Try another one.</string>
+    <string name="photo_reading">Getting the photo ready…</string>
+    <string name="photo_needs_ai">Asking about a photo needs the AI. Turn it on in Profile.</string>
+    <string name="photo_label">Photo</string>
+    <string name="button_ask">Ask</string>
+
+    <!-- Reading messages aloud -->
+    <string name="screen_messages">Messages</string>
+    <string name="messages_intro">Hayz can keep the newest messages from apps you pick, so you can say “read my messages”. They stay on this phone, are never sent to the AI, and are cleared once read out.</string>
+    <string name="messages_switch">Read my messages</string>
+    <string name="messages_access_needed">Android needs you to allow notification access for Hayz first.</string>
+    <string name="messages_allow_access">Allow access</string>
+    <string name="messages_access_on">Notification access is allowed.</string>
+    <string name="messages_pick_apps">Apps to read from</string>
+    <string name="messages_no_apps">Pick at least one app.</string>
+    <string name="messages_waiting">%1$d waiting to be read</string>
+    <string name="messages_clear">Clear them</string>
+    <string name="messages_app_on">%1$s, reading on</string>
+    <string name="messages_app_off">%1$s, reading off</string>
+    <string name="messages_listener_label">Hayz reading your messages</string>
+</resources>

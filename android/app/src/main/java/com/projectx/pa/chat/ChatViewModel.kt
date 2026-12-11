@@ -39,12 +39,27 @@ import com.projectx.pa.contacts.PhoneContacts
 import com.projectx.pa.notes.NoteDatabase
 import com.projectx.pa.notes.Notes
 import com.projectx.pa.notes.RoomNoteStore
+import com.projectx.pa.brief.BriefFacts
+import com.projectx.pa.brief.PhoneWeather
+import com.projectx.pa.brief.TodayReminder
+import com.projectx.pa.commands.ControlResult
+import com.projectx.pa.commands.PhoneControl
+import com.projectx.pa.control.PhoneSettings
+import com.projectx.pa.heard.HeardSettings
+import com.projectx.pa.lists.ListItem
+import com.projectx.pa.lists.phoneLists
+import com.projectx.pa.reminders.Repeat
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.time.OffsetDateTime
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.UUID
 import kotlinx.coroutines.launch
+
+/** Starts a message that was sent with a photo, so the chat and the AI both see that there was one. */
+const val PHOTO_PREFIX = "Photo:"
 
 /** Which suggestion card: when its message was said, the message, and its place under it. */
 private data class CardPlace(val saidAt: Long, val messageId: Long, val index: Int)
@@ -113,6 +128,12 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     )
     private val reminders = phoneReminders(application)
     private val memories = phoneMemories(application)
+    private val lists = phoneLists(application)
+    private val settings = PhoneSettings(application)
+    private val heard = HeardSettings(application)
+
+    /** The weather for the brief. Like chat, it makes no request while the AI switch is off. */
+    val weather = PhoneWeather(application, online = connection::aiOn)
     private val runner = ActionRunner(
         application,
         saveNote = notes::add,
@@ -182,6 +203,42 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         override fun notificationsAllowed() = notificationsAllowedOn(getApplication<Application>())
 
         override fun exactTimingAllowed() = exactTimingAllowedOn(getApplication<Application>())
+
+        override suspend fun addRepeatingReminder(text: String, at: Long, repeat: Repeat): Long? =
+            reminders.add(text, at, repeat)?.also { remindersMade++ }
+
+        override suspend fun control(control: PhoneControl): ControlResult = settings.run(control)
+
+        override suspend fun addListItems(list: String, items: List<String>): List<Long>? = lists.add(list, items)
+
+        override suspend fun listItems(): List<ListItem>? {
+            lists.refresh()
+            return lists.state.items
+        }
+
+        override suspend fun tickListItems(ids: List<Long>): Boolean = ids.all { lists.setDone(it, true) }
+
+        override suspend fun briefFacts(now: ZonedDateTime): BriefFacts? {
+            reminders.refresh()
+            notes.refresh()
+            lists.refresh()
+            val today = now.toLocalDate()
+            val due = reminders.state.reminders ?: return null
+            val items = lists.state.items ?: return null
+            return BriefFacts(
+                reminders = due.filter { it.upcoming }
+                    .filter { java.time.Instant.ofEpochMilli(it.at).atZone(now.zone).toLocalDate() == today }
+                    .map { TodayReminder(it.text, it.at) },
+                openItems = items.filterNot { it.done }.groupingBy { it.list }.eachCount(),
+                newestNote = notes.state.notes?.maxByOrNull { it.updatedAt }?.text,
+            )
+        }
+
+        override suspend fun weather() = weather.today()
+
+        override suspend fun setCity(city: String) = weather.setCity(city)
+
+        override suspend fun takeHeardMessages() = withContext(Dispatchers.IO) { heard.take() }
     }
 
     /** True if the phone handles [typed] itself, so nothing is sent and no AI notice is needed. */
@@ -222,8 +279,13 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                 ItemKind.NOTE -> notes.delete(undo.id)
                 ItemKind.REMINDER -> reminders.delete(undo.id)
                 ItemKind.MEMORY -> memories.delete(undo.id)
+                ItemKind.LIST_ITEM -> if (undo.untick) {
+                    undo.ids.all { lists.setDone(it, false) }
+                } else {
+                    undo.ids.all { lists.delete(it) }
+                }
             }
-            session.addLocalReply(undoneText(undo.kind, done))
+            session.addLocalReply(undoneText(undo.kind, done, undo.untick))
         }
     }
 
@@ -242,6 +304,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                     ItemKind.NOTE -> notes.delete(item.id)
                     ItemKind.REMINDER -> reminders.delete(item.id)
                     ItemKind.MEMORY -> memories.delete(item.id)
+                    ItemKind.LIST_ITEM -> lists.delete(item.id)
                 }
                 if (!done) failed++
             }
@@ -340,6 +403,17 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         return start(next, onReply)
     }
 
+    /**
+     * Asks the AI about a photo (D-061). The photo goes with this one message only and is never
+     * saved; the chat keeps "Photo:" and the question. False if nothing was sent.
+     */
+    fun sendPhoto(question: String, jpeg: ByteArray, onReply: (ChatMessage) -> Unit = {}): Boolean {
+        pending = null
+        val next = session.send("$PHOTO_PREFIX ${question.trim()}", jpeg) ?: return false
+        offer = null
+        return start(next, onReply)
+    }
+
     fun retry(id: Long) {
         start(session.retry(id))
     }
@@ -382,6 +456,13 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
 
     fun deleteAll() {
         viewModelScope.launch { afterDeleting(session.deleteAll()) }
+    }
+
+    /** Forgets the weather city and the message choices, for Delete all data. */
+    fun eraseExtras(): Boolean {
+        weather.forget()
+        heard.forget()
+        return true
     }
 
     /** Removes every chat, for Delete all data. False if the phone could not. */

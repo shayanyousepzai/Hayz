@@ -3,6 +3,8 @@
 Nothing is stored and no message text is logged: only the request id, counts and outcome.
 """
 
+import base64
+import binascii
 import logging
 import time
 import uuid
@@ -17,7 +19,7 @@ from app.auth.pairing import Device
 from app.config import Settings, get_settings
 from app.errors import ApiError
 from app.limits.rate_limit import limited_device
-from app.providers.base import ChatContext, ChatMessage, ProviderError
+from app.providers.base import ChatContext, ChatMessage, Photo, ProviderError
 from app.providers.provider_manager import ProviderManager, get_provider_manager
 from app.tools.schemas import tool_definitions
 from app.tools.validator import check_actions
@@ -40,6 +42,34 @@ class MessageIn(StrictModel):
     text: Annotated[str, StringConstraints(strict=True, min_length=1)]
 
 
+# The first bytes of each kind of photo, so a file that only claims to be a photo is refused.
+_PHOTO_STARTS = {
+    "image/jpeg": (b"\xff\xd8\xff",),
+    "image/png": (b"\x89PNG\r\n\x1a\n",),
+    "image/webp": (b"RIFF",),
+}
+
+
+class PhotoIn(StrictModel):
+    """One photo for the newest message, as base64 (D-061). It is passed on to the AI and never stored."""
+
+    mime_type: Literal["image/jpeg", "image/png", "image/webp"]
+    data: Annotated[str, StringConstraints(strict=True, min_length=4)]
+
+
+def decode_photo(photo: PhotoIn, max_bytes: int) -> Photo:
+    try:
+        raw = base64.b64decode(photo.data, validate=True)
+    except (binascii.Error, ValueError):
+        raise ApiError(400, "invalid_request", "The photo is not valid base64") from None
+    if len(raw) > max_bytes:
+        raise ApiError(400, "invalid_request", f"The photo is larger than {max_bytes} bytes")
+    starts_ok = raw.startswith(_PHOTO_STARTS[photo.mime_type]) and (photo.mime_type != "image/webp" or raw[8:12] == b"WEBP")
+    if not starts_ok:
+        raise ApiError(400, "invalid_request", "The photo is not the kind it says it is")
+    return Photo(photo.mime_type, raw)
+
+
 class ChatRequest(StrictModel):
     model_config = ConfigDict(
         extra="forbid",
@@ -57,6 +87,8 @@ class ChatRequest(StrictModel):
     messages: list[MessageIn] = Field(min_length=1, max_length=MAX_MESSAGES_IN_REQUEST)
     client_time: Annotated[AwareDatetime, BeforeValidator(_text_only)]
     request_id: uuid.UUID
+    # A photo goes with the newest message only.
+    image: PhotoIn | None = None
 
     @model_validator(mode="after")
     def _last_is_user(self):
@@ -107,8 +139,12 @@ async def chat(
     if too_long is not None:
         raise ApiError(400, "invalid_request", f"Message {too_long} is longer than {settings.max_message_chars} characters")
 
+    photo = decode_photo(body.image, settings.max_photo_bytes) if body.image is not None else None
+
     started = time.monotonic()
     messages = trim_context(body.messages, settings.max_context_messages, settings.max_context_chars)
+    if photo is not None:
+        messages[-1] = ChatMessage(messages[-1].role, messages[-1].text, photo)
     client_time = body.client_time.isoformat()
     context = ChatContext(client_time=client_time, instructions=build_instructions(client_time))
 
@@ -120,11 +156,12 @@ async def chat(
 
     checked = check_actions(result.tool_calls, body.client_time, settings.max_actions)
     log.info(
-        "chat %s device=%s outcome=ok provider=%s sent=%d actions=%d dropped=%s ms=%d",
+        "chat %s device=%s outcome=ok provider=%s sent=%d photo=%s actions=%d dropped=%s ms=%d",
         body.request_id,
         device.id,
         result.provider,
         len(messages),
+        "yes" if photo is not None else "no",
         len(checked.actions),
         ",".join(r.reason for r in checked.rejected) or "-",
         (time.monotonic() - started) * 1000,

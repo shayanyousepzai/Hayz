@@ -70,7 +70,7 @@ class ChatSession(
     }
 
     /** Puts the message on screen. Returns what to pass to [send], or null if nothing can be sent. */
-    fun send(typed: String): ChatState? = begin(state.withNewMessage(typed, clock()))
+    fun send(typed: String, photo: ByteArray? = null): ChatState? = begin(state.withNewMessage(typed, clock(), photo))
 
     fun retry(id: Long): ChatState? = begin(state.retrying(id, clock()))
 

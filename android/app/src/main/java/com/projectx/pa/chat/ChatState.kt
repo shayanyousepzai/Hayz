@@ -25,11 +25,12 @@ data class ChatState(
      * Adds what the user wrote and starts waiting, unless it must stay on the phone. Unchanged if it
      * cannot be sent now.
      */
-    fun withNewMessage(typed: String, at: Long = 0): ChatState {
+    fun withNewMessage(typed: String, at: Long = 0, photo: ByteArray? = null): ChatState {
         val text = typed.trim()
         if (waitingFor != null || text.isEmpty() || !fitsInOneMessage(text)) return this
-        val kept = if (asksToRemember(text)) ChatFailure.KeptOnPhone else null
-        val message = ChatMessage(nextId, Role.USER, text, createdAt = at, failure = kept)
+        // A question about a photo is for the AI even if it says "remember".
+        val kept = if (photo == null && asksToRemember(text)) ChatFailure.KeptOnPhone else null
+        val message = ChatMessage(nextId, Role.USER, text, createdAt = at, failure = kept, photo = photo)
         return copy(
             messages = messages + message,
             waitingFor = if (kept == null) message.id else null,
@@ -84,7 +85,8 @@ data class ChatState(
         if (waitingFor != id) return this
         return when (result) {
             is ChatResult.Reply -> copy(
-                messages = messages +
+                // Answered, a photo is let go: it is only kept while it may still need sending again.
+                messages = messages.map { if (it.id == id && it.photo != null) it.copy(photo = null) else it } +
                     ChatMessage(nextId, Role.ASSISTANT, result.text, result.suggestions, createdAt = at),
                 waitingFor = null,
                 provider = result.provider,

@@ -26,6 +26,10 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
 
+    <!-- Silent mode by voice (D-060): Android asks you to allow Do Not Disturb access for it first.
+         Listing it here only lets Hayz appear on that page; nothing changes until you allow it. -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+
     <!-- Lets the app hand timers and alarms to the clock app. -->
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
 
@@ -70,6 +74,30 @@
             android:name=".wake.WakeService"
             android:exported="false"
             android:foregroundServiceType="microphone" />
+
+        <!-- Reading messages aloud (D-062): Android lets this see notifications only after you allow
+             notification access for Hayz in the phone's settings. Only Android can bind to it. -->
+        <service
+            android:name=".heard.HeardListener"
+            android:exported="true"
+            android:label="@string/messages_listener_label"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <!-- The camera app writes one photo here, to ask the AI about it (D-061). Not open to other apps
+             except through the one-off permission the camera is given. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.photos"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/photo_paths" />
+        </provider>
 
         <!-- AlarmManager wakes this when a reminder is due. Only this app can reach it. -->
         <receiver

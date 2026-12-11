@@ -249,3 +249,52 @@ def test_logs_never_contain_message_text(client, token, use, caplog, behaviour):
     assert caplog.text  # something was logged
     assert "secret dentist" not in caplog.text
     assert "Fake reply" not in caplog.text
+
+
+# --- photos (D-061) ---------------------------------------------------------------------
+
+import base64 as _b64
+
+JPEG = b"\xff\xd8\xff\xe0" + b"\x00" * 200
+
+
+def photo(data=JPEG, mime="image/jpeg"):
+    return {"mime_type": mime, "data": _b64.b64encode(data).decode()}
+
+
+def test_a_photo_goes_to_the_ai_with_the_newest_message(client, token, monkeypatch):
+    seen = {}
+
+    async def spy(self, messages, tools, context):
+        seen.update(messages=messages)
+        return ProviderResult(text="A cat.", tool_calls=[], provider="fake")
+
+    monkeypatch.setattr(provider_manager.ProviderManager, "generate", spy)
+    response = send(client, token, body("hi", "hello", "Photo: what is this?", image=photo()))
+    assert response.status_code == 200
+    assert [m.photo is not None for m in seen["messages"]] == [False, False, True]
+    assert seen["messages"][-1].photo.data == JPEG
+
+
+def test_the_fake_ai_says_it_saw_a_photo(client, token):
+    data = send(client, token, body("Photo: what is this?", image=photo())).json()
+    assert data["reply"] == "Fake reply: Photo: what is this? (photo, 204 bytes)"
+
+
+def test_a_photo_that_is_not_what_it_claims_is_refused(client, token):
+    assert_error(send(client, token, body("x", image=photo(b"GIF89a" + b"\x00" * 10))), 400, "invalid_request")
+    assert_error(send(client, token, body("x", image=photo(mime="image/png"))), 400, "invalid_request")
+    assert_error(send(client, token, body("x", image={"mime_type": "image/jpeg", "data": "!!not base64!!"})), 400, "invalid_request")
+    assert_error(send(client, token, body("x", image={"mime_type": "image/gif", "data": "AAAA"})), 400, "invalid_request")
+
+
+def test_a_photo_too_large_is_refused(client, token, use):
+    use(max_photo_bytes=100)
+    assert_error(send(client, token, body("x", image=photo())), 400, "invalid_request")
+
+
+def test_only_chat_takes_large_bodies(client, token):
+    big = photo(b"\xff\xd8\xff" + b"\x00" * 300_000)
+    assert send(client, token, body("Photo: read this", image=big)).status_code == 200
+    padded = client.post("/v1/pair", json={"code": "x" * 100_000})
+    assert padded.status_code == 413

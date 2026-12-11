@@ -1,4 +1,7 @@
-"""Refuse request bodies larger than PA_MAX_BODY_BYTES (64 KB)."""
+"""Refuse request bodies larger than PA_MAX_BODY_BYTES (64 KB).
+
+POST /v1/chat may carry one photo (D-061), so it alone is allowed PA_MAX_CHAT_BODY_BYTES (1.5 MB).
+"""
 
 import json
 
@@ -16,7 +19,8 @@ class BodySizeLimitMiddleware:
         if scope["type"] != "http":
             await self.app(scope, receive, send)
             return
-        limit = config.get_settings().max_body_bytes
+        settings = config.get_settings()
+        limit = settings.max_chat_body_bytes if scope.get("path") == "/v1/chat" else settings.max_body_bytes
 
         declared = dict(scope.get("headers") or []).get(b"content-length")
         if declared is not None:
