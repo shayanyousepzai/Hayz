@@ -1,4 +1,4 @@
-# App look: Mist (D-058)
+# App look: Mist (D-059)
 
 Chosen by the owner on 11 December 2026 from four new looks, after sharing a dark, misty app design as the
 reference. Replaces Glass (D-048, D-051, D-054, D-055), kept below for history.

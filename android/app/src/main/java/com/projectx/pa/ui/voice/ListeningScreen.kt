@@ -67,7 +67,7 @@ fun ListeningScreen(voice: VoiceUi) {
                 overflow = TextOverflow.StartEllipsis,
             )
             Box(contentAlignment = Alignment.Center) {
-                // The orb draws its own sound bars in its dark heart (D-058).
+                // The orb draws its own sound bars in its dark heart (D-059).
                 Orb(240.dp, active = true)
             }
             VoiceWave()

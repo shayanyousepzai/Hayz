@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.PI
 import kotlin.math.sin
 
-// The Mist orb (D-058): a turning metal ring with a dark heart, under a warm-to-cool beam.
+// The Mist orb (D-059): a turning metal ring with a dark heart, under a warm-to-cool beam.
 private val Warm = Color(0xFFFFD678)
 private val Lime = Color(0xFFE3F0A0)
 private val Cool = Color(0xFF8CDCF0)

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- App icon back: the Mist haze, grey-green in the middle fading to near-black (D-058). -->
+<!-- App icon back: the Mist haze, grey-green in the middle fading to near-black (D-059). -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <gradient
         android:type="radial"

@@ -15,7 +15,7 @@ knowledge and must be confirmed in official documentation in the task that build
 |------------|-----|---------------------------|-----------|------------|----|
 | Talk to backend | HTTPS (debug: local) | `INTERNET` (normal) † | Install | — | Must |
 | Voice input | `SpeechRecognizer` | `RECORD_AUDIO` (runtime); `<queries>` for `RecognitionService` | First mic tap | Typing only | Must |
-| Wake phrase (D-040) | `VoiceInteractionService`; you choose Hayz as the phone's assistant † | `RECORD_AUDIO` and the assistant choice in system settings † | When you switch hands-free on | Tap to talk | Should |
+| Wake phrase (D-040, "Hey Z" D-057) | Foreground service of type microphone with a visible notification and Stop button; sherpa-onnx keyword spotter on the phone. The assistant choice (`VoiceInteractionService`) is not built yet | `RECORD_AUDIO` (runtime), `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MICROPHONE`, `POST_NOTIFICATIONS`, `USE_FULL_SCREEN_INTENT` (to open Hayz when heard) | When you switch hands-free on | Tap to talk | Should |
 | Spoken replies | `TextToSpeech` | `<queries>` for the speech engine † | — | Text only | Must |
 | Open apps | Launcher intent | `<queries>` for launcher activities † | — | — | Must |
 | Alarm, timer | `ACTION_SET_ALARM`, `ACTION_SET_TIMER` | `SET_ALARM` (normal) | Install | — | Must |

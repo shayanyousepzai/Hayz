@@ -72,7 +72,7 @@ import com.projectx.pa.ui.theme.BrandTheme
 // Pieces of the Mist look shared by the screens (branding/screen-designs/DESIGN-LOOK.md).
 
 /**
- * The Mist backdrop (D-058): a grey-green haze that pours down from the top of the screen, a faint
+ * The Mist backdrop (D-059): a grey-green haze that pours down from the top of the screen, a faint
  * glow low down, and a thin, soft beam of light falling on the middle.
  */
 private fun Modifier.backdrop(colors: BrandColors) = drawBehind {

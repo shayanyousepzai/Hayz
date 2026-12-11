@@ -117,7 +117,7 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                // The Wave Z mark and the wordmark (D-058).
+                // The Wave Z mark and the wordmark (D-059).
                 Row(
                     modifier = Modifier.weight(1f).semantics(mergeDescendants = true) { heading() },
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -266,7 +266,7 @@ private fun YourDay() {
 }
 
 /**
- * The ideas as one frosted card on a small stack of others (D-058): "I can help you" with a pale lime
+ * The ideas as one frosted card on a small stack of others (D-059): "I can help you" with a pale lime
  * line under it, then one row for each idea. A tap puts the idea's words in the message box.
  */
 @Composable

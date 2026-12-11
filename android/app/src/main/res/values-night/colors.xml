@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Mist, dark (D-058). Same values as MistDark in ui/theme/Color.kt. -->
+<!-- Mist, dark (D-059). Same values as MistDark in ui/theme/Color.kt. -->
 <resources>
     <color name="brand_background">#0D0F0E</color>
     <color name="brand_surface">#1A1E1C</color>

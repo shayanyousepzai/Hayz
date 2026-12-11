@@ -9,7 +9,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.projectx.pa.R
 
-// Type for the Mist look (D-058): IBM Plex Sans throughout, light for big titles. Fonts as D-042.
+// Type for the Mist look (D-059): IBM Plex Sans throughout, light for big titles. Fonts as D-042.
 // Fonts are bundled in res/font with their licences in android/licences (SIL OFL 1.1).
 // Space Grotesk and IBM Plex Sans are variable fonts, so each weight sets the "wght" axis.
 
@@ -19,14 +19,14 @@ private fun variable(resId: Int, weight: FontWeight) = Font(
     variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)),
 )
 
-/** Only for the "hayz" wordmark at the top of Home (D-058). */
+/** Only for the "hayz" wordmark at the top of Home (D-059). */
 val SpaceGrotesk = FontFamily(
     variable(R.font.space_grotesk, FontWeight.Normal),
     variable(R.font.space_grotesk, FontWeight.Medium),
     variable(R.font.space_grotesk, FontWeight.Bold),
 )
 
-/** Everything people read. Big titles use its light weight, which gives the Mist look its thin type (D-058). */
+/** Everything people read. Big titles use its light weight, which gives the Mist look its thin type (D-059). */
 val IbmPlexSans = FontFamily(
     variable(R.font.ibm_plex_sans, FontWeight.Light),
     variable(R.font.ibm_plex_sans, FontWeight.Normal),

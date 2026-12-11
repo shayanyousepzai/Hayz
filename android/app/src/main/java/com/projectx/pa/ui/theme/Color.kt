@@ -4,7 +4,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-// "Mist" look (D-058): a dark, smoky screen with a grey-green haze from the top and a thin beam of
+// "Mist" look (D-059): a dark, smoky screen with a grey-green haze from the top and a thin beam of
 // light, frosted panes, white pill buttons and a pale lime highlight. Dark is the main look; the light
 // one is the same idea in daylight. No purple. Details: branding/screen-designs/DESIGN-LOOK.md.
 

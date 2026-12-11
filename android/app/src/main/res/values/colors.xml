@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Mist, light (D-058). Same values as MistLight in ui/theme/Color.kt.
+<!-- Mist, light (D-059). Same values as MistLight in ui/theme/Color.kt.
      For views outside Compose (splash screen, notifications). Compose uses ui/theme/Color.kt. -->
 <resources>
     <color name="brand_background">#E6EAE7</color>

@@ -6,7 +6,7 @@ import androidx.annotation.StringRes
 import androidx.core.content.edit
 import com.projectx.pa.R
 
-/** Light, dark, or whatever the phone is set to (D-053). Dark until another is chosen (D-058). */
+/** Light, dark, or whatever the phone is set to (D-053). Dark until another is chosen (D-059). */
 enum class Appearance(val mode: Int, @param:StringRes val words: Int) {
     LIGHT(UiModeManager.MODE_NIGHT_NO, R.string.appearance_light),
     DARK(UiModeManager.MODE_NIGHT_YES, R.string.appearance_dark),

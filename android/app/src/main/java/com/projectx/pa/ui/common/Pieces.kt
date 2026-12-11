@@ -62,7 +62,7 @@ fun RoundButton(@DrawableRes icon: Int, @StringRes label: Int, onClick: () -> Un
     }
 }
 
-/** The cat's face in a pale grey-green circle (Mist, D-058). */
+/** The cat's face in a pale grey-green circle (Mist, D-059). */
 @Composable
 fun CatAvatar(size: Dp, modifier: Modifier = Modifier) {
     Box(
