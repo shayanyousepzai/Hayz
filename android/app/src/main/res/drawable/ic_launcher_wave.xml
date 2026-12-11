@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App icon front: the Wave Z mark with a soft glow (D-058). Kept inside the middle 66 dp. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.75"
+        android:scaleY="0.75"
+        android:translateX="16.5"
+        android:translateY="16.5">
+        <path
+            android:pathData="M26,28 H74 C66,34 62,34 61.5,42 C61,50 56,50 50,50 C44,50 39,50 38.5,58 C38,66 34,66 26,72 H74"
+            android:strokeColor="#26E6F5EB"
+            android:strokeWidth="22"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M26,28 H74 C66,34 62,34 61.5,42 C61,50 56,50 50,50 C44,50 39,50 38.5,58 C38,66 34,66 26,72 H74"
+            android:strokeColor="#4DE6F5EB"
+            android:strokeWidth="14"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M26,28 H74 C66,34 62,34 61.5,42 C61,50 56,50 50,50 C44,50 39,50 38.5,58 C38,66 34,66 26,72 H74"
+            android:strokeColor="#FFF4FCFF"
+            android:strokeWidth="7.5"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>

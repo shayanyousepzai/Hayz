@@ -67,13 +67,8 @@ fun ListeningScreen(voice: VoiceUi) {
                 overflow = TextOverflow.StartEllipsis,
             )
             Box(contentAlignment = Alignment.Center) {
+                // The orb draws its own sound bars in its dark heart (D-058).
                 Orb(240.dp, active = true)
-                Icon(
-                    painterResource(R.drawable.ic_mic),
-                    contentDescription = null,
-                    tint = Color(0xFF1C1C1E),
-                    modifier = Modifier.size(64.dp),
-                )
             }
             VoiceWave()
             state.onPhone?.let { onPhone ->

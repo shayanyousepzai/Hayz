@@ -131,6 +131,10 @@
     <string name="setup_failed_hint">Try again with a new code.</string>
     <string name="setup_connected_hint">Your phone is connected.</string>
     <string name="home_finish_setup">Finish setup</string>
+    <!-- The brand name as drawn beside the Wave Z mark: always lower case (D-058). -->
+    <string name="wordmark" translatable="false">hayz</string>
+    <string name="home_ideas_lead">I can help you</string>
+    <string name="home_ideas_accent">get things done</string>
 
     <string name="greeting_morning">Good morning!</string>
     <string name="greeting_afternoon">Good afternoon!</string>

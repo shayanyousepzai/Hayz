@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Hayz mark, "Wave Z" (D-058): a Z whose middle stroke is a soft voice wave. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <path
+        android:pathData="M26,28 H74 C66,34 62,34 61.5,42 C61,50 56,50 50,50 C44,50 39,50 38.5,58 C38,66 34,66 26,72 H74"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="9"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>
