@@ -26,7 +26,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
 
-    <!-- Silent mode by voice (D-058): Android asks you to allow Do Not Disturb access for it first.
+    <!-- Silent mode by voice (D-060): Android asks you to allow Do Not Disturb access for it first.
          Listing it here only lets Hayz appear on that page; nothing changes until you allow it. -->
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
 

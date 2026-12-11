@@ -129,6 +129,11 @@ were built; they still need the Android build on the owner's PC and the phone te
 **Accepted when:** FR-05 to FR-09, FR-12, FR-17 and FR-20 pass on your phone, including every refusal
 case.
 
+## Extra features (2026-12-11, D-060 to D-062)
+Picked by the owner from a list of ideas: phone and music controls, repeating reminders, lists, the
+morning brief with weather, asking about a photo, and reading messages aloud (phone only). Built on
+the `more-features` branch with tests; the phone test follows D-058.
+
 ## Block 5 — Testing and release
 Tasks: T01 security review against 06 · T02 secret and dependency scans · T03 API and auth tests ·
 T04 accessibility, performance, battery, crashes · T05 signed release build and checksum · T06 privacy

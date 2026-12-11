@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Words for lists, asking about a photo and reading messages aloud (D-058 to D-062). Kept apart
+<!-- Words for lists, asking about a photo and reading messages aloud (D-060 to D-062). Kept apart
      from strings.xml so the two can change without getting in each other's way. -->
 <resources>
     <!-- Tools -->
