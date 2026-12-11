@@ -1,0 +1,42 @@
+# Runs the Cloudflare server's tests on GitHub's computers, including the check that its
+# action rules match the laptop server's. Runs when worker/ or backend/ changes.
+name: Cloudflare server tests
+
+on:
+  push:
+    branches: [main]
+    paths: ["worker/**", "backend/**", ".github/workflows/worker.yml"]
+  pull_request:
+    paths: ["worker/**", "backend/**", ".github/workflows/worker.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: worker-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Install the backend's packages (for the comparison test)
+        run: python -m pip install -r backend/requirements.txt
+
+      - name: Tests
+        working-directory: worker
+        env:
+          HAYZ_PYTHON: python
+        run: npm test

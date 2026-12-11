@@ -1,0 +1,10 @@
+{
+  "name": "hayz-worker",
+  "private": true,
+  "type": "module",
+  "description": "Hayz server for Cloudflare Workers (same API as backend/)",
+  "scripts": {
+    "test": "node --test --no-warnings test/*.test.mjs",
+    "build": "npx --yes esbuild@0 src/index.js --bundle --format=esm --minify --legal-comments=none --outfile=dist/worker.js"
+  }
+}
