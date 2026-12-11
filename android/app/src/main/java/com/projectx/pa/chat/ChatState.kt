@@ -37,6 +37,22 @@ data class ChatState(
         )
     }
 
+    /**
+     * Adds a command handled on the phone and the phone's answer, both "local only". Unchanged if
+     * the message cannot be added now.
+     */
+    fun withLocalExchange(typed: String, reply: String, suggestions: List<Suggestion>, at: Long = 0): ChatState {
+        val text = typed.trim()
+        if (waitingFor != null || text.isEmpty() || !fitsInOneMessage(text)) return this
+        val asked = ChatMessage(nextId, Role.USER, text, createdAt = at, local = true)
+        val answer = ChatMessage(asked.id + 1, Role.ASSISTANT, reply, suggestions, createdAt = at, local = true)
+        return copy(messages = messages + asked + answer, latestFailure = null)
+    }
+
+    /** Adds a further answer from the phone, for example after Undo. */
+    fun withLocalReply(reply: String, at: Long = 0): ChatState =
+        copy(messages = messages + ChatMessage(nextId, Role.ASSISTANT, reply, createdAt = at, local = true))
+
     /** The suggestion at [index] under a message, or null if there is none. */
     fun suggestion(messageId: Long, index: Int): Suggestion? =
         messages.find { it.id == messageId }?.suggestions?.getOrNull(index)

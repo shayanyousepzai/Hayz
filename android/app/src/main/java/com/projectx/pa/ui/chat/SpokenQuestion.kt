@@ -36,6 +36,7 @@ fun spokenText(ask: Ask, suggestion: Suggestion, resources: Resources): String =
                     is PhoneAction.Timer -> R.string.tool_set_timer
                     is PhoneAction.Alarm -> R.string.tool_set_alarm
                     is PhoneAction.Note -> R.string.tool_create_note
+                    is PhoneAction.Reminder -> R.string.tool_create_reminder
                     is PhoneAction.CalendarEvent -> R.string.tool_create_calendar_event
                     is PhoneAction.Directions -> R.string.tool_open_navigation
                     else -> R.string.tool_open_app

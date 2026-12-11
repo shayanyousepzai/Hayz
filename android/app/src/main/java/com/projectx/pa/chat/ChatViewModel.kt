@@ -10,8 +10,25 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.projectx.pa.actions.ActionRunner
 import com.projectx.pa.actions.ActionStatus
+import com.projectx.pa.actions.PhoneAction
 import com.projectx.pa.actions.phoneActionOf
 import com.projectx.pa.actions.runsAtOnce
+import com.projectx.pa.commands.FoundItem
+import com.projectx.pa.commands.ItemKind
+import com.projectx.pa.commands.LocalScreen
+import com.projectx.pa.commands.Pending
+import com.projectx.pa.commands.PhoneSide
+import com.projectx.pa.commands.Undo
+import com.projectx.pa.commands.deletedText
+import com.projectx.pa.commands.handle
+import com.projectx.pa.commands.route
+import com.projectx.pa.commands.undoneText
+import com.projectx.pa.memory.Memory
+import com.projectx.pa.memory.matchingBy
+import com.projectx.pa.memory.phoneMemories
+import com.projectx.pa.reminders.exactTimingAllowed as exactTimingAllowedOn
+import com.projectx.pa.reminders.notificationsAllowed as notificationsAllowedOn
+import com.projectx.pa.reminders.phoneReminders
 import com.projectx.pa.connection.ConnectionRepository
 import com.projectx.pa.connection.DataStoreConnectionStore
 import com.projectx.pa.connection.KeystoreBox
@@ -23,6 +40,7 @@ import com.projectx.pa.notes.NoteDatabase
 import com.projectx.pa.notes.Notes
 import com.projectx.pa.notes.RoomNoteStore
 import java.time.OffsetDateTime
+import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.UUID
@@ -30,6 +48,18 @@ import kotlinx.coroutines.launch
 
 /** Which suggestion card: when its message was said, the message, and its place under it. */
 private data class CardPlace(val saidAt: Long, val messageId: Long, val index: Int)
+
+/**
+ * What the newest answer from the phone offers: Undo for something just saved, or Delete and Keep
+ * for "delete …" (docs/04-ANDROID-PERMISSIONS.md §3).
+ */
+sealed interface LocalOffer {
+    val messageId: Long
+
+    data class CanUndo(override val messageId: Long, val undo: Undo) : LocalOffer
+
+    data class CanDelete(override val messageId: Long, val items: List<FoundItem>) : LocalOffer
+}
 
 /** What History could not do. */
 enum class HistoryProblem { UNREADABLE, NOT_OPENED, NOT_DELETED }
@@ -81,7 +111,143 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         clock = System::currentTimeMillis,
         onChange = {},
     )
-    private val runner = ActionRunner(application, saveNote = notes::add)
+    private val reminders = phoneReminders(application)
+    private val memories = phoneMemories(application)
+    private val runner = ActionRunner(
+        application,
+        saveNote = notes::add,
+        saveReminder = { text, at -> (reminders.add(text, at) != null).also { if (it) remindersMade++ } },
+    )
+
+    /** A question the phone asked, waiting for the next message (for example "What time?"). */
+    private var pending: Pending? = null
+
+    /** Undo, or Delete and Keep, under the phone's newest answer. Forgotten when the app closes. */
+    var offer by mutableStateOf<LocalOffer?>(null)
+        private set
+
+    /** A screen a command asked to open, until the app has opened it. */
+    var wanted by mutableStateOf<LocalScreen?>(null)
+        private set
+
+    /** Goes up each time a reminder is made, so the app can ask to show notifications. */
+    var remindersMade by mutableIntStateOf(0)
+        private set
+
+    fun screenOpened() {
+        wanted = null
+    }
+
+    // What the phone can do for its own commands. Nothing here reaches the network.
+    private val phone = object : PhoneSide {
+        override suspend fun run(action: PhoneAction): ActionStatus = runner.run(action)
+
+        override suspend fun addNote(text: String): Long? {
+            if (!notes.add(text)) return null
+            return notes.state.notes?.maxByOrNull { it.id }?.id
+        }
+
+        override suspend fun addReminder(text: String, at: Long): Long? =
+            reminders.add(text, at)?.also { remindersMade++ }
+
+        override suspend fun addMemory(text: String): Long? = memories.add(text)
+
+        override suspend fun memoriesAbout(topic: String): List<Memory>? = memories.about(topic)
+
+        override suspend fun find(words: String, kind: ItemKind?, all: Boolean): List<FoundItem>? {
+            fun include(k: ItemKind) = kind == null || kind == k
+            val found = mutableListOf<FoundItem>()
+            if (include(ItemKind.NOTE)) {
+                notes.refresh()
+                val list = notes.state.notes ?: return null
+                found += (if (all) list else matchingBy(list, words) { it.text })
+                    .map { FoundItem(ItemKind.NOTE, it.id, it.text) }
+            }
+            if (include(ItemKind.REMINDER)) {
+                reminders.refresh()
+                val list = reminders.state.reminders ?: return null
+                val upcoming = list.filter { it.upcoming }
+                found += (if (all) upcoming else matchingBy(upcoming, words) { it.text })
+                    .map { FoundItem(ItemKind.REMINDER, it.id, it.text, it.at) }
+            }
+            if (include(ItemKind.MEMORY)) {
+                memories.refresh()
+                val list = memories.state.memories ?: return null
+                found += (if (all) list else matchingBy(list, words) { it.text })
+                    .map { FoundItem(ItemKind.MEMORY, it.id, it.text) }
+            }
+            return found
+        }
+
+        override fun notificationsAllowed() = notificationsAllowedOn(getApplication<Application>())
+
+        override fun exactTimingAllowed() = exactTimingAllowedOn(getApplication<Application>())
+    }
+
+    /** True if the phone handles [typed] itself, so nothing is sent and no AI notice is needed. */
+    fun handledOnPhone(typed: String): Boolean = route(typed, ZonedDateTime.now(), pending) != null
+
+    /**
+     * Handles a command on the phone (docs/02-FEATURES.md §1): the command and its answer are shown
+     * as "local only" and nothing is sent. False if [typed] is not a command, or cannot be shown now.
+     */
+    private fun handleOnPhone(typed: String, onReply: (ChatMessage) -> Unit): Boolean {
+        val now = ZonedDateTime.now()
+        val command = route(typed, now, pending) ?: return false
+        if (!session.canTakeLocal(typed)) return false
+        pending = null
+        offer = null
+        viewModelScope.launch {
+            val reply = handle(command, now, phone)
+            if (!session.addLocal(typed, reply.text, listOfNotNull(reply.suggestion))) return@launch
+            val answer = state.messages.last()
+            pending = reply.pending
+            offer = when {
+                reply.undo != null -> LocalOffer.CanUndo(answer.id, reply.undo)
+                reply.toDelete.isNotEmpty() -> LocalOffer.CanDelete(answer.id, reply.toDelete)
+                else -> null
+            }
+            wanted = reply.open
+            onReply(answer)
+        }
+        return true
+    }
+
+    /** Undoes what the phone's newest answer saved. */
+    fun undo() {
+        val undo = (offer as? LocalOffer.CanUndo)?.undo ?: return
+        offer = null
+        viewModelScope.launch {
+            val done = when (undo.kind) {
+                ItemKind.NOTE -> notes.delete(undo.id)
+                ItemKind.REMINDER -> reminders.delete(undo.id)
+                ItemKind.MEMORY -> memories.delete(undo.id)
+            }
+            session.addLocalReply(undoneText(undo.kind, done))
+        }
+    }
+
+    /** The answer to "Delete these?": [yes] deletes them, otherwise they are kept. */
+    fun answerDelete(yes: Boolean) {
+        val items = (offer as? LocalOffer.CanDelete)?.items ?: return
+        offer = null
+        viewModelScope.launch {
+            if (!yes) {
+                session.addLocalReply(deletedText(0, 0))
+                return@launch
+            }
+            var failed = 0
+            for (item in items) {
+                val done = when (item.kind) {
+                    ItemKind.NOTE -> notes.delete(item.id)
+                    ItemKind.REMINDER -> reminders.delete(item.id)
+                    ItemKind.MEMORY -> memories.delete(item.id)
+                }
+                if (!done) failed++
+            }
+            session.addLocalReply(deletedText(items.size - failed, failed))
+        }
+    }
 
     /** Suggestions older than this were made before the app was restarted, and have expired. */
     val startedAt = System.currentTimeMillis()
@@ -165,14 +331,24 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
      * False if nothing was sent, so the caller keeps what was typed. [onReply] gets the reply, if one
      * comes.
      */
-    fun send(typed: String, onReply: (ChatMessage) -> Unit = {}): Boolean = start(session.send(typed), onReply)
+    fun send(typed: String, onReply: (ChatMessage) -> Unit = {}): Boolean {
+        if (handleOnPhone(typed, onReply)) return true
+        // Anything else drops a question the phone asked, and any Undo under an older answer.
+        pending = null
+        val next = session.send(typed) ?: return false
+        offer = null
+        return start(next, onReply)
+    }
 
     fun retry(id: Long) {
         start(session.retry(id))
     }
 
     fun newChat() {
-        session.newChat()
+        if (session.newChat()) {
+            pending = null
+            offer = null
+        }
     }
 
     /** Forgets an old problem, when History is opened afresh. */
@@ -187,7 +363,10 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     /** Shows a saved chat, then calls [onOpened]. */
     fun open(id: Long, onOpened: () -> Unit) {
         viewModelScope.launch {
+            val showing = state.conversationId
             if (session.open(id)) {
+                // Undo and questions belong to the chat they were asked in.
+                if (id != showing) forgetOffer()
                 historyProblem = null
                 onOpened()
             } else {
@@ -208,13 +387,21 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     /** Removes every chat, for Delete all data. False if the phone could not. */
     suspend fun eraseChats(): Boolean {
         val done = session.deleteAll()
+        forgetOffer()
         readHistory()
         return done
     }
 
     private suspend fun afterDeleting(done: Boolean) {
+        // The chat showing may be the one deleted; message numbers start again in the next one.
+        if (state.messages.none { it.id == offer?.messageId }) forgetOffer()
         historyProblem = if (done) null else HistoryProblem.NOT_DELETED
         readHistory()
+    }
+
+    private fun forgetOffer() {
+        offer = null
+        pending = null
     }
 
     private suspend fun readHistory() {

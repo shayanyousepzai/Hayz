@@ -2,9 +2,10 @@ package com.projectx.pa.chat
 
 import java.util.Locale
 
-// Memory is not built yet and the free AI may keep what it is sent, so a request to remember
-// something is recognised here and never leaves the phone (D-013, D-015, D-046). Matching words can
-// miss unusual wording, and the privacy note says so.
+// The free AI may keep what it is sent, so a request to remember something is recognised here and
+// never leaves the phone (D-013, D-015, D-046). The offline command list (commands/OfflineRouter.kt)
+// saves the ones it can read as a memory; anything else this matches is kept on the phone unsent.
+// Matching words can miss unusual wording, and the privacy note says so.
 
 // "remember ..." at the start, after the usual polite or calling words.
 private val ENGLISH_AT_START = Regex(

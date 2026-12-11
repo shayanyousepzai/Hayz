@@ -2,7 +2,7 @@
 
 **New session? Read this file, then [DECISIONS.md](DECISIONS.md).**
 
-**Current state (2026-12-01):** planning documents 01 to 09 are **approved** (D-035, D-039), and the
+**Current state (2026-12-04):** planning documents 01 to 09 are **approved** (D-035, D-039), and the
 project is named **Hayz** (D-049, D-056; earlier working names were **P.A.** and **ProjectX**).
 
 - **Backend ([`backend/README.md`](../backend/README.md)) — complete:** FastAPI server with
@@ -24,17 +24,45 @@ project is named **Hayz** (D-049, D-056; earlier working names were **P.A.** and
   - **Voice and phone actions:** tap-to-talk speech recognition, spoken replies, spoken yes/no
     confirmation (D-016, D-034), and phone actions for timers, alarms, calendar drafts, notes (in
     their own Room database `NoteDatabase`), phone calls, SMS, WhatsApp drafts, opening apps and
-    maps navigation. Covered by 29 unit test files in `android/app/src/test/`.
+    maps navigation. Covered by unit tests in `android/app/src/test/`.
+  - **Reminders, Memory and offline commands (2026-12-04, roadmap Block 3 T01–T02, Block 4 T05–T06):**
+    reminders are saved on the phone, go off through `AlarmManager` with a notification, and are
+    scheduled again after a restart, an app update or a clock change (a reminder missed while the
+    phone was off is shown late, marked "Missed"). A **Reminders** screen lists upcoming and past ones,
+    with Cancel and Clear past (both ask first). The AI's `create_reminder` card now works after your
+    yes. A **Memory** screen lists every saved memory with its date (add, change, delete one, delete
+    all); memories stay in their own database on the phone and are never sent to the AI (D-013,
+    D-024, D-026). The **offline command list** (OC-01 to OC-15 in `02-FEATURES.md`) is checked before
+    anything is sent: a match is handled on the phone, marked "On this phone · not sent", and never
+    sent to the AI. Both screens are reached from **Tools**, and **Delete all data** now also removes
+    reminders and memories.
 - **Not yet tested on a real phone (D-045):** earlier steps and actions were checked on an Android
   emulator and via unit tests on the computer; the full app—including Urdu, Arabic and Hindi layout,
   live speech-to-text, text-to-speech, spoken yes/no confirmation and real phone actions—still needs
   end-to-end testing on the owner's phone.
-- **Not built yet:** reminders (validated in backend `schemas.py`, not yet scheduled/notified on
-  Android), the **Memory** screen and saved-memory storage, the rest of the offline command router
-  beyond `asksToRemember`, and the wake phrase (`"huss-huss-huss"`, waiting on its phone test per
-  D-040).
+- **Not built yet:** the wake phrase (`"huss-huss-huss"`, waiting on its phone test per D-040).
+- **Not yet checked with the Android build tools (2026-12-04):** the reminders, Memory and
+  offline-command work was written in a cloud session that could not download the Android build
+  tools. Its logic is covered by plain-Kotlin unit tests that were run there; the screens and the
+  Android parts still need `gradlew testDebugUnitTest` and `installDebug` on the owner's PC, and then
+  the phone test (D-045).
 - **Other active work on GitHub:** Draft PR `#15` (*"Add Hayz for iPhone"*, branch `ios-app` by
   `hamzakhanbuilds`) is open for a separate `ios/` app.
+
+Choices made while building reminders, memory and offline commands (not new decisions):
+offline command replies are in English, like the commands (D-015); "remind me" with no time asks
+"What time?", and an hour from 1 to 12 with no am/pm asks "am or pm?", and the next message answers;
+a time already past today means tomorrow and the reply says so; a reminder missed while the phone was
+off is shown as soon as it can be; "remember …" that looks like a password or card number is not
+saved by command (the Memory screen warns but lets you choose); a "remember …" message the phone
+cannot turn into a memory is still kept on the phone unsent; "delete …" and "forget …" list what
+matches and ask Delete or Keep; "delete all data" by command only opens Profile, where it needs a
+tap (D-034); note, reminder and memory commands show Undo under the answer until the next message;
+call, text and WhatsApp commands use the same card and spoken yes as the AI's suggestions (D-016,
+D-034); reminders can be made by command or by the AI's card, not typed on the Reminders screen;
+Home keeps the reference layout (D-050), so upcoming reminders are on the Reminders screen rather than
+Home; with AI switched off the message box stays hidden as before, so offline commands work when AI
+is on but the server is unreachable.
 
 Choices made while building voice and actions (not new decisions): only answers to spoken messages
 are read aloud; words spoken into an empty box are sent at once; a spoken yes is asked for only the

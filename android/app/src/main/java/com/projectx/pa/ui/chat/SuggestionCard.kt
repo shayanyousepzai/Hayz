@@ -144,6 +144,7 @@ private fun resultWords(status: ActionStatus, tool: String): Int = when (status)
     ActionStatus.DONE -> when (tool) {
         // P.A. saves notes itself and hears whether a text went; the rest is another app's job.
         "create_note" -> R.string.result_note_saved
+        "create_reminder" -> R.string.result_reminder_set
         "send_sms" -> R.string.result_sent
         "call_contact" -> R.string.result_calling
         else -> R.string.result_done

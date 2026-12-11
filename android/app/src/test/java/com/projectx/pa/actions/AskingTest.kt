@@ -20,7 +20,8 @@ class AskingTest {
             Suggestion("open_app", mapOf("name" to "Clock")),
             timer.copy(status = ActionStatus.DONE),
             Suggestion("set_timer", mapOf("seconds" to "0")),
-            Suggestion("create_reminder", mapOf("text" to "x", "at" to "2026-12-04T15:00:00+05:30")),
+            // Its time has passed, so it cannot be asked about.
+            Suggestion("create_reminder", mapOf("text" to "x", "at" to "1970-01-01T00:00:00Z")),
             timer,
             timer,
         )

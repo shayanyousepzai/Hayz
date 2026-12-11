@@ -2,6 +2,7 @@ package com.projectx.pa.actions
 
 import com.projectx.pa.chat.Suggestion
 import com.projectx.pa.notes.MAX_NOTE_CHARS
+import com.projectx.pa.reminders.MAX_REMINDER_CHARS
 import java.time.OffsetDateTime
 import java.time.format.DateTimeParseException
 
@@ -24,6 +25,9 @@ sealed interface PhoneAction {
     /** Kept by P.A. itself, on the phone. */
     data class Note(val text: String) : PhoneAction
 
+    /** Kept and shown by Hayz itself, on the phone. @param atMs when, in milliseconds since 1970. */
+    data class Reminder(val text: String, val atMs: Long) : PhoneAction
+
     /** Something for another person. The phone finds their number itself. */
     sealed interface ToContact : PhoneAction {
         val name: String
@@ -45,6 +49,7 @@ private val ARGUMENTS = mapOf(
     "open_navigation" to setOf("destination"),
     "create_calendar_event" to setOf("title", "start", "end", "location"),
     "create_note" to setOf("text"),
+    "create_reminder" to setOf("text", "at"),
     "call_contact" to setOf("name"),
     "send_sms" to setOf("name", "body"),
     "whatsapp_message" to setOf("name", "body"),
@@ -94,6 +99,11 @@ fun phoneActionOf(suggestion: Suggestion, nowMs: Long): PhoneAction? {
         "open_app" -> words("name", 60)?.let { PhoneAction.OpenApp(it) }
         "open_navigation" -> words("destination", 200)?.let { PhoneAction.Directions(it) }
         "create_note" -> words("text", MAX_NOTE_CHARS)?.let { PhoneAction.Note(it) }
+        "create_reminder" -> {
+            val text = words("text", MAX_REMINDER_CHARS)
+            val at = time("at")
+            if (text == null || at == null || at <= nowMs) null else PhoneAction.Reminder(text, at)
+        }
         "call_contact" -> words("name", 80)?.let { PhoneAction.Call(it) }
         "send_sms", "whatsapp_message" -> {
             val sms = suggestion.tool == "send_sms"

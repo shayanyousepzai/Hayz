@@ -43,7 +43,15 @@ import com.projectx.pa.chat.asksToRemember
 import com.projectx.pa.connection.ConnectionViewModel
 import com.projectx.pa.connection.SetupProgress
 import com.projectx.pa.health.HealthState
+import com.projectx.pa.commands.LocalScreen
+import com.projectx.pa.chat.LocalOffer
+import com.projectx.pa.memory.MemoryViewModel
 import com.projectx.pa.notes.NotesViewModel
+import com.projectx.pa.reminders.RemindersViewModel
+import com.projectx.pa.reminders.notificationsAllowed
+import com.projectx.pa.ui.chat.OfferUi
+import com.projectx.pa.ui.memory.MemoryScreen
+import com.projectx.pa.ui.reminders.RemindersScreen
 import com.projectx.pa.ui.cat.REST_AFTER_MS
 import com.projectx.pa.ui.cat.catMood
 import com.projectx.pa.ui.chat.AiNoticeDialog
@@ -85,6 +93,8 @@ fun PaApp(
     chat: ChatViewModel,
     voice: VoiceViewModel,
     notes: NotesViewModel,
+    reminders: RemindersViewModel,
+    memory: MemoryViewModel,
     inView: Boolean,
     animationsOn: Boolean,
     timesOpened: Int,
@@ -139,8 +149,8 @@ fun PaApp(
     }
     // Nothing goes to the AI before the user has read what happens to it.
     val sendDraft = {
-        // A message that stays on the phone needs no notice.
-        if (noticeSeen || asksToRemember(draft)) {
+        // A message that stays on the phone, or a command the phone handles itself, needs no notice.
+        if (noticeSeen || asksToRemember(draft) || chat.handledOnPhone(draft)) {
             sendNow()
         } else if (draft.isNotBlank()) {
             waitingForNotice = THE_DRAFT
@@ -183,6 +193,21 @@ fun PaApp(
         voice.clearProblem()
     }
     val context = LocalContext.current
+    // The first reminders ask to show notifications; without them a reminder goes unseen (F-07).
+    val askForNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        reminders.checkPermissions()
+    }
+    // Android stops showing its question once it has been refused, so after one ask the button on
+    // the Reminders screen opens the phone's settings instead.
+    var askedNotifications by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(chat.remindersMade) {
+        if (chat.remindersMade > 0 && !askedNotifications && !notificationsAllowed(context)) {
+            askedNotifications = true
+            askForNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+    // Coming back from the phone's settings may have changed what reminders are allowed.
+    LaunchedEffect(timesOpened) { reminders.checkPermissions() }
     val askForMicrophone = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         if (it) voice.listen(language) else voice.refused()
     }
@@ -299,6 +324,20 @@ fun PaApp(
     }
     val bottomBar = @Composable { BottomBar(backStack.current, openTab, orb) }
 
+    // A command such as "show my reminders" opens its screen.
+    LaunchedEffect(chat.wanted) {
+        val wanted = chat.wanted ?: return@LaunchedEffect
+        chat.screenOpened()
+        backStack = backStack.open(
+            when (wanted) {
+                LocalScreen.NOTES -> Screen.NOTES
+                LocalScreen.REMINDERS -> Screen.REMINDERS
+                LocalScreen.MEMORY -> Screen.MEMORY
+                LocalScreen.SETTINGS -> Screen.SETTINGS
+            },
+        )
+    }
+
     Box(Modifier.fillMaxSize().onAnyTouch { touches++ }) {
         // While listening, the orb takes the whole screen. A spoken yes keeps the card in view.
         if (voice.state.listening && !voice.state.confirming) {
@@ -328,6 +367,8 @@ fun PaApp(
                     backStack = BackStack()
                 },
                 onNotes = { backStack = backStack.open(Screen.NOTES) },
+                onReminders = { backStack = backStack.open(Screen.REMINDERS) },
+                onMemory = { backStack = backStack.open(Screen.MEMORY) },
                 onBack = back,
                 bottomBar = bottomBar,
             )
@@ -352,6 +393,15 @@ fun PaApp(
                 onHistory = { openTab(Screen.HISTORY) },
                 voice = voiceUi,
                 liveSince = chat.startedAt,
+                offer = when (val offer = chat.offer) {
+                    null -> null
+                    is LocalOffer.CanUndo -> OfferUi(offer.messageId, undo = chat::undo)
+                    is LocalOffer.CanDelete -> OfferUi(
+                        offer.messageId,
+                        delete = { chat.answerDelete(yes = true) },
+                        keep = { chat.answerDelete(yes = false) },
+                    )
+                },
                 cardActions = { messageId, index ->
                     CardActions(
                         lookup = chat.lookupFor(messageId, index),
@@ -416,6 +466,41 @@ fun PaApp(
                     onBack = back,
                 )
             }
+            Screen.REMINDERS -> {
+                // Read afresh each time, because a reminder may have been made or shown meanwhile.
+                LaunchedEffect(Unit) { reminders.refresh() }
+                RemindersScreen(
+                    state = reminders.state,
+                    canNotify = reminders.canNotify,
+                    onTime = reminders.onTime,
+                    mood = mood,
+                    catMoves = catMoves,
+                    onAllowNotifications = {
+                        if (!askedNotifications) {
+                            askedNotifications = true
+                            askForNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        } else {
+                            openNotificationSettings(context)
+                        }
+                    },
+                    onAllowOnTime = { openExactAlarmSettings(context) },
+                    onDelete = reminders::delete,
+                    onDeletePast = reminders::deletePast,
+                    onBack = back,
+                )
+            }
+            Screen.MEMORY -> {
+                LaunchedEffect(Unit) { memory.refresh() }
+                MemoryScreen(
+                    state = memory.state,
+                    mood = mood,
+                    catMoves = catMoves,
+                    onSave = memory::save,
+                    onDelete = memory::delete,
+                    onDeleteAll = memory::deleteAll,
+                    onBack = back,
+                )
+            }
             Screen.SETTINGS -> SettingsScreen(
                 status = link.status,
                 setUp = info.setUp,
@@ -435,7 +520,12 @@ fun PaApp(
                 },
                 onDeleteAll = {
                     voice.stopSpeaking()
-                    link.deleteEverything(chat::eraseChats, notes::eraseNotes) { draft = "" }
+                    link.deleteEverything(
+                        chat::eraseChats,
+                        notes::eraseNotes,
+                        reminders::eraseReminders,
+                        memory::eraseMemories,
+                    ) { draft = "" }
                 },
                 actions = ConnectionActions(
                     check = link::check,
@@ -478,6 +568,26 @@ private fun openAppSettings(context: Context) {
         context.startActivity(page)
     } catch (_: ActivityNotFoundException) {
         // A phone without that page: the words on screen still say what to do.
+    }
+}
+
+/** Opens the phone's notification settings for this app. */
+private fun openNotificationSettings(context: Context) {
+    val page = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+    try {
+        context.startActivity(page)
+    } catch (_: ActivityNotFoundException) {
+        openAppSettings(context)
+    }
+}
+
+/** Opens the phone's page where reminders can be allowed to go off on the minute (§4.3). */
+private fun openExactAlarmSettings(context: Context) {
+    val page = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.fromParts("package", context.packageName, null))
+    try {
+        context.startActivity(page)
+    } catch (_: ActivityNotFoundException) {
+        openAppSettings(context)
     }
 }
 

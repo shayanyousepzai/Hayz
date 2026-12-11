@@ -22,7 +22,8 @@ private fun cut(text: String): String =
  * failed and empty replies are left out, and the newest message is always kept.
  */
 fun historyToSend(messages: List<ChatMessage>): List<Turn> {
-    val usable = messages.filter { it.failure == null }
+    // Failed messages, and everything handled on the phone, are never sent (docs/03 §4).
+    val usable = messages.filter { it.failure == null && !it.local }
         .mapNotNull { message ->
             val text = message.text.ifEmpty { cardNote(message) }
             if (text.isEmpty()) null else Turn(message.role, cut(text))

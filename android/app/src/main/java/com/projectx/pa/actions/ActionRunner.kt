@@ -21,14 +21,20 @@ private val WHATSAPPS = listOf("com.whatsapp", "com.whatsapp.w4b")
  * and now shows it; [ActionStatus.HANDED] means you still have to press the last button there.
  *
  * @param saveNote false if the note could not be saved.
+ * @param saveReminder false if the reminder could not be saved and scheduled.
  */
-class ActionRunner(private val context: Context, private val saveNote: suspend (String) -> Boolean) {
+class ActionRunner(
+    private val context: Context,
+    private val saveNote: suspend (String) -> Boolean,
+    private val saveReminder: suspend (String, Long) -> Boolean,
+) {
 
     private val sms = SmsSender(context)
 
     /** @param contact who a call or message is for. Without one, it is not done. */
     suspend fun run(action: PhoneAction, contact: Contact? = null): ActionStatus = when (action) {
         is PhoneAction.Note -> if (saveNote(action.text)) ActionStatus.DONE else ActionStatus.FAILED
+        is PhoneAction.Reminder -> if (saveReminder(action.text, action.atMs)) ActionStatus.DONE else ActionStatus.FAILED
         is PhoneAction.ToContact -> if (contact == null) ActionStatus.FAILED else reach(action, contact)
         is PhoneAction.Timer -> start(
             Intent(AlarmClock.ACTION_SET_TIMER)

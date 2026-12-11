@@ -16,7 +16,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.projectx.pa.chat.ChatViewModel
 import com.projectx.pa.connection.ConnectionViewModel
+import com.projectx.pa.memory.MemoryViewModel
 import com.projectx.pa.notes.NotesViewModel
+import com.projectx.pa.reminders.RemindersViewModel
 import com.projectx.pa.ui.PaApp
 import com.projectx.pa.ui.theme.PaTheme
 import com.projectx.pa.voice.VoiceViewModel
@@ -26,6 +28,8 @@ class MainActivity : ComponentActivity() {
     private val chat: ChatViewModel by viewModels()
     private val voice: VoiceViewModel by viewModels()
     private val notes: NotesViewModel by viewModels()
+    private val reminders: RemindersViewModel by viewModels()
+    private val memory: MemoryViewModel by viewModels()
 
     private var inView by mutableStateOf(false)
     private var animationsOn by mutableStateOf(true)
@@ -46,6 +50,8 @@ class MainActivity : ComponentActivity() {
                     chat = chat,
                     voice = voice,
                     notes = notes,
+                    reminders = reminders,
+                    memory = memory,
                     inView = inView,
                     animationsOn = animationsOn,
                     timesOpened = timesOpened,
