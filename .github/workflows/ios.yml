@@ -1,0 +1,51 @@
+# Builds Hayz for iPhone and runs its logic tests on GitHub's Mac computers.
+# Runs when iPhone code changes on main, on an ios-* branch or in a pull request, or by hand.
+# Nothing is signed here: installing on an iPhone still needs your own Apple ID (see ios app/README.md).
+name: iPhone build
+
+on:
+  push:
+    branches: [main, "ios-*"]
+    paths: ["ios app/**", "backend/**", ".github/workflows/ios.yml"]
+  pull_request:
+    paths: ["ios app/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: "ios app"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use the newest Xcode
+        run: |
+          ls -d /Applications/Xcode*.app
+          NEWEST=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          [ -n "$NEWEST" ] || NEWEST=/Applications/Xcode.app
+          echo "DEVELOPER_DIR=$NEWEST/Contents/Developer" >> "$GITHUB_ENV"
+          echo "Using $NEWEST"
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Logic tests, then against a copy of the server with its practice AI
+        run: ./test.sh
+
+      - name: Build for the Simulator and for iPhone
+        run: ./build.sh
+
+      - name: Keep the unsigned install file
+        uses: actions/upload-artifact@v4
+        with:
+          name: hayz-ios-unsigned-ipa
+          path: "ios app/build/Hayz.ipa"
