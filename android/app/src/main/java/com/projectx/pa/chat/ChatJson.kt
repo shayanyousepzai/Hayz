@@ -1,6 +1,7 @@
 package com.projectx.pa.chat
 
 import com.projectx.pa.actions.ActionStatus
+import java.util.Base64
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -36,6 +37,13 @@ fun chatRequestBody(turns: List<Turn>, clientTime: String, requestId: String): S
     }
     put("client_time", clientTime)
     put("request_id", requestId)
+    // The newest message's photo, if it has one (D-061).
+    turns.lastOrNull()?.photo?.let { photo ->
+        putJsonObject("image") {
+            put("mime_type", "image/jpeg")
+            put("data", Base64.getEncoder().encodeToString(photo))
+        }
+    }
 }.toString()
 
 private fun parse(body: String): JsonObject? = parseElement(body) as? JsonObject

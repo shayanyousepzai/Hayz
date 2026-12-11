@@ -50,6 +50,9 @@ class Settings(BaseSettings):
     max_context_messages: int = Field(20, gt=0)
     max_context_chars: int = Field(12000, gt=0)
     max_body_bytes: int = Field(64 * 1024, gt=0)
+    # A chat request may carry one photo (D-061), so /v1/chat alone takes larger bodies.
+    max_photo_bytes: int = Field(1024 * 1024, gt=0, le=4 * 1024 * 1024)
+    max_chat_body_bytes: int = Field(1536 * 1024, gt=0, le=6 * 1024 * 1024)
     max_actions: int = Field(3, gt=0, le=3)  # D-026: never more than 3
 
     # Pairing
@@ -62,6 +65,8 @@ class Settings(BaseSettings):
             raise ValueError("PA_PROVIDER is 'gemini' but PA_GEMINI_API_KEY is empty")
         if self.requests_per_day < self.requests_per_minute:
             raise ValueError("PA_REQUESTS_PER_DAY must be at least PA_REQUESTS_PER_MINUTE")
+        if self.max_chat_body_bytes < self.max_body_bytes:
+            raise ValueError("PA_MAX_CHAT_BODY_BYTES must be at least PA_MAX_BODY_BYTES")
         if self.max_context_chars < self.max_message_chars:
             raise ValueError("PA_MAX_CONTEXT_CHARS must be at least PA_MAX_MESSAGE_CHARS")
         return self

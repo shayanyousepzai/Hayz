@@ -2,6 +2,11 @@ package com.projectx.pa.commands
 
 import com.projectx.pa.actions.ActionStatus
 import com.projectx.pa.actions.PhoneAction
+import com.projectx.pa.brief.BriefFacts
+import com.projectx.pa.brief.CityAnswer
+import com.projectx.pa.brief.WeatherAnswer
+import com.projectx.pa.heard.HeardMessages
+import com.projectx.pa.lists.ListItem
 import com.projectx.pa.chat.Suggestion
 import com.projectx.pa.memory.MAX_MEMORY_CHARS
 import com.projectx.pa.memory.Memory
@@ -10,6 +15,11 @@ import com.projectx.pa.memory.usableMemory
 import com.projectx.pa.notes.MAX_NOTE_CHARS
 import com.projectx.pa.notes.fitsInANote
 import com.projectx.pa.reminders.MAX_REMINDER_CHARS
+import com.projectx.pa.reminders.Repeat
+import com.projectx.pa.reminders.repeatWords
+import com.projectx.pa.brief.briefText
+import com.projectx.pa.brief.cityText
+import com.projectx.pa.brief.weatherText
 import com.projectx.pa.reminders.usableReminder
 import java.time.Instant
 import java.time.ZonedDateTime
@@ -20,13 +30,20 @@ import java.util.Locale
 // like the other offline command words (D-015), and short and calm (D-030). Nothing here is sent.
 
 /** A screen a command opens. */
-enum class LocalScreen { NOTES, REMINDERS, MEMORY, SETTINGS }
+enum class LocalScreen { NOTES, REMINDERS, MEMORY, SETTINGS, LISTS, PHOTO, MESSAGES }
 
 /** One note, reminder or memory found for "delete …". */
 data class FoundItem(val kind: ItemKind, val id: Long, val text: String, val at: Long? = null)
 
-/** What can be undone straight after it was made (Undo, docs/04-ANDROID-PERMISSIONS.md §3 level 1). */
-data class Undo(val kind: ItemKind, val id: Long)
+/**
+ * What can be undone straight after it was made (Undo, docs/04-ANDROID-PERMISSIONS.md §3 level 1).
+ *
+ * @param more other items made by the same command, such as several list items.
+ * @param untick true when list items were ticked off: Undo puts them back instead of deleting them.
+ */
+data class Undo(val kind: ItemKind, val id: Long, val more: List<Long> = emptyList(), val untick: Boolean = false) {
+    val ids: List<Long> get() = listOf(id) + more
+}
 
 /**
  * The phone's answer to a command.
@@ -51,6 +68,9 @@ interface PhoneSide {
 
     suspend fun addNote(text: String): Long?
     suspend fun addReminder(text: String, at: Long): Long?
+
+    /** A reminder that comes back ("every Monday"). Null if it could not be saved. */
+    suspend fun addRepeatingReminder(text: String, at: Long, repeat: Repeat): Long? = null
     suspend fun addMemory(text: String): Long?
     suspend fun memoriesAbout(topic: String): List<Memory>?
 
@@ -62,6 +82,28 @@ interface PhoneSide {
 
     /** False if the phone may run reminders a little late. */
     fun exactTimingAllowed(): Boolean
+
+    /** Works a setting or the music player. */
+    suspend fun control(control: PhoneControl): ControlResult = ControlResult.Failed
+
+    /** Adds items to a list; their numbers, or null if they could not be saved. */
+    suspend fun addListItems(list: String, items: List<String>): List<Long>? = null
+
+    /** Every list item, or null if they could not be read. */
+    suspend fun listItems(): List<ListItem>? = null
+
+    /** Ticks list items off. False if that failed. */
+    suspend fun tickListItems(ids: List<Long>): Boolean = false
+
+    /** Reminders due today, the newest note and open list items, for the brief. Null if unreadable. */
+    suspend fun briefFacts(now: ZonedDateTime): BriefFacts? = null
+
+    suspend fun weather(): WeatherAnswer = WeatherAnswer.NoCity
+
+    suspend fun setCity(city: String): CityAnswer = CityAnswer.Unreachable
+
+    /** The messages kept from the apps you picked; they are cleared once read out. */
+    suspend fun takeHeardMessages(): HeardMessages = HeardMessages.Off
 }
 
 private const val MAX_LISTED = 5
@@ -71,13 +113,13 @@ private val LONG_DATE = DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", Locale.
 private val SHORT_DATE = DateTimeFormatter.ofPattern("EEE d MMM", Locale.ENGLISH)
 
 /** "6:00 PM today", "9:00 AM tomorrow", or "8:00 AM on Sat 6 Dec". */
-fun whenWords(at: ZonedDateTime, now: ZonedDateTime): String {
-    val day = when (at.toLocalDate()) {
-        now.toLocalDate() -> "today"
-        now.toLocalDate().plusDays(1) -> "tomorrow"
-        else -> "on " + at.format(SHORT_DATE)
-    }
-    return at.format(CLOCK) + " " + day
+fun whenWords(at: ZonedDateTime, now: ZonedDateTime): String = at.format(CLOCK) + " " + dayWords(at, now)
+
+/** "today", "tomorrow" or "on Sat 6 Dec". */
+fun dayWords(at: ZonedDateTime, now: ZonedDateTime): String = when (at.toLocalDate()) {
+    now.toLocalDate() -> "today"
+    now.toLocalDate().plusDays(1) -> "tomorrow"
+    else -> "on " + at.format(SHORT_DATE)
 }
 
 private fun durationWords(seconds: Int): String {
@@ -140,6 +182,20 @@ suspend fun handle(command: LocalCommand, now: ZonedDateTime, phone: PhoneSide):
         "Check the message. WhatsApp opens with it ready, and you tap Send there.",
         suggestion = Suggestion("whatsapp_message", mapOf("name" to command.name, "body" to command.body)),
     )
+    is LocalCommand.Control -> LocalReply(controlText(command.control, phone.control(command.control)))
+    is LocalCommand.ListAdd -> listAdd(command, phone)
+    is LocalCommand.ListRead -> listRead(command.list, phone)
+    is LocalCommand.ListTick -> listTick(command, phone)
+    is LocalCommand.ListClear -> listClear(command.list, phone)
+    LocalCommand.ShowLists -> LocalReply("Here are your lists. They stay on this phone.", open = LocalScreen.LISTS)
+    LocalCommand.Brief -> LocalReply(briefText(now, phone.briefFacts(now), phone.weather()))
+    LocalCommand.Weather -> LocalReply(weatherText(phone.weather()))
+    is LocalCommand.SetCity -> LocalReply(cityText(phone.setCity(command.city), command.city))
+    LocalCommand.AskPhoto -> LocalReply(
+        "Take or pick a photo, then ask about it. The photo and your question go to Google, like chat, and the photo isn’t kept.",
+        open = LocalScreen.PHOTO,
+    )
+    LocalCommand.ReadNotifications -> heardText(phone.takeHeardMessages())
 }
 
 private fun handedText(status: ActionStatus, what: String): String = when (status) {
@@ -168,13 +224,19 @@ private suspend fun remind(command: LocalCommand.Remind, now: ZonedDateTime, pho
     val text = usableReminder(command.text)
         ?: return LocalReply("That’s too long for a reminder ($MAX_REMINDER_CHARS characters at most).")
     val at = command.moment.at
-    val id = phone.addReminder(text, at.toInstant().toEpochMilli())
+    val millis = at.toInstant().toEpochMilli()
+    val repeat = command.repeat?.repeat
+    val id = (if (repeat == null) phone.addReminder(text, millis) else phone.addRepeatingReminder(text, millis, repeat))
         ?: return LocalReply("That reminder couldn’t be set. Try again.")
     val warnings = buildList {
         if (!phone.notificationsAllowed()) add("Notifications are off for Hayz, so you won’t be alerted. Allow them on the Reminders screen.")
         if (!phone.exactTimingAllowed()) add("It may come a few minutes late. Exact timing can be allowed on the Reminders screen.")
     }
-    val main = "Reminder set for ${whenWords(at, now)}: $text."
+    val main = if (repeat == null) {
+        "Reminder set for ${whenWords(at, now)}: $text."
+    } else {
+        "Reminder set ${repeatWords(repeat, millis, now.zone)} at ${at.format(CLOCK)}, starting ${dayWords(at, now)}: $text."
+    }
     return LocalReply((listOf(main) + warnings).joinToString(" "), undo = Undo(ItemKind.REMINDER, id))
 }
 
@@ -208,6 +270,7 @@ private fun kindWord(kind: ItemKind) = when (kind) {
     ItemKind.NOTE -> "Note"
     ItemKind.REMINDER -> "Reminder"
     ItemKind.MEMORY -> "Memory"
+    ItemKind.LIST_ITEM -> "Item"
 }
 
 private fun itemLine(item: FoundItem, now: ZonedDateTime): String {
@@ -224,6 +287,7 @@ private suspend fun deletion(command: LocalCommand.Delete, phone: PhoneSide, now
             ItemKind.NOTE -> "notes"
             ItemKind.REMINDER -> "upcoming reminders"
             ItemKind.MEMORY -> "memories"
+            ItemKind.LIST_ITEM -> "list items"
             null -> "notes, reminders or memories"
         }
         return LocalReply(if (command.all) "There are no $what." else "No $what match “${command.words}”.")
@@ -235,13 +299,14 @@ private suspend fun deletion(command: LocalCommand.Delete, phone: PhoneSide, now
 }
 
 /** The reply after Undo. */
-fun undoneText(kind: ItemKind, done: Boolean): String = if (!done) {
-    "That couldn’t be undone. You can delete it on its screen."
+fun undoneText(kind: ItemKind, done: Boolean, untick: Boolean = false): String = if (!done) {
+    "That couldn’t be undone. You can change it on its screen."
 } else {
     when (kind) {
         ItemKind.NOTE -> "Undone. The note is gone."
         ItemKind.REMINDER -> "Undone. The reminder is cancelled."
         ItemKind.MEMORY -> "Undone. That memory is gone."
+        ItemKind.LIST_ITEM -> if (untick) "Undone. It’s back on the list." else "Undone. Taken off the list."
     }
 }
 
@@ -260,6 +325,7 @@ private val HELP = """
     • “Set an alarm for 6:30 am” or “set a timer for 10 minutes”
     • “Note buy milk” or “show my notes”
     • “Remind me to call Mum at 6 pm tomorrow” or “show my reminders”
+    • “Remind me every Monday at 9 am to pay rent”
     • “Remember I parked on level 3” or “what do you remember about parking”
     • “Delete the note about milk” or “forget parking”
     • “Call Ali”, “text Ali saying I’m late”, “WhatsApp Sara saying hi”

@@ -52,6 +52,8 @@ class FakeProvider(Provider):
         if b == "blocked":
             raise ProviderBlocked
 
-        last = next((m.text for m in reversed(messages) if m.role == "user"), "")
+        newest = next((m for m in reversed(messages) if m.role == "user"), None)
+        last = newest.text if newest else ""
+        seen = f" (photo, {len(newest.photo.data)} bytes)" if newest and newest.photo else ""
         actions = [ToolCall("set_timer", {"seconds": 300, "label": "Fake timer"})] if b == "action" else []
-        return ProviderResult(text=f"Fake reply: {last[:200]}", tool_calls=actions, provider=self.name)
+        return ProviderResult(text=f"Fake reply: {last[:200]}{seen}", tool_calls=actions, provider=self.name)

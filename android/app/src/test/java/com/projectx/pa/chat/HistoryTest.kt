@@ -83,3 +83,33 @@ class HistoryTest {
         assertTrue(sent.size < 3)
     }
 }
+
+class PhotoHistoryTest {
+    private fun user(id: Long, text: String, photo: ByteArray? = null) = ChatMessage(id, Role.USER, text, photo = photo)
+    private fun reply(id: Long, text: String) = ChatMessage(id, Role.ASSISTANT, text)
+
+    @org.junit.Test
+    fun aPhotoGoesWithTheNewestMessageOnly() {
+        val jpeg = ByteArray(200_000) { 1 }
+        val turns = historyToSend(listOf(user(1, "hi"), reply(2, "hello"), user(3, "Photo: what is this?", jpeg)))
+        org.junit.Assert.assertEquals(listOf(null, null, jpeg), turns.map { it.photo })
+        // The photo does not push the earlier turns out, even though it is larger than a request.
+        org.junit.Assert.assertEquals(3, turns.size)
+    }
+
+    @org.junit.Test
+    fun theRequestCarriesThePhotoAsBase64() {
+        val body = chatRequestBody(listOf(Turn(Role.USER, "Photo: x", byteArrayOf(-1, -40, -1))), "t", "id")
+        org.junit.Assert.assertTrue(body.contains(""""image":{"mime_type":"image/jpeg","data":"/9j/"}"""))
+        org.junit.Assert.assertFalse(chatRequestBody(listOf(Turn(Role.USER, "x")), "t", "id").contains("image"))
+    }
+
+    @org.junit.Test
+    fun anAnswerLetsThePhotoGo() {
+        val state = ChatState().withNewMessage("Photo: what is this?", photo = byteArrayOf(1))
+        val id = state.waitingFor!!
+        org.junit.Assert.assertNotNull(state.messages.single().photo)
+        val answered = state.answered(id, ChatResult.Reply("A cat.", emptyList(), "fake"))
+        org.junit.Assert.assertNull(answered.messages.first().photo)
+    }
+}

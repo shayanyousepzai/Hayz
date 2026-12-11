@@ -33,6 +33,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.projectx.pa.R
 import com.projectx.pa.reminders.Reminder
+import com.projectx.pa.reminders.repeatWords
 import com.projectx.pa.reminders.ReminderProblem
 import com.projectx.pa.reminders.RemindersState
 import com.projectx.pa.ui.cat.CatHero
@@ -144,12 +145,15 @@ fun RemindersScreen(
 private fun ReminderLine(reminder: Reminder, @StringRes button: Int, onDelete: () -> Unit) {
     val start = reminder.text.lineSequence().first().take(60)
     val label = stringResource(R.string.reminder_action_label, stringResource(button), start)
-    val time = DateUtils.formatDateTime(
+    val next = DateUtils.formatDateTime(
         LocalContext.current,
         reminder.at,
         DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_WEEKDAY or
             DateUtils.FORMAT_ABBREV_ALL,
     )
+    // A repeating reminder says how often, then when it next goes off.
+    val time = repeatWords(reminder.repeat, reminder.at, java.time.ZoneId.systemDefault())
+        ?.let { "${it.replaceFirstChar(Char::uppercase)} · next $next" } ?: next
     GlassRow {
         Column(
             modifier = Modifier

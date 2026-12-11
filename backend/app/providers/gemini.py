@@ -7,6 +7,7 @@ logs or repeats the key, the messages or Google's reply.
 Field names: https://ai.google.dev/api/generate-content (checked 2026-11-29).
 """
 
+import base64
 from typing import Any
 
 import httpx
@@ -93,7 +94,7 @@ class GeminiProvider(Provider):
             settings["thinkingConfig"] = {"thinkingLevel": "low"}
         request: dict[str, Any] = {
             "contents": [
-                {"role": "model" if m.role == "assistant" else "user", "parts": [{"text": m.text}]}
+                {"role": "model" if m.role == "assistant" else "user", "parts": _parts(m)}
                 for m in messages[start:]
             ],
             "generationConfig": settings,
@@ -135,6 +136,21 @@ class GeminiProvider(Provider):
         if not text and not calls:
             raise ProviderUnavailable("the answer was empty")
         return ProviderResult(text=text, tool_calls=calls, provider=self.name)
+
+
+def _parts(message: ChatMessage) -> list[dict[str, Any]]:
+    """The words of a message, and its photo as inline data (D-061)."""
+    parts: list[dict[str, Any]] = [{"text": message.text}]
+    if message.photo is not None:
+        parts.append(
+            {
+                "inlineData": {
+                    "mimeType": message.photo.mime_type,
+                    "data": base64.b64encode(message.photo.data).decode("ascii"),
+                }
+            }
+        )
+    return parts
 
 
 def _object(value: Any) -> dict[str, Any]:

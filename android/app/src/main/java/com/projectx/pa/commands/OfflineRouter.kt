@@ -8,7 +8,7 @@ import java.time.ZonedDateTime
 // Text that only partly matches is not run: it goes to the AI as usual.
 
 /** Something a memory, note or reminder search can be narrowed to. */
-enum class ItemKind { NOTE, REMINDER, MEMORY }
+enum class ItemKind { NOTE, REMINDER, MEMORY, LIST_ITEM }
 
 /** A command the phone understood. */
 sealed interface LocalCommand {
@@ -19,7 +19,7 @@ sealed interface LocalCommand {
     data class Timer(val seconds: Int) : LocalCommand
     data class Note(val text: String) : LocalCommand
     data object ShowNotes : LocalCommand
-    data class Remind(val text: String, val moment: Moment) : LocalCommand
+    data class Remind(val text: String, val moment: Moment, val repeat: RepeatSaid? = null) : LocalCommand
     data object ShowReminders : LocalCommand
     data class Remember(val fact: String) : LocalCommand
     data object ShowMemories : LocalCommand
@@ -35,6 +35,32 @@ sealed interface LocalCommand {
     data class Text(val name: String, val body: String) : LocalCommand
     data class WhatsApp(val name: String, val body: String) : LocalCommand
 
+    /** A setting or the music player, worked on the phone. */
+    data class Control(val control: PhoneControl) : LocalCommand
+
+    data class ListAdd(val list: String, val items: List<String>) : LocalCommand
+    data class ListRead(val list: String) : LocalCommand
+    data object ShowLists : LocalCommand
+
+    /** Ticks an item off a list. */
+    data class ListTick(val list: String, val item: String) : LocalCommand
+
+    /** Shows a list's items and asks before deleting them. */
+    data class ListClear(val list: String) : LocalCommand
+
+    /** The morning brief: the date, the weather, today's reminders, lists and newest note. */
+    data object Brief : LocalCommand
+    data object Weather : LocalCommand
+
+    /** The city the weather is for. Only its name is sent, to the weather service. */
+    data class SetCity(val city: String) : LocalCommand
+
+    /** Opens the camera or photo picker, to ask the AI about a photo. */
+    data object AskPhoto : LocalCommand
+
+    /** Reads out the messages Hayz kept from the apps you picked. They stay on the phone. */
+    data object ReadNotifications : LocalCommand
+
     /** A detail is missing; the reply asks for it and [pending] waits for the answer. */
     data class Ask(val pending: Pending) : LocalCommand
 
@@ -45,10 +71,10 @@ sealed interface LocalCommand {
 /** A question the phone asked, waiting for its answer in the next message. */
 sealed interface Pending {
     /** "Remind me to …" with no time: "What time?" */
-    data class ReminderTime(val text: String, val day: Day) : Pending
+    data class ReminderTime(val text: String, val day: Day, val repeat: RepeatSaid? = null) : Pending
 
     /** "Remind me … at 6": "6 am or 6 pm?" */
-    data class ReminderAmPm(val text: String, val time: TimeWords.Ambiguous) : Pending
+    data class ReminderAmPm(val text: String, val time: TimeWords.Ambiguous, val repeat: RepeatSaid? = null) : Pending
 
     /** "Set an alarm" with no time. */
     data object AlarmTime : Pending
@@ -194,6 +220,7 @@ private fun everyOther(core: String, now: ZonedDateTime): LocalCommand? {
         NOTE_EMPTY.matches(core) -> return LocalCommand.Ask(Pending.NoteText)
         DELETE_ALL_DATA.matches(core) -> return LocalCommand.DeleteEverything
     }
+    moreCommand(core)?.let { return it }
     REMIND.matchEntire(core)?.let { return reminder(it.group("rest").orEmpty(), now) }
     TIMER.matchEntire(core)?.let { match ->
         val span = match.group("span") ?: match.group("span2")
@@ -262,31 +289,53 @@ private fun alarm(words: String): LocalCommand? = when (val time = timeIn(words)
 }
 
 /** "remind me to <text> at <time> [tomorrow]", "remind me at <time> to <text>", and the like. */
-private fun reminder(rest: String, now: ZonedDateTime): LocalCommand? {
+private fun reminder(said: String, now: ZonedDateTime): LocalCommand? {
+    if (said.isEmpty()) return null
+    // "every day", "every Monday": taken out first, so the rest reads like a one-off reminder.
+    val (rest, repeat) = repeatIn(said) ?: (said to null)
     if (rest.isEmpty()) return null
     // The time first: "remind me tomorrow at 6 to call mum".
     REMIND_TIME_FIRST.matchEntire(rest)?.let { match ->
         val time = timeIn(match.group("time").orEmpty())
         val text = match.group("text")
-        if (time != null && text != null) return reminderAt(text, time, now)
+        if (time != null && text != null) return reminderAt(text, time, now, repeat = repeat)
     }
+    // Only a repeat came before "to": "remind me every day to stretch at 6 pm".
     val words = REMIND_JOIN.matchEntire(rest)?.group("text") ?: return null
     // The time last: the longest ending of the words that is only a time.
     val parts = words.split(' ')
     for (i in 1 until parts.size) {
         val time = timeIn(parts.drop(i).joinToString(" ")) ?: continue
-        return reminderAt(parts.take(i).joinToString(" ").trimEnd(',', ' '), time, now)
+        return reminderAt(parts.take(i).joinToString(" ").trimEnd(',', ' '), time, now, repeat = repeat)
     }
-    return LocalCommand.Ask(Pending.ReminderTime(words.trim(' ', '.', ','), Day.ANY))
+    return LocalCommand.Ask(Pending.ReminderTime(words.trim(' ', '.', ','), Day.ANY, repeat))
 }
 
-private fun reminderAt(text: String, time: TimeWords, now: ZonedDateTime, day: Day = Day.ANY): LocalCommand = when (time) {
-    is TimeWords.Exact -> LocalCommand.Remind(text, nextMoment(time.withDay(day), now))
-    is TimeWords.After -> LocalCommand.Remind(text, momentAfter(time, now))
-    is TimeWords.Ambiguous -> LocalCommand.Ask(
-        Pending.ReminderAmPm(text, if (time.day == Day.ANY) time.copy(day = day) else time),
-    )
-    is TimeWords.NoTime -> LocalCommand.Ask(Pending.ReminderTime(text, if (time.day == Day.ANY) day else time.day))
+private fun reminderAt(
+    text: String,
+    time: TimeWords,
+    now: ZonedDateTime,
+    day: Day = Day.ANY,
+    repeat: RepeatSaid? = null,
+): LocalCommand {
+    // "every morning at 8" says am, "every evening at 7" says pm.
+    val sure = if (time is TimeWords.Ambiguous && repeat?.pm != null) time.choose(repeat.pm) else time
+    return when (sure) {
+        is TimeWords.Exact -> if (repeat == null) {
+            LocalCommand.Remind(text, nextMoment(sure.withDay(day), now))
+        } else {
+            LocalCommand.Remind(text, firstRepeat(sure, repeat, now), repeat)
+        }
+        // "every day in 10 minutes" has no clock time to come back to.
+        is TimeWords.After -> if (repeat == null) LocalCommand.Remind(text, momentAfter(sure, now)) else
+            LocalCommand.Ask(Pending.ReminderTime(text, Day.ANY, repeat))
+        is TimeWords.Ambiguous -> LocalCommand.Ask(
+            Pending.ReminderAmPm(text, if (sure.day == Day.ANY) sure.copy(day = day) else sure, repeat),
+        )
+        is TimeWords.NoTime -> LocalCommand.Ask(
+            Pending.ReminderTime(text, if (sure.day == Day.ANY) day else sure.day, repeat),
+        )
+    }
 }
 
 private fun TimeWords.Exact.withDay(day: Day) = if (this.day == Day.ANY) copy(day = day) else this
@@ -305,11 +354,12 @@ private fun answer(text: String, pending: Pending, now: ZonedDateTime): LocalCom
     }
     return when (pending) {
         is Pending.ReminderAmPm -> if (pm != null) {
-            LocalCommand.Remind(pending.text, nextMoment(pending.time.choose(pm), now))
+            reminderAt(pending.text, pending.time.choose(pm), now, repeat = pending.repeat)
         } else {
-            timeIn(core)?.takeUnless { it is TimeWords.NoTime }?.let { reminderAt(pending.text, it, now, pending.time.day) }
+            timeIn(core)?.takeUnless { it is TimeWords.NoTime }
+                ?.let { reminderAt(pending.text, it, now, pending.time.day, pending.repeat) }
         }
-        is Pending.ReminderTime -> timeIn(core)?.let { reminderAt(pending.text, it, now, pending.day) }
+        is Pending.ReminderTime -> timeIn(core)?.let { reminderAt(pending.text, it, now, pending.day, pending.repeat) }
         is Pending.AlarmAmPm -> if (pm != null) {
             pending.time.choose(pm).let { LocalCommand.Alarm(it.hour, it.minute) }
         } else {

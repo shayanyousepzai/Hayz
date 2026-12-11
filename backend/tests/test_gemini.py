@@ -11,6 +11,7 @@ from pydantic import SecretStr
 from app.providers.base import (
     ChatContext,
     ChatMessage,
+    Photo,
     ProviderBlocked,
     ProviderMisconfigured,
     ProviderQuota,
@@ -78,6 +79,17 @@ def test_the_conversation_instructions_and_actions_are_sent():
     assert timer["parametersJsonSchema"]["required"] == ["seconds"]
     assert timer["description"]
     assert sent["generationConfig"] == {"maxOutputTokens": 4096, "thinkingConfig": {"thinkingLevel": "low"}}
+
+
+def test_a_photo_is_sent_inline_with_its_message():
+    google = PretendGoogle()
+    photo = Photo("image/jpeg", b"\xff\xd8\xffphoto")
+    ask(google, messages=[ChatMessage("user", "Photo: what is this?", photo)])
+    [content] = json.loads(google.requests[0].content)["contents"]
+    assert content["parts"] == [
+        {"text": "Photo: what is this?"},
+        {"inlineData": {"mimeType": "image/jpeg", "data": "/9j/cGhvdG8="}},
+    ]
 
 
 def test_without_actions_no_tools_are_sent():
