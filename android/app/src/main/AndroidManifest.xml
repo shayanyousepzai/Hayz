@@ -13,6 +13,13 @@
         android:name="android.hardware.telephony"
         android:required="false" />
 
+    <!-- Reminders (docs/04-ANDROID-PERMISSIONS.md §2): the alert, going off on the minute when you
+         allow it (off by default; without it they may come a little late), and scheduling them
+         again after the phone restarts. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
     <!-- Lets the app hand timers and alarms to the clock app. -->
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
 
@@ -50,6 +57,24 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- AlarmManager wakes this when a reminder is due. Only this app can reach it. -->
+        <receiver
+            android:name=".reminders.ReminderAlarmReceiver"
+            android:exported="false" />
+
+        <!-- Schedules reminders again. Each of these messages can only come from Android itself. -->
+        <receiver
+            android:name=".reminders.ReminderRestoreReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>

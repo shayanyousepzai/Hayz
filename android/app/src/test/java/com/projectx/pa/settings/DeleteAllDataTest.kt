@@ -13,6 +13,8 @@ class DeleteAllDataTest {
     private fun delete(
         chatsGo: Boolean = true,
         notesGo: Boolean = true,
+        remindersGo: Boolean = true,
+        memoriesGo: Boolean = true,
         connection: () -> DisconnectResult? = { DisconnectResult.SERVER_TOLD },
     ) = runBlocking {
         deleteAllData(
@@ -24,6 +26,14 @@ class DeleteAllDataTest {
                 done += "notes"
                 notesGo
             },
+            deleteReminders = {
+                done += "reminders"
+                remindersGo
+            },
+            deleteMemories = {
+                done += "memories"
+                memoriesGo
+            },
             forgetConnection = {
                 done += "connection"
                 connection()
@@ -34,13 +44,13 @@ class DeleteAllDataTest {
     @Test
     fun itRemovesTheChatsTheNotesAndTheConnection() {
         assertEquals(DeletedAll(complete = true, DisconnectResult.SERVER_TOLD), delete())
-        assertEquals(listOf("chats", "notes", "connection"), done)
+        assertEquals(listOf("chats", "notes", "reminders", "memories", "connection"), done)
     }
 
     @Test
     fun notesThatWillNotGoAreReported() {
         assertEquals(DeletedAll(complete = false, DisconnectResult.SERVER_TOLD), delete(notesGo = false))
-        assertEquals(listOf("chats", "notes", "connection"), done)
+        assertEquals(listOf("chats", "notes", "reminders", "memories", "connection"), done)
     }
 
     @Test
@@ -53,7 +63,7 @@ class DeleteAllDataTest {
     @Test
     fun chatsThatWillNotGoStillLeaveTheConnectionForgottenAndAreReported() {
         assertEquals(DeletedAll(complete = false, DisconnectResult.SERVER_TOLD), delete(chatsGo = false))
-        assertEquals(listOf("chats", "notes", "connection"), done)
+        assertEquals(listOf("chats", "notes", "reminders", "memories", "connection"), done)
     }
 
     @Test
@@ -61,5 +71,13 @@ class DeleteAllDataTest {
         val result = delete(connection = { throw IOException("disk") })
 
         assertEquals(DeletedAll(complete = false, null), result)
+    }
+
+    @Test
+    fun remindersOrMemoriesThatWillNotGoAreReported() {
+        assertEquals(DeletedAll(complete = false, DisconnectResult.SERVER_TOLD), delete(remindersGo = false))
+        done.clear()
+        assertEquals(DeletedAll(complete = false, DisconnectResult.SERVER_TOLD), delete(memoriesGo = false))
+        assertEquals(listOf("chats", "notes", "reminders", "memories", "connection"), done)
     }
 }

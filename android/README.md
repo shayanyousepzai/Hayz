@@ -4,8 +4,8 @@ The phone app, originally built step by step from [`docs/09-SCREEN-PLAN.md`](../
 and updated to the translucent glowing glass design, bottom bar, reference cat mascot, voice, and
 phone actions (D-048 to D-055).
 
-- **Screens:** **Home**, **Chat**, **Listening**, **History**, **Tools**, **Notes**, **Setup** and
-  **Profile / Settings**, with a bottom bar (**Home**, **History**, voice orb, **Tools**, **Profile**).
+- **Screens:** **Home**, **Chat**, **Listening**, **History**, **Tools**, **Notes**, **Reminders**,
+  **Memory**, **Setup** and **Profile / Settings**, with a bottom bar (**Home**, **History**, voice orb, **Tools**, **Profile**).
 - **Connection & AI:** An **ONLINE** or **OFFLINE** label shows whether the phone can reach the
   Python backend on the computer (`GET /v1/health`), paired with a one-time code. **Profile**
   (Settings) can disconnect the phone, change the server address, switch **Appearance** (`Light` by
@@ -13,8 +13,14 @@ phone actions (D-048 to D-055).
   language, view the privacy note, and **Delete all data**.
 - **Chats, notes & privacy:** **Chat** talks to the practice AI or Gemini (set in `backend/.env`).
   Before the first AI message, the app shows where messages go. A message asking it to remember
-  something stays on the phone (`MemoryPhrases.kt`; Memory is not built yet). Chats and notes are
-  saved locally in Room (`ChatDatabase` and `NoteDatabase`, never in phone backups).
+  something stays on the phone (`MemoryPhrases.kt`). Chats, notes, reminders and memories are saved
+  locally in Room (`ChatDatabase`, `NoteDatabase`, `ReminderDatabase` and `MemoryDatabase`, never in
+  phone backups).
+- **Offline commands, reminders & memory:** before anything is sent, the phone checks its own command
+  list (`commands/OfflineRouter.kt`): the time and date, opening apps, alarms, timers, notes,
+  reminders, memories, delete/forget, help, calls, texts and WhatsApp. A match is handled on the
+  phone and marked **On this phone · not sent**. Reminders go off with a notification, even after the
+  phone restarts. Memories are only on the phone and never go to the AI.
 - **Voice & phone actions:** Tap-to-talk speech recognition, spoken replies, spoken yes/no
   confirmations (D-016, D-034), and phone actions (timers, alarms, calendar drafts, notes, calls,
   SMS, WhatsApp drafts, opening apps, and maps navigation). Messages in Urdu, Arabic and Hindi read
@@ -87,7 +93,14 @@ Every command goes in **PowerShell**. Paste one box at a time and press Enter.
 8. Switch **AI** off: the label says **AI OFF**, the cat sleeps and nothing can be sent. Switch it on
    again. **Delete all data** asks first, then removes chats and settings and disconnects (the AI
    switch stays as you left it).
-9. Send a message in Urdu, Arabic or Hindi and check it reads correctly. Tap the dimmed microphone:
+9. Try the phone's own commands in Chat (they work even with the server stopped): `what time is it`,
+   `set a timer for 1 minute`, `note buy milk` (then **Undo**), `remind me to stretch in 2 minutes`
+   (allow notifications when asked, then wait for it, also with the app closed),
+   `remember I parked on level 3`, `what do you remember about parking`, `forget parking`
+   (**Delete** asks first), and `help`. Open **Tools → Reminders** and **Tools → Memory**. Restart the
+   phone with a reminder a few minutes away: it should still go off. On the Reminders screen, **Allow
+   exact timing** makes reminders go off on the minute.
+10. Send a message in Urdu, Arabic or Hindi and check it reads correctly. Tap the dimmed microphone:
    it says voice comes later. In the phone's display settings make the text as large as it goes and
    look through the screens.
 
@@ -133,6 +146,10 @@ With `JAVA_HOME` set as above, this runs on the laptop and needs no phone:
 | `.../pa/ui/navigation/` | Remembers which screens you opened, for going back |
 | `.../pa/chat/` | Sends messages, keeps the current chat and saves chats on the phone |
 | `.../pa/notes/` | Saves notes in their own Room database |
+| `.../pa/reminders/` | Saves reminders, wakes the app with `AlarmManager`, shows the notification, schedules them again after a restart |
+| `.../pa/memory/` | Saves memories in their own Room database (phone only, never sent) |
+| `.../pa/commands/` | The offline command list, the time words it understands, and the phone's answers |
+| `.../pa/ui/reminders/`, `ui/memory/` | The Reminders and Memory screens |
 | `.../pa/actions/` | Phone action runners (apps, timers, alarms, calendar, maps, calls, SMS, WhatsApp) |
 | `.../pa/contacts/` | On-phone contact lookup for calls and messages |
 | `.../pa/voice/` | Speech recognition, text-to-speech and spoken confirmation |
@@ -140,8 +157,8 @@ With `JAVA_HOME` set as above, this runs on the laptop and needs no phone:
 | `.../pa/connection/` | Setup, the locked key, the server address, Disconnect and the AI switch |
 | `.../pa/settings/` | Delete all data |
 | `app/src/debug/` | Test builds only: allows plain `http` to `127.0.0.1` and nowhere else |
-| `app/schemas/` | The shape of the saved-chats and notes databases, needed if they ever change |
-| `app/src/test/` | Unit tests for actions, chat, connection, contacts, notes, navigation, cat and voice |
+| `app/schemas/` | The shape of each database, needed if they ever change. The first build after this change adds the reminders and memories ones; keep them in Git |
+| `app/src/test/` | Unit tests for actions, chat, commands, connection, contacts, memory, notes, reminders, navigation, cat and voice |
 | `gradle/libs.versions.toml` | Exact versions of the build tools and libraries |
 
 ## Brand assets

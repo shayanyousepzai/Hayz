@@ -13,14 +13,30 @@ import com.projectx.pa.ui.common.ScrollingBody
 import com.projectx.pa.ui.common.SignalScreen
 import com.projectx.pa.ui.home.IDEAS
 import com.projectx.pa.ui.home.IdeaTile
+import com.projectx.pa.ui.home.Shortcut
 import com.projectx.pa.ui.home.TOOLS
+
+// Reminders and Memory open their screens, like Notes.
+private val REMINDERS = Shortcut(R.drawable.ic_timer, R.string.tool_reminders, null)
+private val MEMORY = Shortcut(R.drawable.ic_lock, R.string.tool_memory, null)
 
 /** Every shortcut in one place. */
 @Composable
-fun ToolsScreen(onWords: (String) -> Unit, onNotes: () -> Unit, onBack: () -> Unit, bottomBar: @Composable () -> Unit) {
+fun ToolsScreen(
+    onWords: (String) -> Unit,
+    onNotes: () -> Unit,
+    onReminders: () -> Unit,
+    onMemory: () -> Unit,
+    onBack: () -> Unit,
+    bottomBar: @Composable () -> Unit,
+) {
     SignalScreen {
         BackBar(stringResource(R.string.screen_tools), onBack)
         ScrollingBody {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                IdeaTile(REMINDERS, onReminders, Modifier.weight(1f))
+                IdeaTile(MEMORY, onMemory, Modifier.weight(1f))
+            }
             for (pair in (TOOLS + IDEAS).chunked(2)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     for (tool in pair) {

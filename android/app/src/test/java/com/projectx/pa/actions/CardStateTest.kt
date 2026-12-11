@@ -29,9 +29,9 @@ class CardStateTest {
 
     @Test
     fun somethingNotBuiltYetSaysSo() {
-        val reminder = Suggestion("create_reminder", mapOf("text" to "x", "at" to "2026-12-01T10:00:00+05:30"))
+        val unknown = Suggestion("make_coffee", mapOf("size" to "large"))
 
-        assertEquals(CardState.NotBuilt, cardState(reminder, live = true, nowMs = 0))
+        assertEquals(CardState.NotBuilt, cardState(unknown, live = true, nowMs = 0))
     }
 
     @Test

@@ -46,6 +46,17 @@ import com.projectx.pa.chat.canRetry
 import com.projectx.pa.chat.waitFor
 import com.projectx.pa.ui.theme.BrandTheme
 
+/**
+ * Buttons under the phone's newest answer: [undo] for something just saved, or [delete] and [keep]
+ * for "delete …". Each is null when not offered.
+ */
+class OfferUi(
+    val messageId: Long,
+    val undo: (() -> Unit)? = null,
+    val delete: (() -> Unit)? = null,
+    val keep: (() -> Unit)? = null,
+)
+
 /** The conversation, newest at the bottom, staying there as messages arrive. */
 @Composable
 fun MessageList(
@@ -57,6 +68,7 @@ fun MessageList(
     liveSince: Long,
     cardActions: @Composable (Long, Int) -> CardActions,
     modifier: Modifier = Modifier,
+    offer: OfferUi? = null,
 ) {
     val list = rememberLazyListState()
     val newest = messages.lastOrNull()
@@ -80,6 +92,7 @@ fun MessageList(
                 onSetUp,
                 live = message.createdAt >= liveSince,
                 cardActions = { index -> cardActions(message.id, index) },
+                offer = offer?.takeIf { it.messageId == message.id },
             )
         }
     }
@@ -95,6 +108,7 @@ private fun MessageItem(
     onSetUp: () -> Unit,
     live: Boolean,
     cardActions: @Composable (Int) -> CardActions,
+    offer: OfferUi?,
 ) {
     val mine = message.role == Role.USER
     // Screen readers announce a new reply or a failure.
@@ -121,6 +135,25 @@ private fun MessageItem(
         }
         for ((index, suggestion) in message.suggestions.withIndex()) {
             SuggestionCard(suggestion, live, cardActions(index))
+        }
+        if (offer != null) {
+            Row(
+                modifier = Modifier.padding(start = 48.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                offer.undo?.let { TextButton(onClick = it) { Text(stringResource(R.string.button_undo)) } }
+                offer.delete?.let { TextButton(onClick = it) { Text(stringResource(R.string.button_delete)) } }
+                offer.keep?.let { TextButton(onClick = it) { Text(stringResource(R.string.button_keep)) } }
+            }
+        }
+        // Handled on this phone and never sent to the AI ("local only", docs/02-FEATURES.md §1).
+        if (message.local && !mine) {
+            Text(
+                stringResource(R.string.local_only),
+                modifier = Modifier.padding(start = 48.dp),
+                style = MaterialTheme.typography.labelSmall,
+                color = BrandTheme.colors.textMuted,
+            )
         }
         val failure = message.failure
         if (failure != null) {

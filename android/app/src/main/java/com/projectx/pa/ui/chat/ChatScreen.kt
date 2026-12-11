@@ -70,6 +70,7 @@ fun ChatScreen(
     cardActions: @Composable (Long, Int) -> CardActions,
     status: LinkStatus,
     onHistory: () -> Unit,
+    offer: OfferUi? = null,
 ) {
     SignalScreen {
         var menu by remember { mutableStateOf(false) }
@@ -146,6 +147,7 @@ fun ChatScreen(
                         liveSince,
                         cardActions,
                         Modifier.weight(1f),
+                        offer,
                     )
                 }
             }

@@ -80,6 +80,30 @@ class ChatSession(
         return next
     }
 
+    /** True if a command typed now could be handled on the phone and shown. */
+    fun canTakeLocal(typed: String): Boolean =
+        loaded && state.withLocalExchange(typed, "", emptyList()) !== state
+
+    /**
+     * Shows a command handled on the phone with its answer, both "local only", and saves them.
+     * Nothing is sent. False if they could not be shown.
+     */
+    suspend fun addLocal(typed: String, reply: String, suggestions: List<Suggestion> = emptyList()): Boolean {
+        if (!loaded) return false
+        val next = state.withLocalExchange(typed, reply, suggestions, clock())
+        if (next === state) return false
+        state = next
+        save()
+        return true
+    }
+
+    /** Adds a further answer from the phone, for example after Undo, and saves it. */
+    suspend fun addLocalReply(reply: String) {
+        if (!loaded) return
+        state = state.withLocalReply(reply, clock())
+        save()
+    }
+
     /**
      * Saves the message, sends it, and saves what came back. Returns null if there is nothing to
      * show: the message stays on the phone, or its chat was deleted meanwhile.

@@ -81,7 +81,7 @@ fun toStored(chat: ChatState): StoredChat = StoredChat(
             position = position,
             role = message.role.name,
             text = message.text,
-            localOnly = message.failure == ChatFailure.KeptOnPhone,
+            localOnly = message.local || message.failure == ChatFailure.KeptOnPhone,
             createdAt = message.createdAt,
             suggestions = suggestionsToText(message.suggestions),
             // "Try again in 48 seconds" would be wrong tomorrow, so that wait is not kept.
@@ -97,7 +97,7 @@ fun fromStored(chat: StoredChat): ChatState = ChatState(
             role = if (row.role == Role.USER.name) Role.USER else Role.ASSISTANT,
             text = row.text,
             suggestions = suggestionsFromText(row.suggestions),
-            failure = if (row.localOnly) {
+            failure = if (row.localOnly && row.failure != null) {
                 // Whatever else was saved, a phone-only message must never become sendable.
                 ChatFailure.KeptOnPhone
             } else {
@@ -106,6 +106,8 @@ fun fromStored(chat: StoredChat): ChatState = ChatState(
                 }
             },
             createdAt = row.createdAt,
+            // A command handled on the phone, or its answer: never sent either.
+            local = row.localOnly && row.failure == null,
         )
     },
     provider = chat.conversation.provider,

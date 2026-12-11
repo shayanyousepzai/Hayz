@@ -18,6 +18,8 @@ data class Suggestion(
  * One message on the screen. [failure] is set on a message that did not get through.
  *
  * @param createdAt when it was said, in milliseconds since 1970.
+ * @param local true for a command handled on the phone and its answer ("local only",
+ *   docs/02-FEATURES.md §1). They are never sent to the AI.
  */
 data class ChatMessage(
     val id: Long,
@@ -26,6 +28,7 @@ data class ChatMessage(
     val suggestions: List<Suggestion> = emptyList(),
     val failure: ChatFailure? = null,
     val createdAt: Long = 0,
+    val local: Boolean = false,
 )
 
 /** Why a message got no reply (docs/09-SCREEN-PLAN.md §5). */
@@ -44,7 +47,10 @@ sealed interface ChatFailure {
     /** The AI switch is off, so nothing was sent. */
     data object AiOff : ChatFailure
 
-    /** A request to remember something. It stays on the phone and is never sent (D-046). */
+    /**
+     * A request to remember something that the phone could not make into a memory. It stays on the
+     * phone and is never sent (D-046).
+     */
     data object KeptOnPhone : ChatFailure
 }
 

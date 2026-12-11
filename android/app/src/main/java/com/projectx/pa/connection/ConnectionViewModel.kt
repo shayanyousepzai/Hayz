@@ -170,11 +170,13 @@ class ConnectionViewModel(application: Application) : AndroidViewModel(applicati
     fun deleteEverything(
         deleteChats: suspend () -> Boolean,
         deleteNotes: suspend () -> Boolean,
+        deleteReminders: suspend () -> Boolean,
+        deleteMemories: suspend () -> Boolean,
         onComplete: () -> Unit,
     ) = work {
         checkJob?.cancel()
         health = HealthState.NOT_CHECKED
-        val result = deleteAllData(deleteChats, deleteNotes, repository::forgetEverything)
+        val result = deleteAllData(deleteChats, deleteNotes, deleteReminders, deleteMemories, repository::forgetEverything)
         notice = null
         addressRejected = false
         setupProgress = SetupProgress.WAITING

@@ -106,15 +106,32 @@ class PhoneActionTest {
     }
 
     @Test
-    fun onlyRemindersCannotBeRunYet() {
-        assertNull(action("create_reminder", "text" to "x", "at" to "2026-12-04T15:00:00+05:30"))
-        assertEquals(false, canEverRun("create_reminder"))
+    fun aReminderNeedsWordsAndATimeStillToCome() {
+        assertEquals(
+            PhoneAction.Reminder("call home", at("2026-11-29T18:00:00+05:30")),
+            action("create_reminder", "text" to " call home ", "at" to "2026-11-29T18:00:00+05:30"),
+        )
+        assertEquals(
+            PhoneAction.Reminder("a".repeat(200), at("2026-11-29T18:00:00+05:30")),
+            action("create_reminder", "text" to "a".repeat(200), "at" to "2026-11-29T18:00:00+05:30"),
+        )
+        assertNull(action("create_reminder", "text" to "late", "at" to "2026-11-29T10:00:00+05:30"))
+        assertNull(action("create_reminder", "text" to "a".repeat(201), "at" to "2026-11-29T18:00:00+05:30"))
+        assertNull(action("create_reminder", "text" to " ", "at" to "2026-11-29T18:00:00+05:30"))
+        assertNull(action("create_reminder", "text" to "x", "at" to "at six"))
+        assertNull(action("create_reminder", "text" to "x"))
+        assertNull(action("create_reminder", "text" to "x", "at" to "2026-11-29T18:00:00+05:30", "repeat" to "daily"))
+    }
+
+    @Test
+    fun everyToolOfVersionOneCanNowBeRun() {
         for (tool in listOf(
             "set_timer", "set_alarm", "open_app", "open_navigation", "create_calendar_event", "create_note",
-            "call_contact", "send_sms", "whatsapp_message",
+            "create_reminder", "call_contact", "send_sms", "whatsapp_message",
         )) {
             assertEquals(tool, true, canEverRun(tool))
         }
+        assertEquals(false, canEverRun("make_payment"))
     }
 
     @Test
