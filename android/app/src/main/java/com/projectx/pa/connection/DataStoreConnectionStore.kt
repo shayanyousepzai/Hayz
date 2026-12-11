@@ -48,7 +48,7 @@ class DataStoreConnectionStore(private val context: Context) : ConnectionStore {
     }
 
     private fun Preferences.toSaved() = SavedConnection(
-        address = this[ADDRESS] ?: LOCAL_SERVER_ADDRESS,
+        address = this[ADDRESS] ?: DEFAULT_SERVER_ADDRESS,
         sealedToken = this[SEALED_TOKEN],
         welcomed = this[WELCOMED] ?: false,
         hasConnected = this[HAS_CONNECTED] ?: false,

@@ -62,7 +62,8 @@ project is named **Hayz** (D-049, D-056; earlier working names were **P.A.** and
   the phone test (D-045).
 - **iPhone app ([`ios app/README.md`](../ios%20app/README.md)):** PR `#15` (*"Add Hayz for iPhone"*) was
   merged into `main` on 2026-12-04. It builds and its logic is tested on a Mac, but it has not been
-  tried on an iPhone yet, and chat on the iPhone needs an `https` address for the server (Q-05, D-041).
+  tried on an iPhone yet. The server now has an `https` address on Cloudflare that both apps can use
+  (D-065, [`worker/README.md`](../worker/README.md)).
 
 Choices made while building reminders, memory and offline commands (not new decisions):
 offline command replies are in English, like the commands (D-015); "remind me" with no time asks

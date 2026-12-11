@@ -26,6 +26,38 @@ phone actions (D-048 to D-055).
   SMS, WhatsApp drafts, opening apps, and maps navigation). Messages in Urdu, Arabic and Hindi read
   in their own direction; the app's own words are English and stay left to right.
 
+## Sign-in and the online server (D-065, D-066)
+
+A new install talks to the online server, `https://hayz.shayanyousufzaiwork.workers.dev`
+(set in [`hayz.properties`](hayz.properties)). The first time it opens, people sign in with
+**Continue with Google** or with an **email and password** (email accounts must open the link
+Firebase sends before they can chat). Firebase Authentication keeps the accounts and passwords; the
+app and the server never see a password. "Use a pairing code instead" still works for your own
+laptop server.
+
+Until the four Firebase lines in `hayz.properties` are filled in, the app shows "Sign-in isn't set
+up" and offers the pairing code.
+
+### One-time Firebase setup (free, no card)
+
+1. Open <https://console.firebase.google.com>, **Create a project** (any name, for example `hayz`).
+   Google Analytics is not needed.
+2. **Authentication → Get started → Sign-in method**: switch on **Email/Password**, and **Google**
+   (pick a support email). Under Google, copy the **Web client ID**.
+3. **Project settings → Your apps → Android**: package name `com.projectx.pa`, then **Add
+   fingerprint** twice, with the two fingerprints of `app/hayz-shared.keystore`:
+   - SHA-1: `DC:26:8B:F7:6E:F9:DD:0B:2E:56:46:D5:DA:55:DE:1B:30:1E:8D:ED`
+   - SHA-256: `96:9C:BB:3E:FD:FB:CB:4F:3A:C6:87:D0:F6:7F:96:FB:D9:87:AE:28:DF:F2:9D:16:A9:17:A3:D2:02:9A:04:12`
+4. In the same place, copy the **Project ID**, the **Web API key** and the **App ID**
+   (`1:...:android:...`). You don't need to download `google-services.json`.
+5. Put the four values in `hayz.properties`, and the Project ID in Cloudflare as the Worker setting
+   `PA_FIREBASE_PROJECT_ID` (see [`worker/README.md`](../worker/README.md)). None of them are secret:
+   they are inside every copy of the app.
+
+The builds from GitHub Actions are signed with `app/hayz-shared.keystore`, a key kept in this
+private repository on purpose, so Google sign-in works on every build. Replace it with a private
+release key before Hayz is shared widely (and add that key's fingerprints in Firebase).
+
 ## Try it on your phone
 
 You need Android 14 or newer, a USB cable that carries data, and **USB debugging** switched on

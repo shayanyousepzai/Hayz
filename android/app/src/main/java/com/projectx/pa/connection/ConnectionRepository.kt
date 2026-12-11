@@ -6,7 +6,7 @@ import kotlinx.coroutines.withContext
 
 /** What the phone remembers about its server. The key is only ever kept locked. */
 data class SavedConnection(
-    val address: String = LOCAL_SERVER_ADDRESS,
+    val address: String = DEFAULT_SERVER_ADDRESS,
     val sealedToken: String? = null,
     /** True once Setup has been offered, so it opens by itself only the first time. */
     val welcomed: Boolean = false,
@@ -133,6 +133,21 @@ class ConnectionRepository(
         val before = store.read()
         if (!before.aiOn) return SetUpResult.Failed
         return when (val answer = withContext(Dispatchers.IO) { api.pair(before.address, code) }) {
+            is PairResult.Connected -> keep(answer.token, firstTime = !before.hasConnected)
+            PairResult.BadCode -> SetUpResult.BadCode
+            PairResult.Unreachable -> SetUpResult.Unreachable
+            PairResult.Failed -> SetUpResult.Failed
+        }
+    }
+
+    /**
+     * Swaps a sign-in proof from Google or email (D-066) for this phone's key.
+     * [SetUpResult.BadCode] here means the server refused the sign-in.
+     */
+    suspend fun signIn(idToken: String): SetUpResult {
+        val before = store.read()
+        if (!before.aiOn) return SetUpResult.Failed
+        return when (val answer = withContext(Dispatchers.IO) { api.signIn(before.address, idToken) }) {
             is PairResult.Connected -> keep(answer.token, firstTime = !before.hasConnected)
             PairResult.BadCode -> SetUpResult.BadCode
             PairResult.Unreachable -> SetUpResult.Unreachable

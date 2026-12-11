@@ -4,10 +4,14 @@ import java.net.URI
 import java.net.URISyntaxException
 
 /**
- * The address a new install starts with: the phone's own 127.0.0.1, which
- * `adb reverse tcp:8000 tcp:8000` forwards to the computer.
+ * The laptop server, through the phone's own 127.0.0.1, which `adb reverse tcp:8000 tcp:8000`
+ * forwards to the computer.
  */
 const val LOCAL_SERVER_ADDRESS = "http://127.0.0.1:8000"
+
+/** The address a new install starts with: the online server (hayz.properties, D-065). */
+val DEFAULT_SERVER_ADDRESS: String =
+    parseServerAddress(com.projectx.pa.BuildConfig.SERVER_ADDRESS) ?: LOCAL_SERVER_ADDRESS
 
 /**
  * Tidies a typed server address, or returns null if the app must not use it. Only `https` is allowed,

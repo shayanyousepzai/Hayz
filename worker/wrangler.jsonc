@@ -1,0 +1,19 @@
+// Cloudflare settings for the Hayz server. Used only if you deploy with Wrangler from your PC
+// (see README.md). No secrets go here: the Gemini key is a secret set in the Cloudflare dashboard.
+{
+  "name": "hayz",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "hayz",
+      "database_id": "a5edfbbe-e84d-4c31-8146-77098e2cfa50"
+    }
+  ],
+  // PA_ settings (same names as backend/.env) are set in the Cloudflare dashboard, not here,
+  // so a deploy from your PC never undoes them.
+  "keep_vars": true
+}
