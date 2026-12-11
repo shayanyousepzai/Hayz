@@ -20,7 +20,8 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-26
+    # macos-15 has Xcode 26 too and far more machines free than macos-26.
+    runs-on: macos-15
     timeout-minutes: 40
     defaults:
       run:
