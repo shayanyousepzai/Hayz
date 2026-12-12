@@ -108,7 +108,26 @@ final class ChatSession {
     }
 
     /// Puts the message on screen. Returns what to pass to `deliver`, or nil if nothing can be sent.
-    func send(_ typed: String) -> ChatState? { begin(state.withNewMessage(typed, at: clock())) }
+    func send(_ typed: String, photo: Data? = nil) -> ChatState? { begin(state.withNewMessage(typed, at: clock(), photo: photo)) }
+
+    /// True if a command can be shown now.
+    func canTakeLocal(_ typed: String) -> Bool { loaded && state.withLocalExchange(typed, reply: "", suggestions: []) != nil }
+
+    /// Shows a command handled on the phone and its answer, and saves them. False if it cannot now.
+    @discardableResult
+    func addLocal(_ typed: String, reply: String, suggestions: [Suggestion]) -> Bool {
+        guard loaded, let next = state.withLocalExchange(typed, reply: reply, suggestions: suggestions, at: clock()) else { return false }
+        state = next
+        save()
+        return true
+    }
+
+    /// Adds a further answer from the phone, for example after Undo.
+    func addLocalReply(_ reply: String) {
+        if !loaded { return }
+        state = state.withLocalReply(reply, at: clock())
+        save()
+    }
 
     func retry(_ id: Int) -> ChatState? { begin(state.retrying(id, at: clock())) }
 

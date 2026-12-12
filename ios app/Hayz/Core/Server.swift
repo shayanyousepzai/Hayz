@@ -4,9 +4,11 @@
 
 import Foundation
 
-/// The address a new install starts with. On an iPhone this is the phone itself, so it must be
-/// changed to an address the phone can reach.
+/// The laptop server, for testing on a Mac. On an iPhone this is the phone itself.
 let localServerAddress = "http://127.0.0.1:8000"
+
+/// The address a new install starts with: the online server on Cloudflare (D-065).
+let onlineServerAddress = "https://hayz.shayanyousufzaiwork.workers.dev"
 
 /// Tidies a typed server address, or returns nil if the app must not use it. Only `https` is
 /// allowed, except plain `http` to exactly 127.0.0.1 for testing.
@@ -158,6 +160,18 @@ protocol ServerAPI: Sendable {
     func pair(_ address: String, code: String) async -> PairResult
     /// True when the server no longer accepts the key.
     func unpair(_ address: String, token: String) async -> Bool
+    /// Swaps a sign-in proof from Google or email (a Firebase ID token, D-066) for this phone's key.
+    /// `.badCode` means the server refused the sign-in.
+    func signIn(_ address: String, idToken: String) async -> PairResult
+}
+
+extension ServerAPI {
+    func signIn(_ address: String, idToken: String) async -> PairResult { .failed }
+}
+
+/// A Firebase ID token is three base64url parts joined by dots, so it needs no escaping in JSON.
+func looksLikeIdToken(_ text: String) -> Bool {
+    text.count <= 4096 && text.range(of: #"^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$"#, options: .regularExpression) != nil
 }
 
 protocol ChatAPI: Sendable {
@@ -184,6 +198,26 @@ struct ServerClient: ServerAPI {
             switch reply.status {
             case 200:
                 // The only shape a good answer can have. Anything else is not a key.
+                guard let text = String(data: reply.body, encoding: .utf8),
+                      let found = wholly(#"\s*\{\s*"token"\s*:\s*"([A-Za-z0-9_-]{20,200})"\s*\}\s*"#, text)
+                else { return .failed }
+                return .connected(token: found[1])
+            case 401: return .badCode
+            default: return .failed
+            }
+        } catch {
+            return .unreachable
+        }
+    }
+
+    func signIn(_ address: String, idToken: String) async -> PairResult {
+        if !looksLikeIdToken(idToken) { return .failed }
+        do {
+            let reply = try await webRequest("\(address)/v1/auth/firebase", method: "POST",
+                                             body: Data(#"{"id_token":"\#(idToken)","device_name":"iPhone"}"#.utf8),
+                                             token: nil, timeout: timeout, maxReply: 512)
+            switch reply.status {
+            case 200:
                 guard let text = String(data: reply.body, encoding: .utf8),
                       let found = wholly(#"\s*\{\s*"token"\s*:\s*"([A-Za-z0-9_-]{20,200})"\s*\}\s*"#, text)
                 else { return .failed }

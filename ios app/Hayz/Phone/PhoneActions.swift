@@ -28,6 +28,8 @@ private func escaped(_ text: String) -> String {
 struct ActionRunner {
     /// False if the note could not be saved.
     let saveNote: (String) -> Bool
+    /// False if the reminder could not be saved and scheduled.
+    var saveReminder: (String, Date) -> Bool = { _, _ in false }
 
     /// `contact` is who a call or message is for. Without one, it is not done.
     func run(_ action: PhoneAction, contact: Contact?) async -> ActionStatus {
@@ -59,8 +61,12 @@ struct ActionRunner {
             return await open("whatsapp://send?phone=\(digits)&text=\(escaped(body))") ? .handed : .noApp
         case let .calendarEvent(title, start, end, location):
             return await EventSheet.show(title: title, start: start, end: end, location: location)
-        case .timer, .alarm:
-            return .failed
+        case let .reminder(text, at):
+            return saveReminder(text, at) ? .done : .failed
+        case let .timer(seconds, label):
+            return await PhoneClock.timer(seconds: seconds, label: label)
+        case let .alarm(hour, minute, label):
+            return await PhoneClock.alarm(hour: hour, minute: minute, label: label)
         }
     }
 

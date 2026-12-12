@@ -6,7 +6,7 @@ import Foundation
 
 /// What the phone remembers about its server. The key itself is only ever in the secret box.
 struct SavedConnection: Codable, Equatable {
-    var address = localServerAddress
+    var address = onlineServerAddress
     var sealedToken: String? = nil
     /// True once Setup has been offered, so it opens by itself only the first time.
     var welcomed = false
@@ -76,6 +76,11 @@ final class ConnectionRepository {
         self.store = store
         self.box = box
         self.api = api
+        // Installs from before the online server (D-065) start on it too, unless they ever connected.
+        let saved = store.read()
+        if saved.address == localServerAddress && !saved.hasConnected && saved.sealedToken == nil {
+            try? update { $0.address = onlineServerAddress }
+        }
     }
 
     private func update(_ change: (inout SavedConnection) -> Void) throws {
@@ -135,6 +140,18 @@ final class ConnectionRepository {
         let before = store.read()
         if !before.aiOn { return .failed }
         switch await api.pair(before.address, code: code) {
+        case let .connected(token): return keep(token, for: before.address, firstTime: !before.hasConnected)
+        case .badCode: return .badCode
+        case .unreachable: return .unreachable
+        case .failed: return .failed
+        }
+    }
+
+    /// Swaps a sign-in with Google or email (D-066) for this phone's own key.
+    func signIn(_ idToken: String) async -> SetUpResult {
+        let before = store.read()
+        if !before.aiOn { return .failed }
+        switch await api.signIn(before.address, idToken: idToken) {
         case let .connected(token): return keep(token, for: before.address, firstTime: !before.hasConnected)
         case .badCode: return .badCode
         case .unreachable: return .unreachable
@@ -223,15 +240,17 @@ struct DeletedAll: Equatable {
     let connection: DisconnectResult?
 }
 
-/// Removes the chats and notes, then the settings and the connection. One failing does not stop the others.
+/// Removes the chats and notes, then everything else kept on the phone (reminders, memories, lists,
+/// small settings), then the settings and the connection. One failing does not stop the others.
 @MainActor
-func deleteAllData(chats: () -> Bool, notes: () -> Bool,
+func deleteAllData(chats: () -> Bool, notes: () -> Bool, others: () -> Bool = { true },
                    connection: () async throws -> DisconnectResult?) async -> DeletedAll {
     let chatsGone = chats()
     let notesGone = notes()
+    let othersGone = others()
     do {
         let result = try await connection()
-        return DeletedAll(complete: chatsGone && notesGone, connection: result)
+        return DeletedAll(complete: chatsGone && notesGone && othersGone, connection: result)
     } catch {
         return DeletedAll(complete: false, connection: nil)
     }

@@ -61,9 +61,12 @@ project is named **Hayz** (D-049, D-056; earlier working names were **P.A.** and
   Android parts still need `gradlew testDebugUnitTest` and `installDebug` on the owner's PC, and then
   the phone test (D-045).
 - **iPhone app ([`ios app/README.md`](../ios%20app/README.md)):** PR `#15` (*"Add Hayz for iPhone"*) was
-  merged into `main` on 2026-12-04. It builds and its logic is tested on a Mac, but it has not been
-  tried on an iPhone yet. The server now has an `https` address on Cloudflare that both apps can use
-  (D-065, [`worker/README.md`](../worker/README.md)).
+  merged into `main` on 2026-12-04. On 2026-12-11 it was brought up to the Android app's features
+  (reminders with repeats, Memory, lists, morning brief, ask about a photo, phone and music controls,
+  "Hey Z" while open, Google and email sign-in on the Cloudflare server, the Mist look), except where
+  an iPhone does not allow it; the README lists those. GitHub builds it and runs its tests on a Mac
+  (`.github/workflows/ios.yml`), but it has not been tried on an iPhone yet. Sign-in needs the
+  owner's `GoogleService-Info.plist` from Firebase (steps in its README).
 
 Choices made while building reminders, memory and offline commands (not new decisions):
 offline command replies are in English, like the commands (D-015); "remind me" with no time asks

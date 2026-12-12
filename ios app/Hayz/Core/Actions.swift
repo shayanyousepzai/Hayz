@@ -16,6 +16,8 @@ enum PhoneAction: Equatable {
     case textMessage(name: String, body: String)
     case whatsApp(name: String, body: String)
     case calendarEvent(title: String, start: Date, end: Date, location: String?)
+    /// Kept by Hayz itself, on the phone, with an alert at its time.
+    case reminder(text: String, at: Date)
 
     /// The person a call or message is for.
     var contactName: String? {
@@ -34,13 +36,15 @@ private let allowedArguments: [String: Set<String>] = [
     "open_navigation": ["destination"],
     "create_calendar_event": ["title", "start", "end", "location"],
     "create_note": ["text"],
+    "create_reminder": ["text", "at"],
     "call_contact": ["name"],
     "send_sms": ["name", "body"],
     "whatsapp_message": ["name", "body"],
 ]
 
-/// What an iPhone app can carry out. Timers and alarms are not built for iPhone yet.
-let iPhoneTools: Set<String> = Set(allowedArguments.keys).subtracting(["set_timer", "set_alarm"])
+/// What an iPhone app can carry out. Timers and alarms need iOS 26 (AlarmKit); on older phones the
+/// card says so when you answer it.
+let iPhoneTools: Set<String> = Set(allowedArguments.keys)
 
 /// The action a suggestion asks for, or nil if it cannot be run: not built yet, a detail missing,
 /// extra or out of range, or a time that has passed.
@@ -70,6 +74,10 @@ func phoneAction(of suggestion: Suggestion, now: Date) -> PhoneAction? {
     case "open_app": return words("name", 60).map { .openApp(name: $0) }
     case "open_navigation": return words("destination", 200).map { .directions(destination: $0) }
     case "create_note": return words("text", maxNoteChars).map { .note(text: $0) }
+    case "create_reminder":
+        guard let text = words("text", maxReminderChars), let at = args["at"].flatMap(parseOffsetTime), at > now
+        else { return nil }
+        return .reminder(text: text, at: at)
     case "call_contact": return words("name", 80).map { .call(name: $0) }
     case "send_sms":
         guard let name = words("name", 80), let body = words("body", 500) else { return nil }

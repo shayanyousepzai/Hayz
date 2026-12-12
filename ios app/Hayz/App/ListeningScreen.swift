@@ -1,5 +1,5 @@
 // The whole screen while the microphone is open for a message.
-// Mirrors android/.../ui/voice/ListeningScreen.kt and Orb.kt.
+// Mirrors android/.../ui/voice/ListeningScreen.kt and Orb.kt (the Mist orb, D-059).
 
 import SwiftUI
 
@@ -21,12 +21,7 @@ struct ListeningScreen: View {
                 Text(state.heard.isEmpty ? "Speak now" : state.heard)
                     .font(Face.titleMedium).foregroundStyle(brand.textMuted)
                     .multilineTextAlignment(.center).lineLimit(4).truncationMode(.head)
-                ZStack {
-                    Orb(size: 240)
-                    Image(systemName: "mic").font(.system(size: 52, weight: .light))
-                        .foregroundStyle(Color(argb: 0xFF1C1C1E))
-                }
-                .accessibilityHidden(true)
+                Orb(size: 240)
                 VoiceWave()
                 if let onPhone = state.onPhone {
                     Text(onPhone ? "Your voice is turned into words on this phone."
@@ -47,48 +42,64 @@ struct ListeningScreen: View {
     }
 }
 
-private let ice = Color(argb: 0xFF9FD8F5)
-private let mint = Color(argb: 0xFFC4F1E8)
-private let silver = Color(argb: 0xFFB9C2CC)
+// The Mist orb (D-059): a turning metal ring with a dark heart, under a warm-to-cool beam.
+private let warm = Color(argb: 0xFFFFD678)
+private let lime = Color(argb: 0xFFE3F0A0)
+private let cool = Color(argb: 0xFF8CDCF0)
+private let steel = Color(argb: 0xFF8D9A93)
+private let deepSteel = Color(argb: 0xFF5F6B65)
 
-/// The glowing voice orb: soft rings, a white heart and a bright turning rim. Still when the
-/// phone asks for less movement.
-private struct Orb: View {
+/// The voice orb: a soft halo, a polished metal ring that turns while listening, a dark heart with
+/// five sound bars. Still when the phone asks for less movement.
+struct Orb: View {
     @Environment(\.accessibilityReduceMotion) private var still
     @Environment(\.brand) private var brand
     let size: CGFloat
+    var active = true
 
     var body: some View {
-        // The white halo is much fainter on the dark screen.
-        let halo = brand.dark ? 0.22 : 0.85
-        return TimelineView(.animation(paused: still)) { time in
-            let turn = still ? 0 : time.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 2.6) / 2.6
+        // The halo is fainter on the dark screen.
+        let halo = brand.dark ? 0.28 : 0.7
+        let moving = active && !still
+        return TimelineView(.animation(paused: !moving)) { time in
+            let turn = moving ? time.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 2.6) / 2.6 : 0
             Canvas { context, canvas in
                 let centre = CGPoint(x: canvas.width / 2, y: canvas.height / 2)
                 let full = min(canvas.width, canvas.height) / 2
                 let breath = sin(turn * 2 * .pi)
-                let core = full * (0.66 + 0.025 * breath)
-                func circle(_ radius: CGFloat) -> Path {
-                    Path(ellipseIn: CGRect(x: centre.x - radius, y: centre.y - radius, width: radius * 2, height: radius * 2))
+                let ring = full * (0.72 + 0.02 * breath)
+                let heart = ring * 0.8
+                func circle(_ radius: CGFloat, at point: CGPoint? = nil) -> Path {
+                    let middle = point ?? centre
+                    return Path(ellipseIn: CGRect(x: middle.x - radius, y: middle.y - radius, width: radius * 2, height: radius * 2))
                 }
                 context.fill(circle(full), with: .radialGradient(
-                    Gradient(stops: [.init(color: .white.opacity(halo), location: 0.55),
+                    Gradient(stops: [.init(color: Color(argb: 0xFFE6F5EB).opacity(halo), location: 0.5),
                                      .init(color: .white.opacity(0), location: 1)]),
                     center: centre, startRadius: 0, endRadius: full))
-                for ring in [(1.0, 0.14), (0.86 + 0.02 * breath, 0.24)] {
-                    context.fill(circle(full * ring.0), with: .color(silver.opacity(ring.1)))
-                    context.stroke(circle(full * ring.0 - 1), with: .color(.white.opacity(0.7)), lineWidth: 1)
+                context.fill(circle(ring), with: .conicGradient(
+                    Gradient(colors: [.white, steel, Color(argb: 0xFFF4F7F5), deepSteel, .white]),
+                    center: centre, angle: .degrees(turn * 360)))
+                let light = CGPoint(x: centre.x - heart * 0.2, y: centre.y - heart * 0.3)
+                context.fill(circle(heart), with: .radialGradient(
+                    Gradient(stops: [.init(color: Color(argb: 0xFF3A403D), location: 0), .init(color: Color(argb: 0xFF121413), location: 0.7),
+                                     .init(color: Color(argb: 0xFF0B0C0C), location: 1)]),
+                    center: light, startRadius: 0, endRadius: heart * 1.3))
+                // Five sound bars in the heart, taller in the middle, gently moving while listening.
+                let bar = heart * 0.11
+                for (index, share) in [0.25, 0.55, 0.9, 0.55, 0.25].enumerated() {
+                    let wobble = moving ? 0.85 + 0.15 * sin((turn * 2 + Double(index) / 5) * 2 * .pi) : 1
+                    let half = heart * 0.42 * share * wobble
+                    let x = centre.x + CGFloat(index - 2) * bar * 2.1
+                    var line = Path()
+                    line.move(to: CGPoint(x: x, y: centre.y - half))
+                    line.addLine(to: CGPoint(x: x, y: centre.y + half))
+                    context.stroke(line, with: .color(Color(argb: 0xFFF4FCFF)), style: StrokeStyle(lineWidth: bar, lineCap: .round))
                 }
-                context.fill(circle(core), with: .radialGradient(
-                    Gradient(stops: [.init(color: .white, location: 0), .init(color: Color(argb: 0xFFF1F8FD), location: 0.6),
-                                     .init(color: Color(argb: 0xFFC5DDEC), location: 1)]),
-                    center: centre, startRadius: 0, endRadius: core))
-                context.stroke(circle(core), with: .conicGradient(
-                    Gradient(colors: [.white, ice, .white, mint, silver, .white]),
-                    center: centre, angle: .degrees(turn * 360)), lineWidth: 5)
             }
         }
         .frame(width: size, height: size)
+        .accessibilityHidden(true)
     }
 }
 
@@ -100,7 +111,7 @@ private struct VoiceWave: View {
         TimelineView(.animation(paused: still)) { time in
             let turn = still ? 0 : time.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1.8) / 1.8
             Canvas { context, size in
-                for (line, color) in [ice, silver, mint].enumerated() {
+                for (line, color) in [warm, lime, cool].enumerated() {
                     var path = Path()
                     for step in 0...60 {
                         let x = Double(step) / 60

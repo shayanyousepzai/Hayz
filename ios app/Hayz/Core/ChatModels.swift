@@ -5,10 +5,11 @@ import Foundation
 
 enum Role: String, Codable { case user = "USER", assistant = "ASSISTANT" }
 
-/// One message as the server wants it.
+/// One message as the server wants it. `photo` is a JPEG sent with the newest message only (D-061).
 struct Turn: Equatable {
     let role: Role
     let text: String
+    var photo: Data? = nil
 }
 
 /// What became of a suggestion. `waiting` until you answer. `handed`: another app is ready and you
@@ -39,7 +40,9 @@ enum ChatFailure: Equatable {
     case keptOnPhone
 }
 
-/// One message on the screen. `createdAt` is milliseconds since 1970.
+/// One message on the screen. `createdAt` is milliseconds since 1970. `local` is true for a command
+/// handled on the phone and its answer ("local only", docs/02-FEATURES.md §1): they are never sent to
+/// the AI. `photo` is a JPEG to ask about (D-061), kept only in memory while it is being sent.
 struct ChatMessage: Equatable, Identifiable {
     let id: Int
     let role: Role
@@ -47,6 +50,8 @@ struct ChatMessage: Equatable, Identifiable {
     var suggestions: [Suggestion] = []
     var failure: ChatFailure? = nil
     var createdAt: Int64 = 0
+    var local = false
+    var photo: Data? = nil
 }
 
 enum ChatResult: Equatable {
@@ -69,15 +74,37 @@ struct ChatState: Equatable {
 
     /// Adds what the user wrote and starts waiting, unless it must stay on the phone.
     /// Nil if it cannot be sent now.
-    func withNewMessage(_ typed: String, at: Int64 = 0) -> ChatState? {
+    func withNewMessage(_ typed: String, at: Int64 = 0, photo: Data? = nil) -> ChatState? {
         let text = tidied(typed)
         if waitingFor != nil || text.isEmpty || !fitsInOneMessage(text) { return nil }
-        let kept: ChatFailure? = asksToRemember(text) ? .keptOnPhone : nil
-        let message = ChatMessage(id: nextId, role: .user, text: text, failure: kept, createdAt: at)
+        // A question about a photo is for the AI even if it says "remember".
+        let kept: ChatFailure? = photo == nil && asksToRemember(text) ? .keptOnPhone : nil
+        let message = ChatMessage(id: nextId, role: .user, text: text, failure: kept, createdAt: at, photo: photo)
         var next = self
         next.messages.append(message)
         next.waitingFor = kept == nil ? message.id : nil
         next.latestFailure = kept
+        return next
+    }
+
+    /// Adds a command handled on the phone and the phone's answer, both "local only". Nil if the
+    /// message cannot be added now.
+    func withLocalExchange(_ typed: String, reply: String, suggestions: [Suggestion], at: Int64 = 0) -> ChatState? {
+        let text = tidied(typed)
+        if waitingFor != nil || text.isEmpty || !fitsInOneMessage(text) { return nil }
+        let asked = ChatMessage(id: nextId, role: .user, text: text, createdAt: at, local: true)
+        let answer = ChatMessage(id: asked.id + 1, role: .assistant, text: reply, suggestions: suggestions,
+                                 createdAt: at, local: true)
+        var next = self
+        next.messages += [asked, answer]
+        next.latestFailure = nil
+        return next
+    }
+
+    /// Adds a further answer from the phone, for example after Undo.
+    func withLocalReply(_ reply: String, at: Int64 = 0) -> ChatState {
+        var next = self
+        next.messages.append(ChatMessage(id: nextId, role: .assistant, text: reply, createdAt: at, local: true))
         return next
     }
 
@@ -118,6 +145,8 @@ struct ChatState: Equatable {
         next.waitingFor = nil
         switch result {
         case let .reply(text, suggestions, provider):
+            // Answered, a photo is let go: it is only kept while it may still need sending again.
+            if let m = next.messages.firstIndex(where: { $0.id == id }) { next.messages[m].photo = nil }
             next.messages.append(
                 ChatMessage(id: nextId, role: .assistant, text: text, suggestions: suggestions, createdAt: at))
             next.provider = provider

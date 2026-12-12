@@ -205,8 +205,9 @@ func actions() {
     equal(action("send_sms", ["name": "Sam", "body": "on my way"]), .textMessage(name: "Sam", body: "on my way"), "sms")
     check(action("send_sms", ["name": "Sam", "body": String(repeating: "a", count: 501)]) == nil, "long sms")
     check(action("call_contact", ["name": "Sam", "number": "123"]) == nil, "number refused")
-    check(action("create_reminder", ["text": "x", "at": start]) == nil, "reminder not built")
-    equal(cardState(Suggestion(tool: "set_timer", args: ["seconds": "5"]), live: true, now: now), .notBuilt, "no timers on iPhone")
+    equal(action("create_reminder", ["text": "x", "at": start]), .reminder(text: "x", at: parseOffsetTime(start)!), "reminder")
+    check(action("create_reminder", ["text": "x", "at": "2026-11-29T09:00:00+05:30"]) == nil, "past reminder")
+    equal(cardState(Suggestion(tool: "set_timer", args: ["seconds": "5"]), live: true, now: now), .ask, "timers on iPhone")
     equal(cardState(Suggestion(tool: "create_note", args: ["text": "x"]), live: false, now: now), .expired, "expired")
     equal(cardState(Suggestion(tool: "create_note", args: ["text": "x"]), live: true, now: now), .ask, "ask")
     equal(cardState(Suggestion(tool: "create_note", args: [:]), live: true, now: now), .unusable, "unusable")
@@ -267,7 +268,7 @@ func words() {
     equal(clientTimeNow(Date(timeIntervalSince1970: 0), zone: TimeZone(secondsFromGMT: 0)!), "1970-01-01T00:00:00+00:00", "utc offset")
     equal(catMood(.offline, resting: true, aiOff: true).words, "Sleeping", "cat ai off")
     equal(catMood(.offline, resting: false, failure: .keptOnPhone).words, "I’m offline", "cat kept")
-    equal(Appearance.of(nil), .light, "light to start with")
+    equal(Appearance.of(nil), .dark, "the Mist look starts dark")
     equal(Appearance.of("SYSTEM"), .system, "chosen look")
     equal(BackStack().open(.chat).open(.chat).back().current, .home, "back stack")
 }
@@ -308,7 +309,7 @@ func connectionAndChats() async {
     check(!String(describing: store.saved).contains("tttt"), "key is not in the settings")
     equal(try? await link.changeAddress("http://bad.example.com"), .invalid, "bad address")
     equal(try? await link.changeAddress("https://pa.example.com"), .changed(disconnected: .serverTold), "new address")
-    equal(server.calls.last, "unpair http://127.0.0.1:8000", "old server told, new one never sees the key")
+    equal(server.calls.last, "unpair \(onlineServerAddress)", "old server told, new one never sees the key")
     check(!link.info().setUp && box.items.isEmpty, "key forgotten")
     try? link.setAi(false)
     let calls = server.calls.count
@@ -345,6 +346,15 @@ func connectionAndChats() async {
     let next = session.send("hello")!
     check(await session.deliver(next) != nil, "delivered")
     equal(sentTexts, [["hello"]], "phone-only message left out")
+    check(session.addLocal("torch on", reply: "Torch on.", suggestions: []), "command shown in the chat")
+    let after = session.send("thanks")!
+    check(await session.deliver(after) != nil, "delivered after a command")
+    equal(sentTexts.last, ["hello", "Fake reply", "thanks"], "commands are never sent to the AI")
+    let photo = Data(repeating: 7, count: 100)
+    let asked = session.send("what is this?", photo: photo)!
+    check(asked.messages.last?.photo == photo && asked.messages.last?.failure == nil, "a photo question is sent")
+    check(await session.deliver(asked) != nil, "photo delivered")
+    check(session.state.messages.first { $0.text == "what is this?" }?.photo == nil, "the photo isn't kept once answered")
     equal(session.state.conversationId, 1, "numbered")
     var ran = 0
     let answerId = session.state.messages.last!.id
@@ -352,7 +362,7 @@ func connectionAndChats() async {
     await session.answerSuggestion(answerId, 0) { _ in ran += 1; return .done }
     equal(ran, 1, "one yes, one action")
     let reopened = (try? FileChatStore(folder: folder).latest()) ?? nil
-    equal(reopened?.messages.map(\.text), ["remember my locker is 14", "hello", "Fake reply"], "saved")
+    equal(reopened?.messages.prefix(3).map(\.text), ["remember my locker is 14", "hello", "Fake reply"], "saved")
     equal(reopened?.messages.first?.failure, .keptOnPhone, "stays on phone after reopening")
     equal(reopened?.messages.last?.suggestions.first?.status, .done, "answer saved")
     check(session.newChat(), "new chat")
@@ -467,6 +477,12 @@ if let address = ProcessInfo.processInfo.environment["HAYZ_SERVER"] {
     words()
     voice()
     await connectionAndChats()
+    offlineCommands()
+    timeWords()
+    repeatWords()
+    remindersMemoriesLists()
+    await localReplies()
+    wakeAndSignIn()
 }
 print("\(passed) checks passed, \(failures.count) failed")
 for failure in failures { print("FAILED \(failure)") }

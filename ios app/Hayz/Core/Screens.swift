@@ -4,7 +4,7 @@
 import Foundation
 
 /// The screens of the app (docs/09-SCREEN-PLAN.md §4).
-enum Screen: Equatable { case home, chat, history, notes, tools, settings, setup }
+enum Screen: Equatable { case home, chat, history, notes, tools, settings, setup, reminders, memory, lists, photo, signIn }
 
 /// The trail of screens opened from Home. Back always returns to the one before.
 struct BackStack: Equatable {
@@ -29,11 +29,12 @@ struct BackStack: Equatable {
     }
 }
 
-/// Light, dark, or whatever the phone is set to (D-053). Light until another is chosen.
+/// Light, dark, or whatever the phone is set to (D-053).
 enum Appearance: String, CaseIterable, Equatable {
     case light = "LIGHT", dark = "DARK", system = "SYSTEM"
 
-    static func of(_ name: String?) -> Appearance { name.flatMap(Appearance.init(rawValue:)) ?? .light }
+    /// Dark until another is chosen: the Mist look is made for it (D-059).
+    static func of(_ name: String?) -> Appearance { name.flatMap(Appearance.init(rawValue:)) ?? .dark }
 
     var words: String {
         switch self {

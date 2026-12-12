@@ -24,6 +24,11 @@ mkdir -p "$APP/Licences"
 cp Resources/Licences/*.txt "$APP/Licences/"
 sips -z 120 120 Resources/Icon/icon.png --out "$APP/AppIcon60x60@2x.png" >/dev/null
 sips -z 180 180 Resources/Icon/icon.png --out "$APP/AppIcon60x60@3x.png" >/dev/null
+# Google and email sign-in need the iPhone settings file from Firebase. Without it Hayz offers the
+# pairing code instead. It holds no secret, but it is the owner's to download (README.md).
+if [ -f Resources/GoogleService-Info.plist ]; then
+  cp Resources/GoogleService-Info.plist "$APP/"
+fi
 cp Info.plist "$APP/Info.plist"
 plutil -lint "$APP/Info.plist" >/dev/null
 plutil -convert binary1 "$APP/Info.plist"

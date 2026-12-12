@@ -9,7 +9,7 @@ OUT="${HAYZ_OUT:-${TMPDIR:-/tmp}/hayz-ios}"
 mkdir -p "$OUT"
 
 echo "== App logic"
-xcrun -sdk macosx swiftc -swift-version 5 Hayz/Core/*.swift Tests/main.swift -o "$OUT/tests"
+xcrun -sdk macosx swiftc -swift-version 5 Hayz/Core/*.swift Tests/*.swift -o "$OUT/tests"
 "$OUT/tests"
 
 UV="${UV:-$(command -v uv || echo "$HOME/.local/bin/uv")}"

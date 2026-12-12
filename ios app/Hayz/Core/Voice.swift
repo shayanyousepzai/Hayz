@@ -260,14 +260,29 @@ func spokenAnswer(_ heard: String) -> SpokenAnswer {
 private let urduLetters = Set("ٹڈڑںھہۂۃیےۓپچژگک".unicodeScalars)
 private let arabicLetters = Set("ةيكىأإه".unicodeScalars)
 
-/// The answer without the marks that make text bold or a list, which should not be read out.
+/// The answer as it should sound: without the marks that make text bold or a list, with a link read
+/// as its words (or as "a link"), and without emoji, none of which should be read out.
 func readable(_ text: String) -> String {
-    text.components(separatedBy: .newlines).map { line in
-        tidied(line
+    let spoken = text.components(separatedBy: .newlines).map { line in
+        withoutEmoji(line
             .replacingOccurrences(of: #"^\s*(#{1,6}|[*\-•])\s+"#, with: "", options: .regularExpression)
             .replacingOccurrences(of: #"\*\*|__|`"#, with: "", options: .regularExpression)
-            .replacingOccurrences(of: #"(?<![\w*])\*(\S(?:[^*]*\S)?)\*(?![\w*])"#, with: "$1", options: .regularExpression))
-    }.joined(separator: " ").trimmingCharacters(in: .whitespaces)
+            .replacingOccurrences(of: #"(?<![\w*])\*(\S(?:[^*]*\S)?)\*(?![\w*])"#, with: "$1", options: .regularExpression)
+            .replacingOccurrences(of: #"\[([^\]]+)]\((?:https?://|www\.)[^)\s]*\)"#, with: "$1", options: .regularExpression)
+            .replacingOccurrences(of: #"(?:https?://|www\.)\S+"#, with: "a link", options: .regularExpression))
+    }.joined(separator: " ")
+    return tidied(spoken.replacingOccurrences(of: #"\s{2,}"#, with: " ", options: .regularExpression))
+}
+
+/// The text without emoji and the joining marks that build them.
+private func withoutEmoji(_ text: String) -> String {
+    String(String.UnicodeScalarView(text.unicodeScalars.filter { scalar in
+        let point = scalar.value
+        let emoji = (0x1F000...0x1FAFF).contains(point) || (0x2600...0x27BF).contains(point)
+            || (0x2300...0x23FF).contains(point) || (0x2B50...0x2B55).contains(point)
+            || (0xE0020...0xE007F).contains(point) || point == 0x200D || point == 0xFE0F || point == 0x20E3
+        return !emoji
+    }))
 }
 
 /// Which voice should read `text`, judged by the letters used most. `chosen` decides only when the
