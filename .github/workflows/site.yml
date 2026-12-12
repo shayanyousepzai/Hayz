@@ -77,6 +77,9 @@ jobs:
           apk=$(ls android/app/build/outputs/apk/debug/*.apk | head -n 1)
           aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -n 1)
           "$aapt2" dump xmltree --file AndroidManifest.xml "$apk" > manifest.txt
+          "$aapt2" dump badging "$apk" | grep -v -E "^(application-label|locales|densities)" | head -40
+          head -30 manifest.txt
+          unzip -l "$apk" | grep -E "lib/|\.so$" | head -20
           if grep -E 'RECEIVE_SMS|READ_SMS|BIND_NOTIFICATION_LISTENER_SERVICE|BIND_ACCESSIBILITY_SERVICE' manifest.txt; then
             echo "::error::The app asks for something Play Protect blocks in downloaded apps (D-069)."
             exit 1
