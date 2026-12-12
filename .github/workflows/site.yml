@@ -1,0 +1,70 @@
+# Builds the Hayz Android app and puts it, with the download page, on Cloudflare (D-067).
+# The page lives at https://hayzai.pages.dev (Cloudflare Pages). Runs when the app or the page
+# changes on main, or by hand from the Actions tab.
+# Needs one repository secret, CLOUDFLARE_API_TOKEN: a Cloudflare token with Account > Cloudflare Pages > Edit.
+# Without it the app is still built and this run says the deploy was skipped.
+name: Download page
+
+on:
+  push:
+    branches: [main]
+    paths: ["android/**", "site/**", ".github/workflows/site.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: download-page
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build the app
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug
+
+      # One Cloudflare file may be at most 25 MiB, so the app goes up in 20 MiB parts that the
+      # page's server joins again (site/public/_worker.js).
+      - name: Put the app file into the page
+        run: |
+          apk=$(ls android/app/build/outputs/apk/debug/*.apk | head -n 1)
+          version="$(grep -oP 'versionName = "\K[^"]+' android/app/build.gradle.kts) ($(git rev-parse --short HEAD))"
+          mkdir -p site/public/apk
+          split -b 20M -d -a 2 "$apk" site/public/apk/part-
+          python3 - "$apk" "$version" <<'PY'
+          import hashlib, json, os, sys
+          apk, version = sys.argv[1], sys.argv[2]
+          parts = sorted(p for p in os.listdir("site/public/apk") if p.startswith("part-"))
+          data = open(apk, "rb").read()
+          json.dump({"version": version, "size": len(data), "sha256": hashlib.sha256(data).hexdigest(), "parts": parts},
+                    open("site/public/apk/manifest.json", "w"))
+          print(f"{version}: {len(data)} bytes in {len(parts)} parts")
+          PY
+
+      - name: Deploy to Cloudflare
+        if: env.HAS_TOKEN == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          wranglerVersion: "4"
+          workingDirectory: site
+          command: pages deploy --project-name=hayzai --branch=main
+
+      - name: Say why nothing was deployed
+        if: env.HAS_TOKEN != 'true'
+        run: echo "::warning::CLOUDFLARE_API_TOKEN is not set, so the download page was not updated. See site/README.md."
