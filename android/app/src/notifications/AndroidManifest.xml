@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Added only when the app is built with -PhayzReadNotifications=true (D-069). The app people download
+     from the website leaves it out, because Google Play Protect blocks such apps from installing. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Reading messages aloud (D-062): Android lets this see notifications only after you allow
+             notification access for Hayz in the phone's settings. Only Android can bind to it. -->
+        <service
+            android:name=".heard.HeardListener"
+            android:exported="true"
+            android:label="@string/messages_listener_label"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

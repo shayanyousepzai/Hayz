@@ -19,6 +19,9 @@ data class HeardMessage(val key: String, val app: String, val sender: String?, v
 sealed interface HeardMessages {
     /** Reading messages is not switched on, or the phone has not allowed it. */
     data object Off : HeardMessages
+
+    /** This build can't see notifications at all (D-069). */
+    data object NotInThisVersion : HeardMessages
     data object Unreadable : HeardMessages
 
     /** The messages, oldest first. */

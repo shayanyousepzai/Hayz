@@ -163,6 +163,14 @@ class MoreCommandsTest {
     }
 
     @Test
+    fun theDownloadableAppSaysItCantReadMessages() {
+        phone.heard = HeardMessages.NotInThisVersion
+        val reply = h("read my messages")
+        assertTrue(reply.text.startsWith("This version of Hayz can’t read your messages."))
+        assertNull(reply.open)
+    }
+
+    @Test
     fun olderCommandsStillWork() {
         assertEquals(LocalCommand.Delete("milk", ItemKind.NOTE), r("delete the note about milk"))
         assertEquals(LocalCommand.OpenApp("YouTube"), r("open YouTube"))

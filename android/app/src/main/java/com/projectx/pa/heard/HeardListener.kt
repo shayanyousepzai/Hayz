@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.provider.Settings
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import com.projectx.pa.BuildConfig
 
 // The Android side of reading messages aloud. Android lets an app see notifications only after you
 // allow "notification access" for it in the phone's settings; Hayz then keeps only messages from the
@@ -56,7 +57,8 @@ class HeardSettings(context: Context) {
 
     /** What "read my messages" gets: Off unless switched on, allowed and at least one app picked. */
     fun take(): HeardMessages =
-        if (!on || !accessAllowed() || apps.isEmpty()) HeardMessages.Off else HeardMessages.Found(HeardStore.inbox.takeAll())
+        if (!BuildConfig.READS_NOTIFICATIONS) HeardMessages.NotInThisVersion
+        else if (!on || !accessAllowed() || apps.isEmpty()) HeardMessages.Off else HeardMessages.Found(HeardStore.inbox.takeAll())
 }
 
 /** Android calls this with each notification once you allow notification access for Hayz. */
