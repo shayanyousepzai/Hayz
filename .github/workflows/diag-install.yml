@@ -2,6 +2,9 @@
 name: Diag install
 on:
   workflow_dispatch:
+  push:
+    branches: [diag-apk]
+    paths: [".github/workflows/diag-install.yml"]
 permissions:
   contents: read
 jobs:
