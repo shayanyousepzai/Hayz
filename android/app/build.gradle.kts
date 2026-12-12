@@ -10,6 +10,10 @@ plugins {
 
 // Built-in settings: the server address and the sign-in project (hayz.properties, D-065, D-066).
 val hayz = Properties().apply { rootProject.file("hayz.properties").reader().use(::load) }
+// Reading notifications aloud (D-062) is off unless asked for with -PhayzReadNotifications=true: Google Play
+// Protect blocks any app from a website that can see notifications (D-069).
+val readsNotifications = (findProperty("hayzReadNotifications") as String?)?.toBoolean() ?: false
+
 fun hayzSetting(name: String): String = hayz.getProperty(name, "").trim().also {
     require(!it.contains('"') && !it.contains('\\')) { "hayz.properties: $name has a quote or backslash" }
 }
@@ -35,6 +39,13 @@ android {
         buildConfigField("String", "FIREBASE_API_KEY", "\"${hayzSetting("firebaseApiKey")}\"")
         buildConfigField("String", "FIREBASE_APP_ID", "\"${hayzSetting("firebaseAppId")}\"")
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"${hayzSetting("googleWebClientId")}\"")
+        buildConfigField("boolean", "READS_NOTIFICATIONS", readsNotifications.toString())
+    }
+
+    // The notification listener's manifest joins the app only when reading notifications is on.
+    if (readsNotifications) {
+        sourceSets.getByName("debug").manifest.srcFile("src/notifications/AndroidManifest.xml")
+        sourceSets.getByName("release").manifest.srcFile("src/notifications/AndroidManifest.xml")
     }
 
     // One fixed signing key for the builds people download (D-066). Google sign-in only works for an

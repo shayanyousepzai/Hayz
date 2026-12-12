@@ -81,6 +81,13 @@ h1 {
 .pill:active { transform: translateY(1px); }
 .pill[aria-disabled="true"] { background: rgba(247, 248, 246, 0.14); color: var(--muted); box-shadow: inset 0 0 0 1px var(--rim); pointer-events: none; }
 .file { font-size: 14px; color: var(--muted); }
+.pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.pill.ghost {
+  background: rgba(247, 248, 246, 0.06); color: var(--text);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(6px);
+}
+.pill.ghost:hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55), 0 10px 36px rgba(230, 245, 235, 0.12); }
 
 .tile {
   position: absolute; z-index: 2; left: 50%; bottom: clamp(70px, 14vh, 150px);
@@ -138,7 +145,26 @@ h3 { font-weight: 400; font-size: 19px; letter-spacing: -0.005em; line-height: 1
 }
 
 .install { padding: 120px 0 40px; }
+.install-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 20px; }
+.switch { display: none; padding: 4px; border-radius: 999px; background: rgba(247, 248, 246, 0.05); box-shadow: inset 0 0 0 1px var(--rim-faint); }
+.js .switch { display: inline-flex; }
+.switch button {
+  font: 400 15px/1 var(--font); color: var(--muted); background: none; border: 0; cursor: pointer;
+  padding: 11px 20px; border-radius: 999px; transition: background 0.15s ease, color 0.15s ease;
+}
+.switch button[aria-selected="true"] { background: var(--pill); color: var(--bg); }
+.switch button:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+.os + .os { margin-top: 64px; }
+.js .os + .os { margin-top: 0; }
+.os-title { margin-top: 40px; color: var(--text); }
+.js .os-title { display: none; }
+.os-lede { margin-top: 28px; max-width: 40em; color: var(--muted); font-size: 16px; }
+.os-note { margin-top: 36px; padding-top: 22px; border-top: 1px solid var(--rim-faint); color: var(--muted); font-size: 15px; }
+.steps a { color: var(--text); text-decoration-color: rgba(227, 240, 160, 0.55); text-underline-offset: 3px; }
+.steps a:hover { text-decoration-color: var(--lime); }
 .steps { list-style: none; padding: 0; margin-top: 48px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+.steps.four { grid-template-columns: repeat(4, 1fr); gap: 32px; }
+.os-lede + .steps { margin-top: 36px; }
 .steps li { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
 .steps .n {
   display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
@@ -163,10 +189,13 @@ h3 { font-weight: 400; font-size: 19px; letter-spacing: -0.005em; line-height: 1
 .sign { display: grid; gap: 2px; }
 .by { padding-left: 32px; font-size: 13px; color: var(--muted); letter-spacing: 0.01em; }
 
+@media (max-width: 1100px) {
+  .steps.four { grid-template-columns: 1fr 1fr; }
+}
 @media (max-width: 900px) {
   .panes { grid-template-columns: 1fr 1fr; grid-template-areas: "talk talk" "a b" "c d"; }
   .pane.talk { min-height: 0; }
-  .steps, .small dl { grid-template-columns: 1fr; gap: 28px; }
+  .steps, .steps.four, .small dl { grid-template-columns: 1fr; gap: 28px; }
 }
 @media (max-width: 560px) {
   body { font-size: 16px; }
@@ -180,5 +209,5 @@ h3 { font-weight: 400; font-size: 19px; letter-spacing: -0.005em; line-height: 1
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .tile { animation: none; }
-  .pill { transition: none; }
+  .pill, .switch button { transition: none; }
 }

@@ -65,6 +65,10 @@ internal fun heardText(heard: HeardMessages): LocalReply = when (heard) {
         "Reading messages is off. Open Tools, then Messages, to switch it on and pick the apps. They stay on this phone.",
         open = LocalScreen.MESSAGES,
     )
+    HeardMessages.NotInThisVersion -> LocalReply(
+        "This version of Hayz can’t read your messages. Google blocks apps downloaded from a website from " +
+            "seeing notifications, so reading messages aloud waits for the Play Store version.",
+    )
     HeardMessages.Unreadable -> LocalReply("The messages couldn’t be read.")
     is HeardMessages.Found -> if (heard.messages.isEmpty()) {
         LocalReply("No new messages from the apps you picked.")

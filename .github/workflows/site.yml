@@ -1,6 +1,8 @@
-# Builds the Hayz Android app and puts it, with the download page, on Cloudflare (D-067).
+# Builds the Hayz Android app and the iPhone install file and puts them, with the download page,
+# on Cloudflare (D-067, D-068).
 # The page lives at https://hayzai.pages.dev (Cloudflare Pages). Runs when the app or the page
 # changes on main, or by hand from the Actions tab.
+# Run by hand on another branch, it makes a preview at <branch>.hayzai.pages.dev and leaves the real page alone.
 # Needs one repository secret, CLOUDFLARE_API_TOKEN: a Cloudflare token with Account > Cloudflare Pages > Edit.
 # Without it the app is still built and this run says the deploy was skipped.
 name: Download page
@@ -8,7 +10,7 @@ name: Download page
 on:
   push:
     branches: [main]
-    paths: ["android/**", "site/**", ".github/workflows/site.yml"]
+    paths: ["android/**", "ios app/**", "site/**", ".github/workflows/site.yml"]
   workflow_dispatch:
 
 permissions:
@@ -19,7 +21,35 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # The iPhone file (unsigned; people sign it with their own Apple ID when they install it).
+  iphone:
+    runs-on: macos-15
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: "ios app"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use the newest Xcode
+        run: |
+          NEWEST=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          [ -n "$NEWEST" ] || NEWEST=/Applications/Xcode.app
+          echo "DEVELOPER_DIR=$NEWEST/Contents/Developer" >> "$GITHUB_ENV"
+
+      - name: Build the iPhone file
+        run: ./build.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hayz-ipa
+          path: "ios app/build/Hayz.ipa"
+          retention-days: 3
+
   deploy:
+    needs: iphone
+    # The Android app still goes out if the iPhone build fails.
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -40,21 +70,37 @@ jobs:
 
       # One Cloudflare file may be at most 25 MiB, so the app goes up in 20 MiB parts that the
       # page's server joins again (site/public/_worker.js).
-      - name: Put the app file into the page
+      # Google Play Protect blocks apps from a website that can read SMS or notifications or use
+      # accessibility (D-069), so the page must never hand out one that can.
+      - name: Check Play Protect won't block the app
         run: |
           apk=$(ls android/app/build/outputs/apk/debug/*.apk | head -n 1)
-          version="$(grep -oP 'versionName = "\K[^"]+' android/app/build.gradle.kts) ($(git rev-parse --short HEAD))"
-          mkdir -p site/public/apk
-          split -b 20M -d -a 2 "$apk" site/public/apk/part-
-          python3 - "$apk" "$version" <<'PY'
-          import hashlib, json, os, sys
-          apk, version = sys.argv[1], sys.argv[2]
-          parts = sorted(p for p in os.listdir("site/public/apk") if p.startswith("part-"))
-          data = open(apk, "rb").read()
-          json.dump({"version": version, "size": len(data), "sha256": hashlib.sha256(data).hexdigest(), "parts": parts},
-                    open("site/public/apk/manifest.json", "w"))
-          print(f"{version}: {len(data)} bytes in {len(parts)} parts")
-          PY
+          aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -n 1)
+          "$aapt2" dump xmltree --file AndroidManifest.xml "$apk" > manifest.txt
+          if grep -E 'RECEIVE_SMS|READ_SMS|BIND_NOTIFICATION_LISTENER_SERVICE|BIND_ACCESSIBILITY_SERVICE' manifest.txt; then
+            echo "::error::The app asks for something Play Protect blocks in downloaded apps (D-069)."
+            exit 1
+          fi
+          echo "No blocked permissions in the app."
+
+      - name: Get the iPhone file
+        id: ipa
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: hayz-ipa
+          path: ipa-build
+
+      - name: Put the app files into the page
+        run: |
+          short=$(git rev-parse --short HEAD)
+          apk=$(ls android/app/build/outputs/apk/debug/*.apk | head -n 1)
+          site/split-app.sh apk "$apk" "$(grep -oP 'versionName = "\K[^"]+' android/app/build.gradle.kts) ($short)"
+          if [ -f ipa-build/Hayz.ipa ]; then
+            site/split-app.sh ipa ipa-build/Hayz.ipa "$(python3 -c 'import plistlib,sys;print(plistlib.load(open(sys.argv[1],"rb")).get("CFBundleShortVersionString","0.1"))' "ios app/Info.plist") ($short)"
+          else
+            echo "::warning::The iPhone file wasn't built, so this deploy has the Android app only."
+          fi
 
       - name: Deploy to Cloudflare
         if: env.HAS_TOKEN == 'true'
@@ -64,7 +110,7 @@ jobs:
           accountId: 7bc9843bc64634253678486100dc736e
           wranglerVersion: "4"
           workingDirectory: site
-          command: pages deploy --project-name=hayzai --branch=main
+          command: pages deploy --project-name=hayzai --branch=${{ github.ref_name }}
 
       - name: Say why nothing was deployed
         if: env.HAS_TOKEN != 'true'

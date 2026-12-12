@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.projectx.pa.BuildConfig
 import com.projectx.pa.R
 import com.projectx.pa.ui.common.BackBar
 import com.projectx.pa.ui.common.ScrollingBody
@@ -50,8 +51,10 @@ fun ToolsScreen(
             }
             val briefWords = stringResource(R.string.tool_brief_words)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                IdeaTile(MESSAGES, onMessages, Modifier.weight(1f))
+                // Reading messages is left out of the downloadable app (D-069), so its tile is too.
+                if (BuildConfig.READS_NOTIFICATIONS) IdeaTile(MESSAGES, onMessages, Modifier.weight(1f))
                 IdeaTile(BRIEF, { onWords(briefWords) }, Modifier.weight(1f))
+                if (!BuildConfig.READS_NOTIFICATIONS) Spacer(Modifier.weight(1f))
             }
             for (pair in (TOOLS + IDEAS).chunked(2)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
