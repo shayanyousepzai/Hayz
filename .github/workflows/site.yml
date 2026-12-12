@@ -61,6 +61,7 @@ jobs:
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: 7bc9843bc64634253678486100dc736e
           wranglerVersion: "4"
           workingDirectory: site
           command: pages deploy --project-name=hayzai --branch=main
