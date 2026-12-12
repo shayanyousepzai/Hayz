@@ -38,3 +38,7 @@ desktop.ini
 
 # The shared signing key for downloadable builds (D-066). Not secret on purpose; see android/app/build.gradle.kts.
 !android/app/hayz-shared.keystore
+
+# Download page app parts, made by the deploy
+site/public/apk/
+site/public/ipa/

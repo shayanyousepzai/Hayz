@@ -78,18 +78,66 @@
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) start(); else cancelAnimationFrame(frame); }).observe(canvas);
   start();
 
-  // Version and size of the app file, or a calm "not ready" state if it hasn't been published yet.
+  // Which phone is this? iPadOS reports itself as a Mac, so a touch screen on "Macintosh" counts too.
+  const ua = navigator.userAgent;
+  const onIphone = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+
+  // The Install section shows one phone at a time; the switch picks which.
+  const tabs = { android: document.getElementById("tab-android"), iphone: document.getElementById("tab-iphone") };
+  function show(os) {
+    for (const [name, tab] of Object.entries(tabs)) {
+      const on = name === os;
+      tab.setAttribute("aria-selected", String(on));
+      tab.tabIndex = on ? 0 : -1;
+      document.getElementById(tab.getAttribute("aria-controls")).hidden = !on;
+    }
+  }
+  for (const [name, tab] of Object.entries(tabs)) {
+    tab.addEventListener("click", () => show(name));
+    tab.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      const other = name === "android" ? "iphone" : "android";
+      show(other); tabs[other].focus(); e.preventDefault();
+    });
+  }
+  show(onIphone ? "iphone" : "android");
+  document.getElementById("get-ios").addEventListener("click", () => show("iphone"));
+
+  // On an iPhone, the iPhone button comes first and stands out.
   const get = document.getElementById("get"), label = document.getElementById("get-label"), file = document.getElementById("file");
+  const ios = document.getElementById("get-ios"), ipaLink = document.getElementById("get-ipa"), ipaNote = document.getElementById("ipa-file");
+  if (onIphone) {
+    get.classList.add("ghost"); ios.classList.remove("ghost");
+    ios.parentNode.insertBefore(ios, get);
+  }
+
+  // Version and size of each app file, or a calm "not ready" state if one hasn't been published yet.
+  const mb = (n) => Math.round(n / 1048576);
   fetch("/download/info", { cache: "no-store" })
     .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
     .then((info) => {
-      const mb = Math.round(info.size / 1048576);
-      file.textContent = `Version ${info.version}, ${mb} MB, for Android 14 or newer`;
+      const android = info.android || (info.version ? info : null), iphone = info.iphone;
+      if (!android) closeAndroid();
+      if (!iphone) closeIphone();
+      file.textContent = onIphone
+        ? (iphone ? `iPhone version ${iphone.version}, ${mb(iphone.size)} MB, installed from a computer` : "The iPhone file is being prepared. Check back shortly.")
+        : (android ? `Version ${android.version}, ${mb(android.size)} MB, for Android 14 or newer` : "The Android app is being prepared. Check back shortly.");
+      if (iphone) ipaNote.textContent = `Hayz.ipa is ${mb(iphone.size)} MB. With a free Apple ID the app opens for 7 days, then you install it again the same way. Needs iOS 17 or newer.`;
     })
     .catch(() => {
-      get.setAttribute("aria-disabled", "true");
-      get.removeAttribute("href");
-      label.textContent = "Download opens soon";
-      file.textContent = "The app file is being prepared. Check back shortly.";
+      closeAndroid(); closeIphone();
+      file.textContent = "The app files are being prepared. Check back shortly.";
     });
+
+  function closeAndroid() {
+    get.setAttribute("aria-disabled", "true");
+    get.removeAttribute("href");
+    label.textContent = "Android download opens soon";
+  }
+  function closeIphone() {
+    ipaLink.removeAttribute("href");
+    ipaLink.removeAttribute("download");
+    ipaLink.textContent = "Hayz.ipa (ready soon)";
+    ipaNote.textContent = "The iPhone file is being prepared. Check back shortly.";
+  }
 })();

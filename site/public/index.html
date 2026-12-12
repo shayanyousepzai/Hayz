@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hayz: the voice assistant that listens for “Hey Z”</title>
-<meta name="description" content="Hayz is a free voice assistant for Android. Say “Hey Z”, ask out loud, and Hayz sets alarms, reads photos and gets messages ready for you.">
+<meta name="description" content="Hayz is a free voice assistant for Android and iPhone. Say “Hey Z”, ask out loud, and Hayz sets alarms, reads photos and gets messages ready for you.">
 <meta name="theme-color" content="#0D0F0E">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
+<script>document.documentElement.classList.add("js")</script>
 <a class="skip" href="#download">Skip to the download</a>
 
 <header class="bar">
@@ -29,13 +30,19 @@
     <div class="beam" aria-hidden="true"></div>
     <div class="hero-copy">
       <h1 id="hero-title">Say “Hey Z”.<br>Hayz is listening.</h1>
-      <p class="lede">A free voice assistant for Android. Ask out loud, and Hayz sets the alarm, reads the photo or gets the message ready for you.</p>
+      <p class="lede">A free voice assistant for Android and iPhone. Ask out loud, and Hayz sets the alarm, reads the photo or gets the message ready for you.</p>
       <div class="cta" id="download">
-        <a class="pill" id="get" href="/download/hayz.apk" download>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>
-          <span id="get-label">Download for Android</span>
-        </a>
-        <p class="file" id="file">Android 14 or newer</p>
+        <div class="pills" id="pills">
+          <a class="pill" id="get" href="/download/hayz.apk" download>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>
+            <span id="get-label">Download for Android</span>
+          </a>
+          <a class="pill ghost" id="get-ios" href="#install" data-os="iphone">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></svg>
+            <span>Get it on iPhone</span>
+          </a>
+        </div>
+        <p class="file" id="file">Android 14 or newer · iPhone with iOS 17 or newer</p>
       </div>
     </div>
     <div class="tile" aria-hidden="true">
@@ -78,20 +85,42 @@
     </div>
   </section>
 
-  <section class="install" aria-labelledby="install-title">
-    <h2 id="install-title">Install in three steps</h2>
-    <ol class="steps">
-      <li><span class="n" aria-hidden="true">1</span><div><h3>Download the app</h3><p>Tap Download for Android on your phone. The file is called hayz.apk.</p></div></li>
-      <li><span class="n" aria-hidden="true">2</span><div><h3>Allow the install</h3><p>Android asks once whether your browser can install apps. Tap Settings, turn on Allow from this source, then go back.</p></div></li>
-      <li><span class="n" aria-hidden="true">3</span><div><h3>Open Hayz and sign in</h3><p>Continue with Google, or use your email. Then say “Hey Z”.</p></div></li>
-    </ol>
+  <section class="install" id="install" aria-labelledby="install-title">
+    <div class="install-head">
+      <h2 id="install-title">Install Hayz</h2>
+      <div class="switch" role="tablist" aria-label="Choose your phone">
+        <button type="button" role="tab" id="tab-android" aria-controls="steps-android" aria-selected="true">Android</button>
+        <button type="button" role="tab" id="tab-iphone" aria-controls="steps-iphone" aria-selected="false">iPhone</button>
+      </div>
+    </div>
+
+    <div class="os" id="steps-android" role="tabpanel" aria-labelledby="tab-android">
+      <h3 class="os-title">On Android</h3>
+      <ol class="steps">
+        <li><span class="n" aria-hidden="true">1</span><div><h3>Download the app</h3><p>Tap Download for Android on your phone. The file is called hayz.apk.</p></div></li>
+        <li><span class="n" aria-hidden="true">2</span><div><h3>Allow the install</h3><p>Android asks once whether your browser can install apps. Tap Settings, turn on Allow from this source, then go back.</p></div></li>
+        <li><span class="n" aria-hidden="true">3</span><div><h3>Open Hayz and sign in</h3><p>Continue with Google, or use your email. Then say “Hey Z”.</p></div></li>
+      </ol>
+    </div>
+
+    <div class="os" id="steps-iphone" role="tabpanel" aria-labelledby="tab-iphone">
+      <h3 class="os-title">On iPhone</h3>
+      <p class="os-lede">Hayz isn’t on the App Store yet, so an iPhone installs it from a computer, with your own free Apple ID.</p>
+      <ol class="steps four">
+        <li><span class="n" aria-hidden="true">1</span><div><h3>Get two files on a computer</h3><p>On a Windows PC or a Mac, <a href="/download/hayz.ipa" id="get-ipa" download>download Hayz.ipa</a> and the free <a href="https://github.com/claration/impactor" rel="noopener">Impactor</a> app.</p></div></li>
+        <li><span class="n" aria-hidden="true">2</span><div><h3>Connect your iPhone</h3><p>Plug it into the computer with a cable, unlock it and tap Trust.</p></div></li>
+        <li><span class="n" aria-hidden="true">3</span><div><h3>Install with Impactor</h3><p>Open Impactor and sign in with your Apple ID. Drag Hayz.ipa in and install it on your iPhone.</p></div></li>
+        <li><span class="n" aria-hidden="true">4</span><div><h3>Allow it on the iPhone</h3><p>Turn on Settings, Privacy &amp; Security, Developer Mode. Then in Settings, General, VPN &amp; Device Management, trust your Apple ID and open Hayz.</p></div></li>
+      </ol>
+      <p class="os-note" id="ipa-file">With a free Apple ID the app opens for 7 days, then you install it again the same way. Needs iOS 17 or newer.</p>
+    </div>
   </section>
 
   <section class="small" aria-labelledby="small-title">
     <h2 id="small-title" class="visually-hidden">Good to know</h2>
     <dl>
       <div><dt>Price</dt><dd>Free. Each person can send Hayz 50 messages a day.</dd></div>
-      <div><dt>iPhone</dt><dd>Hayz isn’t on the App Store yet, so this download is for Android phones.</dd></div>
+      <div><dt>iPhone</dt><dd>Installed from a computer for now. “Hey Z” listens while Hayz is open, because an iPhone doesn’t let apps listen in the background.</dd></div>
       <div><dt>Updates</dt><dd>Download again from this page to get the newest version.</dd></div>
     </dl>
   </section>
