@@ -1,7 +1,7 @@
 # Builds the Hayz Android app and puts it, with the download page, on Cloudflare (D-067).
-# The page lives at https://gethayz.shayanyousufzaiwork.workers.dev. Runs when the app or the page
+# The page lives at https://hayzai.pages.dev (Cloudflare Pages). Runs when the app or the page
 # changes on main, or by hand from the Actions tab.
-# Needs one repository secret, CLOUDFLARE_API_TOKEN (Cloudflare template "Edit Cloudflare Workers").
+# Needs one repository secret, CLOUDFLARE_API_TOKEN: a Cloudflare token with Account > Cloudflare Pages > Edit.
 # Without it the app is still built and this run says the deploy was skipped.
 name: Download page
 
@@ -39,7 +39,7 @@ jobs:
         run: ./gradlew --no-daemon assembleDebug
 
       # One Cloudflare file may be at most 25 MiB, so the app goes up in 20 MiB parts that the
-      # page's server joins again (site/src/index.js).
+      # page's server joins again (site/public/_worker.js).
       - name: Put the app file into the page
         run: |
           apk=$(ls android/app/build/outputs/apk/debug/*.apk | head -n 1)
@@ -63,7 +63,7 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           wranglerVersion: "4"
           workingDirectory: site
-          command: deploy
+          command: pages deploy --project-name=hayzai --branch=main
 
       - name: Say why nothing was deployed
         if: env.HAS_TOKEN != 'true'

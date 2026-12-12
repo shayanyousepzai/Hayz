@@ -1,13 +1,15 @@
-// The Hayz download page (D-067). Serves the page from ./public and hands out the Android app.
-// The app file is bigger than one Cloudflare file may be (25 MiB), so the deploy splits it into
-// parts (public/apk/part-0, part-1, ...) with public/apk/manifest.json, and this joins them again.
+// The Hayz download page (D-067), run by Cloudflare Pages in front of the files in this folder.
+// Serves the page and hands out the Android app. The app file is bigger than one Cloudflare file may
+// be (25 MiB), so the deploy splits it into parts (apk/part-00, part-01, ...) with apk/manifest.json,
+// and this joins them again at /download/hayz.apk.
 
 const APK_TYPE = "application/vnd.android.package-archive";
 
 async function manifest(env, url) {
   const r = await env.ASSETS.fetch(new URL("/apk/manifest.json", url));
-  if (!r.ok) return null;
-  const m = await r.json();
+  if (!r.ok || !(r.headers.get("content-type") || "").includes("json")) return null;
+  let m;
+  try { m = await r.json(); } catch { return null; }
   const ok = m && typeof m.version === "string" && Number.isInteger(m.size) && m.size > 0 &&
     Array.isArray(m.parts) && m.parts.length > 0 && m.parts.every((p) => /^part-\d{1,2}$/.test(p));
   return ok ? m : null;
@@ -48,7 +50,7 @@ export default {
         try {
           for (const part of m.parts) {
             const r = await env.ASSETS.fetch(new URL(`/apk/${part}`, url));
-            if (!r.ok || !r.body) throw new Error(`missing ${part}`);
+            if (!r.ok || !r.body || (r.headers.get("content-type") || "").startsWith("text/html")) throw new Error(`missing ${part}`);
             await r.body.pipeTo(writable, { preventClose: true });
           }
           await writable.close();

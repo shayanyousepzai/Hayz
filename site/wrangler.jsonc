@@ -1,14 +1,7 @@
-// The Hayz download page on Cloudflare (D-067). Deployed by .github/workflows/site.yml.
+// The Hayz download page on Cloudflare Pages (D-067): https://hayzai.pages.dev
+// Deployed by .github/workflows/site.yml with "wrangler pages deploy".
 {
-  "name": "gethayz",
-  "account_id": "7bc9843bc64634253678486100dc736e",
-  "main": "src/index.js",
-  "compatibility_date": "2026-12-01",
-  "workers_dev": true,
-  "assets": {
-    "directory": "./public",
-    "binding": "ASSETS",
-    "run_worker_first": ["/download*", "/apk/*"]
-  },
-  "observability": { "enabled": true }
+  "name": "hayzai",
+  "pages_build_output_dir": "./public",
+  "compatibility_date": "2026-12-01"
 }
